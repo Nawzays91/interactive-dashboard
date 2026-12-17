@@ -23,6 +23,7 @@
     <div class="ms" id="g-f-i" data-label="Installation"></div>
     <div class="ms" id="g-f-e" data-label="Equipment"></div>
     <div class="ms" id="g-f-c" data-label="Failure cause"></div>
+    <div class="ms" id="g-f-kv" data-label="Voltage"></div>
     <button type="button" class="reset" id="g-reset" hidden>Clear all</button>
     <span class="showing" id="g-showing"></span>
   </div>
@@ -33,11 +34,6 @@
     <section class="card" id="g-trend-card">
       <div class="ch">
         <div><h2>Breakdown trend by month</h2><p class="note">Each line is a year, so the same months can be compared. Uses every year, whatever the Period filter says. <span id="g-partial"></span></p></div>
-        <div class="seg" role="group" aria-label="Measure">
-          <button type="button" data-m="n" aria-pressed="true">Breakdowns</button>
-          <button type="button" data-m="cu" aria-pressed="false">Customers</button>
-          <button type="button" data-m="sa" aria-pressed="false">SAIDI</button>
-        </div>
       </div>
       <div class="ylegend" id="g-ylegend"></div>
       <div id="g-trend" style="min-height:300px;position:relative"></div>

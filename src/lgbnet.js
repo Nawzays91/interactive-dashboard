@@ -25,9 +25,10 @@ const CALLOUT = { PENANG: [-34, -6], SELANGOR: [-46, -22], 'KUALA LUMPUR': [-50,
 
 let ROWS = [];          // one object per breakdown
 let MAXD = '';          // latest date in the data (YYYY-MM-DD)
-const G = { period: '', s: new Set(), i: new Set(), e: new Set(), c: new Set() };  // empty set = all
-const FILTERS = ['s', 'i', 'e', 'c'];
-let measure = 'n';
+const G = { period: '', s: new Set(), i: new Set(), e: new Set(), c: new Set(), kv: new Set() };  // empty set = all
+const FILTERS = ['s', 'i', 'e', 'c', 'kv'];
+const kvLabel = (v) => (v === 'Unknown' ? 'Unknown' : `${v} kV`);
+const optLabel = (k, v) => (k === 'kv' ? kvLabel(v) : v);
 
 // ---------- data ----------
 function decode(packed) {
@@ -157,11 +158,11 @@ function syncMenu(k, opts) {
     const lab = mk('label', 'ms-opt'), cb = mk('input');
     cb.type = 'checkbox'; cb.value = o.v; cb.checked = G[k].has(o.v);
     cb.addEventListener('change', () => { if (cb.checked) G[k].add(o.v); else G[k].delete(o.v); draw(); });
-    lab.append(cb, mk('span', null, o.v), mk('span', 'ms-n', fmt.format(o.n)));
+    lab.append(cb, mk('span', null, optLabel(k, o.v)), mk('span', 'ms-n', fmt.format(o.n)));
     return lab;
   }));
-  btn.replaceChildren(mk('small', null, box.dataset.label), mk('span', null, !vals.length ? 'All' : vals.length <= 1 ? vals[0] : `${vals.length} selected`));
-  btn.setAttribute('aria-label', `${box.dataset.label}: ${vals.length ? vals.join(', ') : 'All'}`);
+  btn.replaceChildren(mk('small', null, box.dataset.label), mk('span', null, !vals.length ? 'All' : vals.length <= 1 ? optLabel(k, vals[0]) : `${vals.length} selected`));
+  btn.setAttribute('aria-label', `${box.dataset.label}: ${vals.length ? vals.map((v) => optLabel(k, v)).join(', ') : 'All'}`);
   btn.classList.toggle('has', vals.length > 0);
 }
 
@@ -189,8 +190,6 @@ function bars(host, list, key, sub) {
 // ---------- trend (one line per year) ----------
 const MEASURE = {
   n: { label: 'Breakdowns', val: (rows) => rows.length, f: (v) => fmt.format(v) },
-  cu: { label: 'Customers interrupted', val: (rows) => rows.reduce((a, r) => a + r.cu, 0), f: (v) => compact.format(v) },
-  sa: { label: 'SAIDI (minutes)', val: (rows) => rows.reduce((a, r) => a + r.sa, 0) / 1e6, f: (v) => fmt2.format(v) },
 };
 function yearColor(y, years) {
   const idx = years.length - 1 - years.indexOf(y);  // 0 = latest
@@ -199,7 +198,7 @@ function yearColor(y, years) {
 function trend(base) {
   const host = $('g-trend');
   host.replaceChildren();
-  const M = MEASURE[measure];
+  const M = MEASURE.n;
   const years = [...new Set(ROWS.map((r) => r.y))].sort((a, b) => a - b);
   const maxY = +MAXD.slice(0, 4), maxM = +MAXD.slice(5, 7);
   const lastDay = new Date(Date.UTC(maxY, maxM, 0)).getUTCDate();
@@ -217,7 +216,7 @@ function trend(base) {
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `${M.label} per month for ${years.join(', ')}` });
   for (let v = 0; v <= yMax + 1e-9; v += niceStep) {
     svg.append(sv('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v ? 'var(--grid)' : 'var(--line)' }));
-    svg.append(sv('text', { x: L - 8, y: y(v), dy: '0.32em', 'text-anchor': 'end' }, measure === 'sa' ? fmt1.format(v) : compact.format(v)));
+    svg.append(sv('text', { x: L - 8, y: y(v), dy: '0.32em', 'text-anchor': 'end' }, compact.format(v)));
   }
   const every = W < 520 ? 2 : 1;
   MONTHS.forEach((mo, i) => { if (i % every === 0) svg.append(sv('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, mo)); });
@@ -425,7 +424,7 @@ function draw() {
   const any = FILTERS.some((k) => G[k].size);
   $('g-reset').hidden = !any;
   $('g-showing').replaceChildren(mk('b', null, fmt.format(rows.length)), ` of ${fmt.format(inP.length)} breakdowns`);
-  for (const k of FILTERS) syncMenu(k, counts(inP.filter((r) => match(r, k)), k).sort((a, b) => (a.v < b.v ? -1 : 1)));
+  for (const k of FILTERS) syncMenu(k, counts(inP.filter((r) => match(r, k)), k).sort(k === 'kv' ? (a, b) => (+a.v || 1e9) - (+b.v || 1e9) : (a, b) => (a.v < b.v ? -1 : 1)));
 
   // headline figures
   const now = sums(rows);
@@ -461,7 +460,7 @@ function draw() {
   bars($('g-c-e'), counts(inP.filter((r) => match(r, 'e')), 'e').slice(0, 10), 'e');
   bars($('g-c-c'), counts(inP.filter((r) => match(r, 'c')), 'c').slice(0, 10), 'c');
   bars($('g-c-i'), counts(inP.filter((r) => match(r, 'i')), 'i'), 'i');
-  bars($('g-c-kv'), counts(rows, 'kv').map((r) => ({ ...r, label: r.v === 'Unknown' ? 'Unknown' : `${r.v} kV` })), null);
+  bars($('g-c-kv'), counts(inP.filter((r) => match(r, 'kv')), 'kv').map((r) => ({ ...r, label: kvLabel(r.v) })), 'kv');
   const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
   bars($('g-c-st'), counts(rows, 'st').slice(0, 10), null, (v) => stateOf.get(v));
   records(rows);
@@ -503,11 +502,6 @@ window.startLgbnet = () => {
   $('g-reset').addEventListener('click', () => { FILTERS.forEach((k) => G[k].clear()); draw(); });
   $('g-st-back').addEventListener('click', () => { G.s.clear(); draw(); });
   $('g-q').addEventListener('input', () => records(ROWS.filter((r) => inRange(r, curPeriod()) && match(r))));
-  document.querySelectorAll('#g-trend-card .seg button').forEach((bt) => bt.addEventListener('click', () => {
-    measure = bt.dataset.m;
-    document.querySelectorAll('#g-trend-card .seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
-    trend(ROWS.filter((r) => match(r)));
-  }));
   let lastW = 0;
   new ResizeObserver(() => {
     const w = $('g-trend').clientWidth;
