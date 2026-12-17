@@ -431,16 +431,44 @@ function records(rows) {
   const q = $('g-q').value.trim().toLowerCase();
   const shown = q ? rows.filter((r) => [r.st, r.s, r.e, r.co, r.mo, r.c, r.i].some((v) => v.toLowerCase().includes(q))) : rows;
   const latest = shown.slice().sort((a, b) => (a.d + a.t < b.d + b.t ? 1 : -1)).slice(0, 200);
-  $('g-count').textContent = `${fmt.format(shown.length)} records${q ? ' match the search' : ' in view'}${shown.length > 200 ? '; showing the latest 200' : ''}.`;
+  $('g-count').textContent = `${fmt.format(shown.length)} records${q ? ' match the search' : ' in view'}${shown.length > 200 ? '; showing the latest 200 (the download includes all of them)' : ''}.`;
+  GSHOWN = shown; GLATEST = latest;
   const tb = $('g-rows'); tb.replaceChildren();
-  if (!latest.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 12; tr.append(td); tb.append(tr); return; }
+  if (!latest.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 13; tr.append(td); tb.append(tr); gSyncPick(); return; }
   for (const r of latest) {
-    const tr = mk('tr');
+    const tr = mk('tr', GPICK.has(r.id) ? 'picked' : '');
+    const ck = mk('td', 'ck'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = GPICK.has(r.id); cb.setAttribute('aria-label', `Tick record ${dLong(r.d)} ${r.t} ${r.st}`);
+    cb.addEventListener('change', () => { if (cb.checked) GPICK.add(r.id); else GPICK.delete(r.id); tr.classList.toggle('picked', cb.checked); gSyncPick(); });
+    ck.append(cb); tr.append(ck);
     tr.append(mk('td', 'nw', dLong(r.d)), mk('td', 'num', r.t), mk('td', 'nw', r.s), mk('td', null, r.st), mk('td', 'num', r.kv),
       mk('td', null, r.i), mk('td', null, r.e), mk('td', null, r.co), mk('td', null, r.mo), mk('td', null, r.c),
       mk('td', 'num r', fmt.format(r.cu)), mk('td', 'num r', fmt.format(r.du)));
     tb.append(tr);
   }
+  gSyncPick();
+}
+
+// ---------- ticks & Excel download ----------
+const GPICK = new Set();  // ticked record ids
+let GSHOWN = [], GLATEST = [];
+function gSyncPick() {
+  const n = GPICK.size, inView = GLATEST.filter((r) => GPICK.has(r.id)).length, all = $('g-sel-all');
+  all.checked = GLATEST.length > 0 && inView === GLATEST.length;
+  all.indeterminate = inView > 0 && inView < GLATEST.length;
+  $('g-sel-clear').hidden = !n;
+  $('g-dl-l').textContent = n ? `Download ${fmt.format(n)} ticked` : `Download Excel (${fmt.format(GSHOWN.length)})`;
+}
+const redrawRecords = () => { const P = curPeriod(); records(ROWS.filter((r) => inRange(r, P) && match(r))); };
+function gDownload() {
+  const recs = (GPICK.size ? ROWS.filter((r) => GPICK.has(r.id)) : GSHOWN).slice().sort((a, b) => (a.d + a.t < b.d + b.t ? 1 : -1));
+  if (!recs.length) return;
+  const btn = $('g-dl'); btn.disabled = true; $('g-dl-l').textContent = 'Preparing…';
+  setTimeout(() => {  // let the label paint before the work
+    const head = ['Date', 'Time', 'State', 'Station', 'kV', 'Installation', 'Equipment', 'Component', 'Failure mode', 'Failure cause', 'Customers interrupted', 'Interruption (min)', 'SAIDI (min)'];
+    const body = recs.map((r) => [{ date: r.d }, r.t, r.s, r.st, r.kv === 'Unknown' ? 'Unknown' : +r.kv, r.i, r.e, r.co, r.mo, r.c, r.cu, r.du, r.sa / 1e6]);
+    window.saveXlsx(`lgbnet-${GPICK.size ? 'ticked' : 'records'}-${new Date().toISOString().slice(0, 10)}.xlsx`, 'LGBNET', head, body, [13, 7, 18, 22, 6, 14, 22, 22, 26, 30, 12, 12, 12]);
+    btn.disabled = false; gSyncPick();
+  }, 30);
 }
 
 // ---------- draw ----------
@@ -499,6 +527,8 @@ function draw() {
 // ---------- start & live refresh ----------
 function setData(rows) {
   ROWS = rows;
+  rows.forEach((r, i) => { r.id = i; });
+  if (typeof GPICK !== 'undefined') GPICK.clear();  // new data: old ticks no longer point at the same records
   MAXD = rows.reduce((m, r) => (r.d > m ? r.d : m), '');
   PERIODS = buildPeriods();
   const ids = periods().map((p) => p.id);
@@ -537,6 +567,9 @@ window.startLgbnet = () => {
     document.querySelectorAll('#g-map-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
     drawMap(counts(inP_s(), 's'));
   }));
+  $('g-sel-all').addEventListener('change', (e) => { GLATEST.forEach((r) => (e.target.checked ? GPICK.add(r.id) : GPICK.delete(r.id))); redrawRecords(); });
+  $('g-sel-clear').addEventListener('click', () => { GPICK.clear(); redrawRecords(); });
+  $('g-dl').addEventListener('click', gDownload);
   $('g-q').addEventListener('input', () => records(((P) => ROWS.filter((r) => inRange(r, P) && match(r)))(curPeriod())));
   let lastW = 0;
   new ResizeObserver(() => {

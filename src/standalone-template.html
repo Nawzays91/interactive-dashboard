@@ -588,6 +588,7 @@ function saveXlsx(name, sheet, head, rows, widths) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+window.saveXlsx = saveXlsx;
 function zipStore(files) {  // zip with no compression (valid for .xlsx)
   const enc = new TextEncoder(), crcT = new Uint32Array(256);
   for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }

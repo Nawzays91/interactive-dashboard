@@ -89,9 +89,11 @@
 
     <section class="card">
       <div class="rh"><div><h2>Latest records</h2><p class="note" id="g-count">—</p></div>
-        <input type="search" class="search" id="g-q" placeholder="Search station, equipment, component, cause…" aria-label="Search LGBNET records"></div>
+        <div class="rtools"><input type="search" class="search" id="g-q" placeholder="Search station, equipment, component, cause…" aria-label="Search LGBNET records">
+          <button type="button" class="reset" id="g-sel-clear" hidden>Clear ticks</button>
+          <button type="button" class="dl" id="g-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span id="g-dl-l">Download Excel</span></button></div></div>
       <div class="tw"><table>
-        <thead><tr><th>Date</th><th>Time</th><th>State</th><th>Station</th><th>kV</th><th>Installation</th><th>Equipment</th><th>Component</th><th>Failure mode</th><th>Failure cause</th><th>Customers</th><th>Interruption (min)</th></tr></thead>
+        <thead><tr><th class="ck"><input type="checkbox" id="g-sel-all" aria-label="Tick all records shown"></th><th>Date</th><th>Time</th><th>State</th><th>Station</th><th>kV</th><th>Installation</th><th>Equipment</th><th>Component</th><th>Failure mode</th><th>Failure cause</th><th>Customers</th><th>Interruption (min)</th></tr></thead>
         <tbody id="g-rows"></tbody>
       </table></div>
     </section>
