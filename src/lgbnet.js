@@ -292,8 +292,8 @@ function insights(base, years, maxY, maxM, partialMonth) {
 
 // ---------- map ----------
 let mapMode = 'n';
-// Trend colours: green = fewer than the comparison period, orange = up to 5% more, red = more than 5% more.
-const trendColor = (pct) => (pct < 0 ? 'var(--good)' : pct <= 5 ? 'var(--warn)' : 'var(--brick)');
+// Trend colours (on the rounded %): green = no change or fewer than the comparison period, orange = up to 5% more, red = more than 5% more.
+const trendColor = (pct) => { const r = Math.round(pct); return r <= 0 ? 'var(--good)' : r <= 5 ? 'var(--warn)' : 'var(--brick)'; };
 const pctTxt = (pct) => `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct).toFixed(0)}%`;
 function mapCompare() {
   // Compare the selected period with its previous one; "All years" falls back to the latest year vs the same period a year before.
