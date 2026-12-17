@@ -1,1 +1,30 @@
 # interactive-dashboard
+
+An interactive dashboard of 120 underground cable breakdown records (Sheet1 of the source Google Sheet), plus an "ask a question" chat page.
+
+## What's here
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | Standalone dashboard: one file with the data built in. Opens in any browser, no sign-in. Filters by state, cause and component; click a bar to filter; monthly chart; searchable records table. |
+| `chat/index.html` | Chat page where people ask questions about the records. It only works on claude.ai, for signed-in users, and each question uses the asker's own Claude usage. |
+| `claude-dashboard/` | The claude.ai version of the dashboard: `index.html` is its page and `store/` holds its settings (title, filter defaults, data source). |
+| `data/sheet1-export.csv` | Raw CSV export of the Google Sheet. |
+| `data/breakdowns.csv`, `data/breakdowns.json` | Cleaned records with a `Date` column (see below). |
+| `src/` | Templates that the build script fills with data. |
+| `scripts/build.py` | Rebuilds the data files and both pages. |
+
+## Dates
+
+The sheet's `Breakdown Date` is day/month/year. Where it is blank, the date is taken from the TCS number (`0290/20260103/003` → 3 Jan 2026), and `Date basis` says so. Records with neither have no date and are left out of the monthly chart.
+
+## Updating the data
+
+```sh
+python3 scripts/build.py --download   # fetch Sheet1 again (sheet must be viewable by link), then rebuild
+python3 scripts/build.py              # rebuild from data/sheet1-export.csv
+```
+
+## Publishing the standalone dashboard
+
+GitHub Pages serves `index.html` from the default branch (Settings → Pages → Deploy from a branch → `main`, `/ (root)`). On the free GitHub plan Pages needs a public repository, which makes every record visible to anyone.

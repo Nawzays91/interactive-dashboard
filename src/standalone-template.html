@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cable breakdowns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#121110);--panel:light-dark(#fff,#1e1c1a);--ink:light-dark(#141210,#eeeae4);--muted:light-dark(#5d5750,#a39b92);--line:light-dark(#dcd6ce,#34302c);--bar:light-dark(#2f6fde,#4a8bf0);--accent:light-dark(#c8371e,#e8593f);--grid:light-dark(#ebe7e1,#2a2724)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:20px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:18px;margin:0;font-weight:700}
+.lede{color:var(--muted);margin:8px 0 0;max-width:72ch}
+.lede b{color:var(--ink);font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters label{display:grid;gap:4px;font-size:13px;color:var(--muted);flex:1 1 180px;max-width:280px}
+select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;width:100%}
+.btn{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 16px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;position:relative}
+.kl{font-size:13px;color:var(--muted)}
+.kv{font-size:40px;font-weight:700;line-height:1.1;margin:4px 0;font-variant-numeric:tabular-nums}
+.ks{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.note{font-size:13px;color:var(--muted);margin:4px 0 0}
+.chart{margin-top:14px;position:relative}
+.bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr 2.2em 3em;gap:8px;align-items:center;width:100%;padding:4px;margin:0;background:none;border:0;border-radius:6px;font:inherit;color:inherit;text-align:left}
+button.bar{cursor:pointer}
+button.bar:hover{background:var(--bg)}
+.bl{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.bs{color:var(--muted)}
+.track{height:14px}
+.fill{display:block;height:100%;border-radius:3px;min-width:2px;background:var(--bar)}
+.bar.dim .fill{opacity:.3}
+.bar.on .bl{font-weight:700}
+.bn,.bp{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.bp{color:var(--muted)}
+.empty{font-size:14px;color:var(--muted);margin:0}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.15);border-radius:6px;padding:6px 8px;font-size:13px;z-index:5;white-space:nowrap}
+.tip span{display:block;color:var(--muted)}
+#month svg{display:block;width:100%}
+#month text{fill:var(--muted);font-size:12px;font-family:inherit}
+.rh{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.rh input{max-width:340px;flex:1 1 220px}
+.tw{margin-top:12px;max-height:560px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;color:var(--muted);font-weight:500;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.nw{white-space:nowrap}td.rm{min-width:240px}
+.tag{margin-left:4px;font-size:12px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Cable breakdowns</h1>
+    <p class="lede" id="lede">Loading…</p>
+  </header>
+
+  <div class="filters">
+    <label>State<select id="f-state"></select></label>
+    <label>Cause<select id="f-cause"></select></label>
+    <label>Component<select id="f-component"></select></label>
+    <button type="button" class="btn" id="reset" hidden>Clear filters</button>
+  </div>
+
+  <div class="kpis">
+    <div class="card"><div class="kl">Breakdowns</div><div class="kv" id="k-total">—</div><div class="ks">All records that match the filters</div></div>
+    <div class="card"><div class="kl">Stations affected</div><div class="kv" id="k-stations">—</div><div class="ks">Across <span id="k-states">—</span> states</div></div>
+    <div class="card"><div class="kl">Vandalism &amp; 3rd-party damage</div><div class="kv" id="k-ext">—</div><div class="ks"><span id="k-extpct">—</span> of breakdowns in view</div></div>
+  </div>
+
+  <section class="card">
+    <h2>Breakdowns by month</h2>
+    <p class="note">By breakdown date, or the date inside the TCS number where the sheet leaves it blank. <span id="undated">—</span> records with no date are left out.</p>
+    <div class="chart" id="month" style="min-height:230px"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><h2>By state</h2><p class="note">Click a bar to filter the page.</p><div class="chart" id="c-state"></div></section>
+    <section class="card"><h2>By component</h2><p class="note">Click a bar to filter the page.</p><div class="chart" id="c-component"></div></section>
+    <section class="card"><h2>By cause</h2><p class="note">Click a bar to filter the page.</p><div class="chart" id="c-cause"></div></section>
+    <section class="card"><h2>Top 10 stations</h2><p class="note">Percentages are shares of all breakdowns in view.</p><div class="chart" id="c-station"></div></section>
+  </div>
+
+  <section class="card">
+    <div class="rh"><h2>Breakdown records</h2><input type="search" id="q" placeholder="Search station, section, TCS, remarks…" aria-label="Search records"></div>
+    <p class="note"><span id="count">—</span> Dates tagged TCS come from the TCS number.</p>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Date</th><th>State</th><th>Station</th><th>Section fault</th><th>TCS number</th><th>Component</th><th>Cause</th><th>Remarks</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <footer>Data: cable breakdown log (Sheet1), __UPDATED__. Percentages are rounded.</footer>
+</div>
+
+<script>
+{
+const DATA = __DATA__;
+const F = { state: '', cause: '', component: '' };
+const COL = { state: 'State', cause: 'Cause', component: 'Component' };
+const $ = (id) => document.getElementById(id);
+const fmt = new Intl.NumberFormat('en');
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthShort = (m) => MONTHS[+m.slice(5) - 1] + ' ' + m.slice(2, 4);
+const monthLong = (m) => MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const dateLong = (d) => +d.slice(8) + ' ' + MONTHS[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
+
+const match = (r, skip) => Object.keys(F).every((k) => k === skip || !F[k] || r[COL[k]] === F[k]);
+function counts(rows, col) {
+  const m = new Map();
+  rows.forEach((r) => { if (r[col]) m.set(r[col], (m.get(r[col]) || 0) + 1); });
+  const total = rows.length;
+  return [...m].map(([v, n]) => ({ v, n, pct: Math.round((100 * n) / total) })).sort((a, b) => b.n - a.n || (a.v < b.v ? -1 : 1));
+}
+const leaders = (list) => list.length ? [list.filter((e) => e.n === list[0].n).map((e) => e.v).join(' and '), list[0].n] : ['none', 0];
+const title = (s) => s.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase());
+
+function tooltip(host) {
+  const tip = mk('div', 'tip'); tip.hidden = true; host.append(tip);
+  return {
+    show(ev, a, b) {
+      tip.replaceChildren(document.createTextNode(a), mk('span', null, b)); tip.hidden = false;
+      const box = host.getBoundingClientRect(), w = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(box.width - w, ev.clientX - box.left - w / 2)) + 'px';
+      tip.style.top = Math.max(0, ev.clientY - box.top - tip.offsetHeight - 12) + 'px';
+    },
+    hide() { tip.hidden = true; },
+    node: tip,
+  };
+}
+
+function bars(host, list, param, sub) {
+  host.replaceChildren();
+  if (!list.length) { host.append(mk('p', 'empty', 'No breakdowns match these filters.')); return; }
+  const max = list[0].n, sel = param ? F[param] : '';
+  const tip = tooltip(host);
+  list.forEach((r) => {
+    const b = mk(param ? 'button' : 'div', 'bar' + (sel && sel !== r.v ? ' dim' : '') + (sel === r.v ? ' on' : ''));
+    if (param) {
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(sel === r.v));
+      b.addEventListener('click', () => { F[param] = sel === r.v ? '' : r.v; draw(); });
+    }
+    const l = mk('span', 'bl', r.v);
+    if (sub) l.append(' ', mk('span', 'bs', '· ' + sub(r.v)));
+    const t = mk('span', 'track'), f = mk('span', 'fill');
+    f.style.width = (100 * r.n) / max + '%'; t.append(f);
+    b.append(l, t, mk('span', 'bn', fmt.format(r.n)), mk('span', 'bp', r.pct + '%'));
+    b.addEventListener('pointermove', (ev) => tip.show(ev, r.v, `${fmt.format(r.n)} breakdowns · ${r.pct}%`));
+    b.addEventListener('pointerleave', () => tip.hide());
+    host.insertBefore(b, tip.node);
+  });
+}
+
+function monthChart(rows) {
+  const host = $('month');
+  host.replaceChildren();
+  const m = new Map();
+  rows.forEach((r) => { if (r.Month) m.set(r.Month, (m.get(r.Month) || 0) + 1); });
+  const keys = [...m.keys()].sort();
+  if (!keys.length) { host.append(mk('p', 'empty', 'No dated breakdowns match these filters.')); return; }
+  const data = [];
+  let [y, mo] = keys[0].split('-').map(Number);
+  const [ey, em] = keys[keys.length - 1].split('-').map(Number);
+  while (y < ey || (y === ey && mo <= em)) { const k = y + '-' + String(mo).padStart(2, '0'); data.push({ k, n: m.get(k) || 0 }); if (++mo > 12) { mo = 1; y++; } }
+  const W = Math.max(260, host.clientWidth || 600), H = 230, L = 30, R = 6, T = 20, B = 26;
+  const top = Math.max(...data.map((d) => d.n));
+  const tickStep = top <= 5 ? 1 : top <= 10 ? 2 : top <= 25 ? 5 : 10;
+  const yMax = Math.ceil(top / tickStep) * tickStep;
+  const step = (W - L - R) / data.length, bw = step * 0.78;
+  const X = (i) => L + i * step + (step - bw) / 2, Y = (v) => H - B - ((H - T - B) * v) / yMax;
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `Breakdowns per month from ${monthLong(data[0].k)} to ${monthLong(data[data.length - 1].k)}` });
+  for (let v = 0; v <= yMax; v += tickStep) {
+    svg.append(el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v ? 'var(--grid)' : 'var(--muted)' }));
+    svg.append(el('text', { x: L - 6, y: Y(v), dy: '0.32em', 'text-anchor': 'end' }, v));
+  }
+  const every = Math.max(1, Math.ceil(56 / step));
+  data.forEach((d, i) => {
+    svg.append(el('rect', { x: X(i), width: bw, y: Y(d.n), height: Y(0) - Y(d.n), rx: 2, fill: 'var(--bar)' }));
+    if (bw >= 14 && d.n) svg.append(el('text', { x: X(i) + bw / 2, y: Y(d.n) - 4, 'text-anchor': 'middle' }, d.n));
+    if (i % every === 0) {
+      const c = X(i) + bw / 2;
+      const [x, a] = c - 26 < 0 ? [X(i), 'start'] : c + 26 > W ? [X(i) + bw, 'end'] : [c, 'middle'];
+      svg.append(el('text', { x, y: H - 8, 'text-anchor': a }, monthShort(d.k)));
+    }
+  });
+  host.append(svg);
+  const tip = tooltip(host);
+  data.forEach((d, i) => {
+    const hit = el('rect', { x: L + i * step, width: step, y: T, height: H - T - B, fill: 'transparent' });
+    hit.addEventListener('pointermove', (ev) => tip.show(ev, monthLong(d.k), `${d.n} breakdown${d.n === 1 ? '' : 's'}`));
+    hit.addEventListener('pointerleave', () => tip.hide());
+    svg.append(hit);
+  });
+}
+
+function table(rows) {
+  const q = $('q').value.trim().toLowerCase();
+  const shown = q ? rows.filter((r) => ['Station','State','Section Fault','Source','TCS Num','Remarks','Cause','Component'].some((k) => String(r[k] || '').toLowerCase().includes(q))) : rows;
+  $('count').textContent = shown.length === rows.length ? `${fmt.format(rows.length)} records.` : `${fmt.format(shown.length)} of ${fmt.format(rows.length)} records match the search.`;
+  const tb = $('rows'); tb.replaceChildren();
+  if (!shown.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 9; tr.append(td); tb.append(tr); return; }
+  shown.forEach((r) => {
+    const tr = mk('tr');
+    const d = mk('td', 'nw', r.Date ? dateLong(r.Date) : 'No date');
+    if (r['Date basis'] === 'From TCS number') d.append(mk('span', 'tag', 'TCS'));
+    tr.append(mk('td', 'nw', r.No), d, mk('td', 'nw', r.State), mk('td', null, r.Station), mk('td', null, r['Section Fault']),
+      mk('td', 'nw', r['TCS Num']), mk('td', null, r.Component), mk('td', null, r.Cause), mk('td', 'rm', r.Remarks));
+    tb.append(tr);
+  });
+}
+
+function selects() {
+  for (const k of Object.keys(F)) {
+    const s = $('f-' + k);
+    const vals = [...new Set(DATA.map((r) => r[COL[k]]).filter(Boolean))].sort();
+    s.replaceChildren(new Option('All ' + (k === 'state' ? 'states' : k === 'cause' ? 'causes' : 'components'), ''), ...vals.map((v) => new Option(v, v)));
+    s.addEventListener('change', () => { F[k] = s.value; draw(); });
+  }
+}
+
+function draw() {
+  const rows = DATA.filter((r) => match(r));
+  for (const k of Object.keys(F)) $('f-' + k).value = F[k];
+  $('reset').hidden = !(F.state || F.cause || F.component);
+  const st = counts(rows, 'State');
+  const [ts, tsn] = leaders(st);
+  const [tc, tcn] = leaders(counts(rows, 'Cause').filter((e) => e.v !== 'Others - Not Cable'));
+  const ext = rows.filter((r) => r.Cause === 'Vandalism' || r.Cause === '3rd Party').length;
+  const lede = $('lede'); lede.replaceChildren();
+  const b = (t) => mk('b', null, t);
+  lede.append(b(fmt.format(rows.length)), ' breakdowns in view. ', b(ts === 'none' ? 'No state' : title(ts)), ' has the most (', b(tsn), '), and the leading identified cause is ', b(tc.toLowerCase()), ' (', b(tcn), ' cases).');
+  $('k-total').textContent = fmt.format(rows.length);
+  $('k-stations').textContent = fmt.format(new Set(rows.map((r) => r.Station)).size);
+  $('k-states').textContent = st.length;
+  $('k-ext').textContent = fmt.format(ext);
+  $('k-extpct').textContent = (rows.length ? Math.round((100 * ext) / rows.length) : 0) + '%';
+  $('undated').textContent = rows.filter((r) => !r.Date).length;
+  monthChart(rows);
+  bars($('c-state'), counts(DATA.filter((r) => match(r, 'state')), 'State'), 'state');
+  bars($('c-component'), counts(DATA.filter((r) => match(r, 'component')), 'Component'), 'component');
+  bars($('c-cause'), counts(DATA.filter((r) => match(r, 'cause')), 'Cause'), 'cause');
+  const stateOf = new Map(DATA.map((r) => [r.Station, r.State]));
+  bars($('c-station'), counts(rows, 'Station').slice(0, 10), null, (v) => stateOf.get(v));
+  table(rows);
+}
+
+selects();
+$('reset').addEventListener('click', () => { for (const k in F) F[k] = ''; draw(); });
+$('q').addEventListener('input', () => table(DATA.filter((r) => match(r))));
+let lastW = 0;
+new ResizeObserver(() => { const w = $('month').clientWidth; if (w !== lastW) { lastW = w; monthChart(DATA.filter((r) => match(r))); } }).observe($('month'));
+draw();
+}
+</script>
+</body>
+</html>

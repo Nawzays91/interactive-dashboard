@@ -1,0 +1,476 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.cb { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.cb-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.cb-titlerow { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-lg); align-items: baseline; justify-content: space-between; }
+.cb-ask { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); text-decoration: none; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 12px; background: var(--color-panel); }
+.cb-ask:hover { border-color: var(--color-fg-muted); }
+.cb-lede { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; max-width: 72ch; }
+.cb-lede b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.cb-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
+.cb-f { display: grid; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); flex: 1 1 170px; max-width: 280px; min-width: 0; }
+.cb-f select { width: 100%; }
+.cb-btn { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 12px; cursor: pointer; }
+.cb-btn:hover { border-color: var(--color-fg-muted); }
+.cb-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: var(--cds-gap-md); }
+.cb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; position: relative; }
+.cb-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cb-kpi-val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.25rem; line-height: 1.15; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.cb-kpi-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--cds-gap-md); }
+.cb h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.cb-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 4px 0 0; }
+.cb-chart { position: relative; margin-top: var(--cds-gap-md); min-height: 120px; }
+.cb-month { min-height: 230px; }
+.cb-bar { display: grid; grid-template-columns: minmax(90px, 38%) 1fr 2.2em 3em; gap: var(--cds-gap-sm); align-items: center; width: 100%; padding: 3px 4px; margin: 0; background: none; border: 0; border-radius: 4px; font: inherit; color: inherit; text-align: left; }
+button.cb-bar { cursor: pointer; }
+button.cb-bar:hover, button.cb-bar:focus-visible { background-color: var(--color-bg); }
+.cb-bar-label { font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; line-height: 1.25; }
+.cb-bar-sub { color: var(--color-fg-muted); }
+.cb-bar-track { height: 14px; position: relative; }
+.cb-bar-fill { height: 100%; border-radius: 3px; min-width: 2px; }
+.cb-bar.is-dim .cb-bar-fill { opacity: 0.3; }
+.cb-bar.is-on .cb-bar-label { font-weight: var(--cds-font-weight-medium); }
+.cb-bar-pct { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; text-align: right; color: var(--color-fg-muted); }
+.cb-bar-val { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; text-align: right; }
+.cb-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 6px 8px; font-size: var(--cds-font-size-caption); z-index: 5; white-space: nowrap; }
+.cb-tip-sub { color: var(--cds-text-secondary); }
+.cb-month svg { display: block; width: 100%; }
+.cb-month svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.cb-empty { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.cb-rec-head { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); justify-content: space-between; align-items: center; }
+.cb-search { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 10px; flex: 1 1 220px; max-width: 340px; min-width: 0; }
+.cb-table-wrap { margin-top: var(--cds-gap-md); max-height: 560px; overflow: auto; }
+.cb-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+.cb-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.cb-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.cb-table td.cb-num { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+.cb-table td.cb-nowrap { white-space: nowrap; }
+.cb-table td.cb-remarks { min-width: 240px; }
+.cb-tag { display: inline-block; margin-left: 4px; font-size: 0.85em; color: var(--color-fg-muted); }
+@media print { .cb-table-wrap { max-height: none; overflow: visible; } .cb-filters .cb-btn, .cb-search { display: none; } }
+</style>
+
+<div class="cb">
+  <header id="overview">
+    <div class="cb-titlerow"><h1 class="cb-title">Cable breakdowns</h1><a class="cb-ask" href="https://claude.ai/artifact/9cG7ibGCENoHr1jXR2eVJa" target="_blank" rel="noopener">Ask a question about this data →</a></div>
+    <p class="cb-lede" data-read lang="en"><b data-draw="k-total" data-source="kpis" data-field="total" data-row="0" class="dash-skeleton">—</b> breakdowns in view. <b data-draw="k-topstate" data-source="kpis" data-field="top_state" data-row="0" class="dash-skeleton">—</b> has the most (<b data-draw="k-topstate-n" data-source="kpis" data-field="top_state_n" data-row="0" class="dash-skeleton">—</b>), and the leading identified cause is <b data-draw="k-topcause" data-source="kpis" data-field="top_cause" data-row="0" class="dash-skeleton">—</b> (<b data-draw="k-topcause-n" data-source="kpis" data-field="top_cause_n" data-row="0" class="dash-skeleton">—</b> cases).</p>
+  </header>
+
+  <div class="cb-filters" id="filters">
+    <label class="cb-f"><span>State</span><select class="dash-select" data-draw="f-state" aria-label="State" data-source="breakdowns"></select></label>
+    <label class="cb-f"><span>Cause</span><select class="dash-select" data-draw="f-cause" aria-label="Cause" data-source="breakdowns"></select></label>
+    <label class="cb-f"><span>Component</span><select class="dash-select" data-draw="f-component" aria-label="Component" data-source="breakdowns"></select></label>
+    <button type="button" class="cb-btn" id="cb-reset" hidden>Clear filters</button>
+  </div>
+
+  <div class="cb-kpis" id="kpis">
+    <div class="cb-card" id="kpi-total" data-embeddable>
+      <div class="cb-kpi-label">Breakdowns</div>
+      <div class="cb-kpi-val dash-skeleton" data-draw="kv-total" data-source="kpis" data-field="total" data-row="0">—</div>
+      <div class="cb-kpi-sub">All records in the sheet that match the filters</div>
+    </div>
+    <div class="cb-card" id="kpi-stations" data-embeddable>
+      <div class="cb-kpi-label">Stations affected</div>
+      <div class="cb-kpi-val dash-skeleton" data-draw="kv-stations" data-source="kpis" data-field="stations" data-row="0">—</div>
+      <div class="cb-kpi-sub">Across <span data-draw="kv-states" data-source="kpis" data-field="states" data-row="0">—</span> states</div>
+    </div>
+    <div class="cb-card" id="kpi-external" data-embeddable>
+      <div class="cb-kpi-label">Vandalism &amp; 3rd-party damage</div>
+      <div class="cb-kpi-val dash-skeleton" data-draw="kv-external" data-source="kpis" data-field="external" data-row="0">—</div>
+      <div class="cb-kpi-sub"><span data-draw="kv-external-pct" data-source="kpis" data-field="external_pct" data-row="0">—</span> of breakdowns in view</div>
+    </div>
+  </div>
+
+  <section class="cb-card" id="trend" data-embeddable>
+    <h2>Breakdowns by month</h2>
+    <p class="cb-note">By breakdown date, or the date inside the TCS number where the sheet leaves it blank. <span data-draw="trend-undated" data-source="kpis" data-field="undated" data-row="0">—</span> records with no date are left out.</p>
+    <div class="cb-chart cb-month dash-skeleton" data-draw="month" data-source="by_month"></div>
+  </section>
+
+  <div class="cb-grid">
+    <section class="cb-card" id="by-state" data-embeddable>
+      <h2>By state</h2>
+      <p class="cb-note">Click a bar to filter the page.</p>
+      <div class="cb-chart dash-skeleton" data-draw="bar-state" data-source="by_state"></div>
+    </section>
+    <section class="cb-card" id="by-component" data-embeddable>
+      <h2>By component</h2>
+      <p class="cb-note">Click a bar to filter the page.</p>
+      <div class="cb-chart dash-skeleton" data-draw="bar-component" data-source="by_component"></div>
+    </section>
+    <section class="cb-card" id="by-cause" data-embeddable>
+      <h2>By cause</h2>
+      <p class="cb-note">Click a bar to filter the page.</p>
+      <div class="cb-chart dash-skeleton" data-draw="bar-cause" data-source="by_cause"></div>
+    </section>
+    <section class="cb-card" id="by-station" data-embeddable>
+      <h2>Top 10 stations</h2>
+      <p class="cb-note">Stations with the most breakdowns in view. Percentages are shares of all breakdowns in view.</p>
+      <div class="cb-chart dash-skeleton" data-draw="bar-station" data-source="by_station"></div>
+    </section>
+  </div>
+
+  <section class="cb-card" id="records" data-embeddable>
+    <div class="cb-rec-head">
+      <h2>Breakdown records</h2>
+      <input type="search" class="cb-search" id="cb-search" placeholder="Search station, section, TCS, remarks…" aria-label="Search records">
+    </div>
+    <p class="cb-note"><span data-draw="rec-count">—</span> Dates tagged TCS come from the TCS number.</p>
+    <div class="cb-table-wrap">
+      <table class="cb-table" data-source="filtered" data-row-key="No">
+        <thead><tr>
+          <th data-field="No">#</th>
+          <th data-field="Date">Date</th>
+          <th data-field="State">State</th>
+          <th data-field="Station">Station</th>
+          <th data-field="Section Fault">Section fault</th>
+          <th data-field="TCS Num">TCS number</th>
+          <th data-field="Component">Component</th>
+          <th data-field="Cause">Cause</th>
+          <th data-field="Remarks">Remarks</th>
+        </tr></thead>
+        <tbody data-draw="rec-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+// Values worked out from the sheet. Filters (state, cause, component) are page-only and re-run nothing.
+dash.calc('filtered', {
+  inputs: ['breakdowns'],
+  title: 'Breakdowns in view',
+  description: 'Breakdown rows that match the State, Cause and Component filters.',
+  fn: (breakdowns) => {
+    const p = dash.params();
+    return breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.cause || r.Cause === p.cause) && (!p.component || r.Component === p.component));
+  },
+});
+
+dash.calc('kpis', {
+  inputs: ['filtered'],
+  title: 'Headline figures',
+  description: 'Counts over the breakdowns in view. External damage is Vandalism plus 3rd Party; the leading cause leaves out "Others - Not Cable".',
+  fn: (filtered) => {
+    const count = (col) => {
+      const m = new Map();
+      filtered.forEach((r) => { if (r[col]) m.set(r[col], (m.get(r[col]) || 0) + 1); });
+      return [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    };
+    const leaders = (list) => {
+      if (!list.length) return ['none', 0];
+      const top = list[0][1];
+      return [list.filter((e) => e[1] === top).map((e) => e[0]).join(' and '), top];
+    };
+    const states = count('State');
+    const causes = count('Cause').filter((e) => e[0] !== 'Others - Not Cable');
+    const [top_state, top_state_n] = leaders(states);
+    const [top_cause, top_cause_n] = leaders(causes);
+    const external = filtered.filter((r) => r.Cause === 'Vandalism' || r.Cause === '3rd Party').length;
+    return [{
+      total: filtered.length,
+      stations: new Set(filtered.map((r) => r.Station)).size,
+      states: states.length,
+      top_state, top_state_n, top_cause, top_cause_n,
+      external,
+      external_pct: filtered.length ? Math.round((100 * external) / filtered.length) : 0,
+      undated: filtered.filter((r) => !r.Date).length,
+    }];
+  },
+});
+
+dash.calc('by_month', {
+  inputs: ['filtered'],
+  title: 'Breakdowns by month',
+  description: 'Dated breakdowns in view per month, with months that had none shown as 0.',
+  fn: (filtered) => {
+    const m = new Map();
+    filtered.forEach((r) => { if (r.Month) m.set(r.Month, (m.get(r.Month) || 0) + 1); });
+    const keys = [...m.keys()].sort();
+    if (!keys.length) return [];
+    let [y, mo] = keys[0].split('-').map(Number);
+    const [ey, em] = keys[keys.length - 1].split('-').map(Number);
+    const out = [];
+    while (y < ey || (y === ey && mo <= em)) {
+      const k = y + '-' + String(mo).padStart(2, '0');
+      out.push({ Month: k, n: m.get(k) || 0 });
+      mo += 1; if (mo > 12) { mo = 1; y += 1; }
+    }
+    return out;
+  },
+});
+
+dash.calc('by_state', {
+  inputs: ['breakdowns'],
+  title: 'Breakdowns by state',
+  description: 'Count and share (pct, rounded) per state, with the Cause and Component filters applied (not the State filter, so every state stays visible).',
+  fn: (breakdowns) => {
+    const p = dash.params();
+    const m = new Map();
+    breakdowns.filter((r) => (!p.cause || r.Cause === p.cause) && (!p.component || r.Component === p.component))
+      .forEach((r) => m.set(r.State, (m.get(r.State) || 0) + 1));
+    const total = [...m.values()].reduce((a, b) => a + b, 0);
+    return [...m].map(([State, n]) => ({ State, n, pct: Math.round((100 * n) / total) })).sort((a, b) => b.n - a.n || (a.State < b.State ? -1 : 1));
+  },
+});
+
+dash.calc('by_cause', {
+  inputs: ['breakdowns'],
+  title: 'Breakdowns by cause',
+  description: 'Count and share (pct, rounded) per cause, with the State and Component filters applied (not the Cause filter).',
+  fn: (breakdowns) => {
+    const p = dash.params();
+    const m = new Map();
+    breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.component || r.Component === p.component))
+      .forEach((r) => m.set(r.Cause, (m.get(r.Cause) || 0) + 1));
+    const total = [...m.values()].reduce((a, b) => a + b, 0);
+    return [...m].map(([Cause, n]) => ({ Cause, n, pct: Math.round((100 * n) / total) })).sort((a, b) => b.n - a.n || (a.Cause < b.Cause ? -1 : 1));
+  },
+});
+
+dash.calc('by_component', {
+  inputs: ['breakdowns'],
+  title: 'Breakdowns by component',
+  description: 'Count and share (pct, rounded) per component, with the State and Cause filters applied (not the Component filter).',
+  fn: (breakdowns) => {
+    const p = dash.params();
+    const m = new Map();
+    breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.cause || r.Cause === p.cause))
+      .forEach((r) => m.set(r.Component, (m.get(r.Component) || 0) + 1));
+    const total = [...m.values()].reduce((a, b) => a + b, 0);
+    return [...m].map(([Component, n]) => ({ Component, n, pct: Math.round((100 * n) / total) })).sort((a, b) => b.n - a.n || (a.Component < b.Component ? -1 : 1));
+  },
+});
+
+dash.calc('by_station', {
+  inputs: ['filtered'],
+  title: 'Top 10 stations',
+  description: 'The ten stations with the most breakdowns in view; pct is each station\'s share of all breakdowns in view.',
+  fn: (filtered) => {
+    const m = new Map();
+    filtered.forEach((r) => {
+      const e = m.get(r.Station) || { Station: r.Station, State: r.State, n: 0 };
+      e.n += 1; m.set(r.Station, e);
+    });
+    return [...m.values()].map((e) => ({ ...e, pct: Math.round((100 * e.n) / filtered.length) })).sort((a, b) => b.n - a.n || (a.Station < b.Station ? -1 : 1)).slice(0, 10);
+  },
+});
+</script>
+
+<script>
+(function () {
+  const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  const fmtN = d3.format(',');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function settle(node, d) {
+    if (d.status !== 'loading') node.classList.remove('dash-skeleton');
+  }
+  function failNote(d) {
+    return el('p', 'cb-empty', d.status === 'error' ? 'This chart couldn’t load.' : '—');
+  }
+
+  // Headline values
+  const kpi = (name, field, fmt) => dash.draw(name, (node) => {
+    const d = dash.data('kpis');
+    if (d.status === 'loading') return;
+    settle(node, d);
+    const r = d.status === 'ok' && d.data && d.data[0];
+    node.textContent = r ? (fmt ? fmt(r[field]) : String(r[field])) : '—';
+  });
+  kpi('k-total', 'total', fmtN);
+  kpi('k-topstate', 'top_state', (v) => (v === 'none' ? 'No state' : v.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase())));
+  kpi('k-topstate-n', 'top_state_n', fmtN);
+  kpi('k-topcause', 'top_cause', (v) => v.toLowerCase());
+  kpi('k-topcause-n', 'top_cause_n', fmtN);
+  kpi('kv-total', 'total', fmtN);
+  kpi('kv-stations', 'stations', fmtN);
+  kpi('kv-states', 'states', fmtN);
+  kpi('kv-external', 'external', fmtN);
+  kpi('kv-external-pct', 'external_pct', (v) => v + '%');
+  kpi('trend-undated', 'undated', fmtN);
+
+  // Filter controls
+  const filterSelect = (name, param, col, allLabel) => dash.draw(name, (sel) => {
+    const d = dash.data('breakdowns');
+    const vals = d.status === 'ok' ? [...new Set(d.data.map((r) => r[col]).filter(Boolean))].sort() : [];
+    sel.replaceChildren(new Option(allLabel, ''), ...vals.map((v) => new Option(v, v)));
+    sel.value = dash.params()[param] || '';
+    sel.onchange = () => dash.setParams({ [param]: sel.value });
+  });
+  filterSelect('f-state', 'state', 'State', 'All states');
+  filterSelect('f-cause', 'cause', 'Cause', 'All causes');
+  filterSelect('f-component', 'component', 'Component', 'All components');
+
+  document.querySelectorAll('#cb-reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+  dash.onData(() => {
+    const p = dash.params();
+    const on = !!(p.state || p.cause || p.component);
+    document.querySelectorAll('#cb-reset').forEach((b) => { b.hidden = !on; });
+  });
+
+  // Tooltip helper, kept inside each chart
+  function tooltip(host) {
+    const tip = el('div', 'cb-tip'); tip.hidden = true; host.append(tip);
+    return {
+      show(ev, title, sub) {
+        tip.replaceChildren(el('div', null, title), el('div', 'cb-tip-sub', sub));
+        tip.hidden = false;
+        const box = host.getBoundingClientRect();
+        const x = ev.clientX - box.left, y = ev.clientY - box.top;
+        const w = tip.offsetWidth;
+        tip.style.left = Math.max(0, Math.min(box.width - w, x - w / 2)) + 'px';
+        tip.style.top = Math.max(0, y - tip.offsetHeight - 12) + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  }
+
+  // Horizontal bar charts
+  function hbar(id, key, param, subKey) {
+    return (host) => {
+      const d = dash.data(id);
+      if (d.status === 'loading') return;
+      settle(host, d);
+      host.replaceChildren();
+      if (d.status !== 'ok') { host.append(failNote(d)); return; }
+      const rows = d.data || [];
+      if (!rows.length) { host.append(el('p', 'cb-empty', 'No breakdowns match these filters.')); return; }
+      const max = Math.max(1, ...rows.map((r) => r.n));
+            const sel = param ? dash.params()[param] || '' : '';
+      const tip = tooltip(host);
+      rows.forEach((r, i) => {
+        const v = r[key];
+        const bar = el(param ? 'button' : 'div', 'cb-bar' + (sel && sel !== v ? ' is-dim' : '') + (sel === v ? ' is-on' : ''));
+        if (param) {
+          bar.type = 'button';
+          bar.setAttribute('aria-pressed', String(sel === v));
+          bar.setAttribute('aria-label', `${v}: ${r.n} breakdowns. ${sel === v ? 'Clear filter' : 'Filter to this'}`);
+          bar.addEventListener('click', () => dash.setParams({ [param]: sel === v ? '' : v }));
+        }
+        const label = el('span', 'cb-bar-label', v);
+        if (subKey) { label.append(' '); label.append(el('span', 'cb-bar-sub', '· ' + r[subKey])); }
+        const track = el('span', 'cb-bar-track');
+        const fill = el('span', 'cb-bar-fill');
+        fill.style.display = 'block';
+        fill.style.width = (100 * r.n) / max + '%';
+        fill.style.background = dash.colors[0];
+        track.append(fill);
+        const val = el('span', 'cb-bar-val', fmtN(r.n));
+        val.setAttribute('data-source', id);
+        val.setAttribute('data-field', 'n');
+        val.setAttribute('data-where', `${enc(key)}=${enc(v)}`);
+        const pct = el('span', 'cb-bar-pct', r.pct + '%');
+        pct.setAttribute('data-source', id);
+        pct.setAttribute('data-field', 'pct');
+        pct.setAttribute('data-where', `${enc(key)}=${enc(v)}`);
+        bar.append(label, track, val, pct);
+        bar.addEventListener('pointermove', (ev) => tip.show(ev, String(v), `${fmtN(r.n)} breakdowns · ${r.pct}%`));
+        bar.addEventListener('pointerleave', () => tip.hide());
+        host.insertBefore(bar, host.lastChild);
+      });
+    };
+  }
+  dash.draw('bar-state', hbar('by_state', 'State', 'state'));
+  dash.draw('bar-cause', hbar('by_cause', 'Cause', 'cause'));
+  dash.draw('bar-component', hbar('by_component', 'Component', 'component'));
+  dash.draw('bar-station', hbar('by_station', 'Station', null, 'State'));
+
+  // Monthly column chart
+  const parseM = d3.utcParse('%Y-%m');
+  const fmtTick = d3.utcFormat('%b %y');
+  const fmtLong = d3.utcFormat('%B %Y');
+  dash.draw('month', (host) => {
+    const d = dash.data('by_month');
+    if (d.status === 'loading') return;
+    settle(host, d);
+    host.replaceChildren();
+    if (d.status !== 'ok') { host.append(failNote(d)); return; }
+    const rows = d.data || [];
+    if (!rows.length) { host.append(el('p', 'cb-empty', 'No dated breakdowns match these filters.')); return; }
+    const W = Math.max(260, host.clientWidth || 600), H = 230;
+    const m = { t: 20, r: 6, b: 26, l: 30 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.Month)).range([m.l, W - m.r]).padding(0.22);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.n) || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Column chart of breakdowns per month from ${fmtLong(parseM(rows[0].Month))} to ${fmtLong(parseM(rows[rows.length - 1].Month))}`);
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v))
+      .style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text')
+      .attr('x', m.l - 6).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => v);
+    const step = Math.max(1, Math.ceil(56 / x.step()));
+    svg.append('g').selectAll('text').data(rows.filter((r, i) => i % step === 0)).join('text')
+      .attr('x', (r) => { const c = x(r.Month) + x.bandwidth() / 2; return c - 26 < 0 ? x(r.Month) : c + 26 > W ? x(r.Month) + x.bandwidth() : c; })
+      .attr('text-anchor', (r) => { const c = x(r.Month) + x.bandwidth() / 2; return c - 26 < 0 ? 'start' : c + 26 > W ? 'end' : 'middle'; })
+      .attr('y', H - 8)
+      .text((r) => fmtTick(parseM(r.Month)));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.Month)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(r.n)).attr('height', (r) => y(0) - y(r.n))
+      .attr('rx', 2).style('fill', dash.colors[0]);
+    if (x.bandwidth() >= 14) {
+      svg.append('g').selectAll('text').data(rows.filter((r) => r.n > 0)).join('text')
+        .attr('x', (r) => x(r.Month) + x.bandwidth() / 2).attr('y', (r) => y(r.n) - 4).attr('text-anchor', 'middle')
+        .text((r) => r.n);
+    }
+    host.append(svg.node());
+    const tip = tooltip(host);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.Month) - (x.step() - x.bandwidth()) / 2).attr('width', x.step())
+      .attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show(ev, fmtLong(parseM(r.Month)), `${r.n} breakdown${r.n === 1 ? '' : 's'}`))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  // Records table
+  window.cbQuery = '';
+  document.querySelectorAll('#cb-search').forEach((inp) => inp.addEventListener('input', () => {
+    window.cbQuery = inp.value.trim().toLowerCase();
+    dash.draw('rec-rows'); dash.draw('rec-count');
+  }));
+  const matches = (r) => {
+    const q = window.cbQuery;
+    if (!q) return true;
+    return ['Station', 'State', 'Section Fault', 'Source', 'TCS Num', 'Remarks', 'Cause', 'Component'].some((k) => String(r[k] || '').toLowerCase().includes(q));
+  };
+  const parseD = d3.utcParse('%Y-%m-%d');
+  const fmtD = d3.utcFormat('%-d %b %Y');
+
+  dash.draw('rec-count', (node) => {
+    const d = dash.data('filtered');
+    if (d.status !== 'ok') { node.textContent = '—'; return; }
+    const shown = d.data.filter(matches).length;
+    node.textContent = shown === d.data.length ? `${fmtN(shown)} records.` : `${fmtN(shown)} of ${fmtN(d.data.length)} records match the search.`;
+  });
+
+  dash.draw('rec-rows', (tbody) => {
+    const d = dash.data('filtered');
+    tbody.replaceChildren();
+    if (d.status !== 'ok') {
+      if (d.status === 'loading') return;
+      const tr = el('tr'); const td = el('td', 'cb-empty', d.status === 'error' ? 'The records couldn’t load.' : '—');
+      td.colSpan = 9; tr.append(td); tbody.append(tr); return;
+    }
+    const rows = d.data.filter(matches);
+    if (!rows.length) {
+      const tr = el('tr'); const td = el('td', 'cb-empty', 'No records match.'); td.colSpan = 9; tr.append(td); tbody.append(tr); return;
+    }
+    rows.forEach((r) => {
+      const tr = el('tr');
+      tr.setAttribute('data-key', enc(r.No));
+      const date = el('td', 'cb-nowrap', r.Date ? fmtD(parseD(r.Date)) : 'No date');
+      if (r['Date basis'] === 'From TCS number') date.append(el('span', 'cb-tag', 'TCS'));
+      tr.append(
+        el('td', 'cb-num', r.No), date, el('td', 'cb-nowrap', r.State), el('td', null, r.Station),
+        el('td', null, r['Section Fault']), el('td', 'cb-nowrap', r['TCS Num']), el('td', null, r.Component),
+        el('td', null, r.Cause), el('td', 'cb-remarks', r.Remarks),
+      );
+      tbody.append(tr);
+    });
+  });
+})();
+</script>

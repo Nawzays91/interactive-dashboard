@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask about cable breakdowns</title>
+<meta name="claude:search" content="A chat page where people ask questions in plain words about a log of 120 underground cable breakdowns across northern and east-coast Malaysian states, and Claude answers by counting and searching the records. It has suggested questions, a running conversation and a link to the matching dashboard. Also called a data assistant, Q&amp;A bot or chatbot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--muted:light-dark(#5d5750,#a8a097);--line:light-dark(#cfc9c1,#3a3530);--brick:light-dark(#c8371e,#e8593f);--on-brick:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 24px;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
+h1{font-weight:700;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0}
+.sub{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.dash{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:2px solid var(--brick);padding-bottom:2px;white-space:nowrap}
+.dash:hover{color:var(--brick)}
+.log{flex:1;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:92%;padding:12px 16px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.ai.wait{color:var(--muted)}
+.err{color:var(--brick)}
+.start{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.start h2{font-size:18px;margin:0 0 4px}
+.start p{margin:0 0 12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+.chip:hover{border-color:var(--brick)}
+form{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 4px;background:var(--bg)}
+textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;resize:none;min-height:48px;max-height:160px}
+button.send{font:inherit;font-weight:700;background:var(--brick);color:var(--on-brick);border:0;border-radius:10px;padding:0 20px;min-height:48px;cursor:pointer}
+button.send:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.foot{font-size:13px;color:var(--muted);margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.clear{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+.off{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+@media (prefers-reduced-motion:no-preference){.ai.wait{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ask about cable breakdowns</h1>
+      <p class="sub">Ask in English or Malay about the 120 breakdown records: where, when, which cause, which station.</p>
+    </div>
+    <a class="dash" href="https://claude.ai/artifact/5vrkKZiDV9rJfmA2jaqFfa" target="_blank" rel="noopener">Open the dashboard →</a>
+  </header>
+
+  <div class="log" id="log" aria-live="polite">
+    <div class="start" id="start">
+      <h2>Try a question</h2>
+      <p>Claude counts and searches the records to answer.</p>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+
+  <div class="off" id="off" hidden>The chat isn’t available here. Open this page on claude.ai while signed in to ask questions.</div>
+
+  <form id="ask">
+    <textarea id="q" rows="1" placeholder="e.g. How many vandalism cases in Kedah?" aria-label="Your question"></textarea>
+    <button class="send" id="send" type="submit">Ask</button>
+  </form>
+  <p class="foot"><span>Answers come from Claude and can be wrong; check key figures on the dashboard. Each question uses the asker’s own Claude usage.</span><button type="button" class="clear" id="clear" hidden>Clear conversation</button></p>
+</div>
+
+<script>
+{
+const DATA = __DATA__;
+const COLS = ['No','State','Station','Source','Section Fault','TCS Num','Breakdown Date','Date','Date basis','Month','Component','Cause','Remarks'];
+const distinct = (c) => [...new Set(DATA.map((r) => r[c]).filter(Boolean))].sort();
+const SUGGEST = [
+  'Which state has the most breakdowns, and what causes them?',
+  'How many vandalism cases were there, and at which stations?',
+  'What happened in August 2026?',
+  'Berapa kes kerosakan disebabkan pihak ketiga di Pulau Pinang?',
+];
+
+const norm = (s) => String(s ?? '').trim().toLowerCase();
+function query({ filters = {}, search = '', month_from = '', month_to = '', group_by = '', return_rows = false } = {}) {
+  let rows = DATA.filter((r) => Object.entries(filters).every(([c, v]) => {
+    if (!COLS.includes(c)) throw new Error('Unknown column: ' + c);
+    const vals = (Array.isArray(v) ? v : [v]).map(norm);
+    return vals.includes(norm(r[c]));
+  }));
+  if (search) { const s = norm(search); rows = rows.filter((r) => COLS.some((c) => norm(r[c]).includes(s))); }
+  if (month_from) rows = rows.filter((r) => r.Month && r.Month >= month_from);
+  if (month_to) rows = rows.filter((r) => r.Month && r.Month <= month_to);
+  const out = { count: rows.length };
+  if (group_by) {
+    if (!COLS.includes(group_by)) throw new Error('Unknown column: ' + group_by);
+    const m = new Map();
+    rows.forEach((r) => { const k = r[group_by] || '(blank)'; m.set(k, (m.get(k) || 0) + 1); });
+    out.groups = [...m].map(([value, n]) => ({ value, n })).sort((a, b) => b.n - a.n);
+  }
+  if (return_rows) { out.rows = rows.slice(0, 40); if (rows.length > 40) out.rows_note = 'First 40 of ' + rows.length + ' rows shown; narrow the filters to see the rest.'; }
+  return out;
+}
+
+const TOOLS = [{
+  name: 'query_breakdowns',
+  description: 'Filter, count and group the cable breakdown records. Always use this for any number, list or record you report.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      filters: { type: 'object', description: 'Exact match per column (case-insensitive). Value is a string or an array of strings meaning any of them. Example: {"State":"KEDAH","Cause":["Vandalism","3rd Party"]}', additionalProperties: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] } },
+      search: { type: 'string', description: 'Case-insensitive text to find anywhere in a record, e.g. a station code, TCS number or a word in Remarks.' },
+      month_from: { type: 'string', description: 'Earliest month, YYYY-MM, inclusive. Excludes records with no date.' },
+      month_to: { type: 'string', description: 'Latest month, YYYY-MM, inclusive. Excludes records with no date.' },
+      group_by: { type: 'string', description: 'Column to count by, e.g. "Cause", "Station", "Month".' },
+      return_rows: { type: 'boolean', description: 'Return the matching records themselves (up to 40).' },
+    },
+  },
+  execute: (input) => query(input),
+}];
+
+const BRIEF = `You answer questions about a log of underground cable breakdowns (Malaysian electricity distribution network). There are ${DATA.length} records. Use the query_breakdowns tool for every figure, list or record; never guess or estimate.
+
+Columns: ${COLS.join(', ')}.
+- Date is YYYY-MM-DD. Date basis says whether it came from the sheet's Breakdown Date or was taken from the date inside the TCS number; "Unknown" means the record has no date (${DATA.filter((r) => !r.Date).length} records). Month is YYYY-MM.
+- "TIADA DATA" in TCS Num means no data. "Others - Not Cable" in Component and Cause means the fault was not on the cable.
+- Remarks are short field notes, often in Malay (UGCF = underground cable fault, JF = joint fault, HDD = horizontal directional drilling).
+States: ${distinct('State').join(', ')}.
+Stations: ${distinct('Station').join(', ')}.
+Components: ${distinct('Component').join(', ')}.
+Causes: ${distinct('Cause').join(', ')}.
+
+Answer in the language of the question (English or Malay). Be brief and direct: lead with the answer, then a few supporting facts. Write plain text with no Markdown: no asterisks, no # headings, no tables; use short lines or "- " lists. If the question can't be answered from these records, say so plainly.`;
+
+const $ = (id) => document.getElementById(id);
+let msgs = [];          // [{role, content}]
+let busy = false;
+let sample = null;
+let sampleP;
+
+function bubble(role, text, cls = '') {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'me' : 'ai') + (cls ? ' ' + cls : '');
+  d.textContent = text;
+  $('log').append(d);
+  return d;
+}
+function render() {
+  $('log').querySelectorAll('.msg').forEach((m) => m.remove());
+  msgs.forEach((m) => bubble(m.role, m.content));
+  $('start').hidden = msgs.length > 0;
+  $('clear').hidden = msgs.length === 0;
+}
+function scrollEnd() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+
+async function ask(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  busy = true; $('send').disabled = true;
+  sample = await sampleP;
+  if (!sample) { $('off').hidden = false; busy = false; $('send').disabled = false; return; }
+  msgs.push({ role: 'user', content: text });
+  render();
+  $('q').value = ''; fit();
+  const out = bubble('assistant', 'Thinking…', 'wait');
+  scrollEnd();
+  const turns = msgs.map((m, i) => (i === 0 ? { role: 'user', content: BRIEF + '\n\nQuestion: ' + m.content } : m));
+  try {
+    const res = await sample(turns, {
+      tools: TOOLS,
+      cache: false,
+      onText: ({ text: t }) => { out.classList.remove('wait'); out.textContent = t; },
+    });
+    msgs.push({ role: 'assistant', content: res.text });
+    out.classList.remove('wait'); out.textContent = res.text;
+  } catch (e) {
+    msgs.pop();
+    out.classList.remove('wait'); out.classList.add('err');
+    out.textContent = e && e.code === 'rate_limited' ? 'Too many questions just now. Wait a minute and try again.'
+      : e && e.code === 'not_granted' ? 'Asking Claude wasn’t allowed, so this question wasn’t answered.'
+      : 'Something went wrong and this question wasn’t answered. Try again.';
+    $('q').value = text; fit();
+  }
+  busy = false; $('send').disabled = false;
+  window.claude?.hot?.snapshot?.(() => ({ msgs }));
+  scrollEnd();
+}
+
+function fit() { const t = $('q'); t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; }
+
+SUGGEST.forEach((s) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = s;
+  b.addEventListener('click', () => ask(s));
+  $('chips').append(b);
+});
+$('ask').addEventListener('submit', (e) => { e.preventDefault(); ask($('q').value); });
+$('q').addEventListener('input', fit);
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('q').value); } });
+$('clear').addEventListener('click', () => { msgs = []; render(); window.claude?.hot?.snapshot?.(() => ({ msgs })); });
+
+const start = (data) => { msgs = Array.isArray(data?.msgs) ? data.msgs : []; render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+window.claude?.hot?.snapshot?.(() => ({ msgs }));
+
+sampleP = (async () => {
+  try { return window.claude?.use ? await window.claude.use('sample') : null; } catch { return null; }
+})();
+sampleP.then((s) => { sample = s; if (!s) { $('off').hidden = false; $('ask').hidden = true; } });
+}
+</script>
+</body>
+</html>
