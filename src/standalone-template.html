@@ -38,6 +38,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 .top .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:10px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px;letter-spacing:-.01em}
 .brand svg{width:30px;height:30px;flex:none}
+.brand img{height:36px;width:auto;max-width:120px;flex:none;object-fit:contain}
+.ms-find{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .brand small{display:block;font-weight:400;font-size:13px;color:#b5aca2}
 .tr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .status{margin:10px 0 0}
@@ -129,7 +131,7 @@ h2{font-size:19px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01e
 .nodata{display:flex;align-items:center;gap:6px}
 .nodata i{width:12px;height:12px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
 .nodata i.sw{border:0}
-.legend[hidden]{display:none}
+.legend[hidden],.ms-opt[hidden]{display:none}
 
 #g-map-mode button{font-size:13px;padding:6px 10px;min-height:32px}
 
@@ -230,7 +232,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 <header class="top">
   <div class="in">
     <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c8371e"/><path d="M7 22c3-5 6-5 9 0s6 5 9 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M18 5l-5 8h6l-4 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      __LOGO__
       <div>Cable Breakdown Monitor<small>Distribution network breakdowns · Peninsular Malaysia</small></div>
     </div>
     <div class="tr">
@@ -241,7 +243,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 
 <nav class="tabs" aria-label="Dashboards">
   <div class="in" role="tablist">
-    <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Cable breakdown log<small>Sheet1 · underground cable faults</small></a>
+    <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Data Breakdown 33kV from MP 2026<small>Sheet1 · underground cable faults</small></a>
     <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet">LGBNET<small>Medium-voltage breakdowns · 2024 onward</small></a>
   </div>
 </nav>

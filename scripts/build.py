@@ -52,6 +52,23 @@ def clean():
     return rows
 
 
+DEFAULT_LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c8371e"/>'
+                '<path d="M7 22c3-5 6-5 9 0s6 5 9 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'
+                '<path d="M18 5l-5 8h6l-4 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def logo_html():
+    """Use assets/logo.svg/.png/.jpg/.webp if present (built into the page), else the default mark."""
+    import base64
+    types = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+    for ext, mime in types.items():
+        f = ROOT / "assets" / ("logo" + ext)
+        if f.exists():
+            b64 = base64.b64encode(f.read_bytes()).decode()
+            return f'<img src="data:{mime};base64,{b64}" alt="">'
+    return DEFAULT_LOGO
+
+
 def main():
     if "--download" in sys.argv:
         download()
@@ -67,6 +84,7 @@ def main():
     updated = f"copied {today.day} {today.strftime('%b %Y')}"
     geo = (ROOT / "data" / "geo" / "peninsular-paths.json").read_text(encoding="utf-8")
     site = (ROOT / "src" / "standalone-template.html").read_text(encoding="utf-8")
+    site = site.replace("__LOGO__", logo_html())
     site = site.replace("__LGBNET_PANEL__", (ROOT / "src" / "lgbnet-panel.html").read_text(encoding="utf-8"))
     site = site.replace("__LGBNET_JS__", (ROOT / "src" / "lgbnet.js").read_text(encoding="utf-8"))
     site = site.replace("__LGBNET__", (ROOT / "data" / "lgbnet.json").read_text(encoding="utf-8"))

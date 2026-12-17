@@ -6,7 +6,7 @@ An interactive dashboard of 120 underground cable breakdown records (Sheet1 of t
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Standalone dashboard with two tabs, one file with everything built in. Opens in any browser, no sign-in. **Cable breakdown log** (Sheet1): state map, multi-choice filters, monthly chart, causes, components, stations, records. **LGBNET** (medium-voltage breakdowns): headline figures with change vs the same period last year, filters for period, state, installation, equipment, failure cause and voltage, monthly breakdown trend with one line per year, state map (breakdown quantity, or trend coloured green for no change or a decrease, orange for an increase up to 5% and red for more than 5%) and state trend table, equipment, failure cause, installation, voltage, top stations and latest records. |
+| `index.html` | Standalone dashboard with two tabs, one file with everything built in. Opens in any browser, no sign-in. **Data Breakdown 33kV from MP 2026** (Sheet1): state map, multi-choice filters, monthly chart, causes, components, stations, records. **LGBNET** (medium-voltage breakdowns): headline figures with change vs the same period last year, filters for period, state, station (searchable), installation, equipment, failure cause and voltage, monthly breakdown trend with one line per year, state map (breakdown quantity, or trend coloured green for no change or a decrease, orange for an increase up to 5% and red for more than 5%) and state trend table, equipment, failure cause, installation, voltage, top stations and latest records. |
 | `chat/index.html` | Chat page where people ask questions about the records. It only works on claude.ai, for signed-in users, and each question uses the asker's own Claude usage. |
 | `claude-dashboard/` | The claude.ai version of the dashboard: `index.html` is its page and `store/` holds its settings (title, filter defaults, data source). |
 | `data/sheet1-export.csv` | Raw CSV export of the Google Sheet. |
@@ -35,3 +35,7 @@ python3 scripts/build.py              # rebuild from data/sheet1-export.csv
 ## Publishing the standalone dashboard
 
 GitHub Pages serves `index.html` from the default branch (Settings → Pages → Deploy from a branch → `main`, `/ (root)`). On the free GitHub plan Pages needs a public repository, which makes every record visible to anyone.
+
+### Logo
+
+The header logo is built into `index.html` from `assets/logo.svg` (or `.png`, `.jpg`, `.webp`) when that file exists; otherwise a default mark is used. To change it, put the file there and run `python3 scripts/build.py`.

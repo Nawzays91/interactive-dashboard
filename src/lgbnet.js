@@ -25,8 +25,8 @@ const CALLOUT = { PENANG: [-34, -6], SELANGOR: [-46, -22], 'KUALA LUMPUR': [-50,
 
 let ROWS = [];          // one object per breakdown
 let MAXD = '';          // latest date in the data (YYYY-MM-DD)
-const G = { period: '', s: new Set(), i: new Set(), e: new Set(), c: new Set(), kv: new Set() };  // empty set = all
-const FILTERS = ['s', 'i', 'e', 'c', 'kv'];
+const G = { period: '', s: new Set(), i: new Set(), e: new Set(), c: new Set(), kv: new Set(), st: new Set() };  // empty set = all
+const FILTERS = ['s', 'st', 'i', 'e', 'c', 'kv'];
 const kvLabel = (v) => (v === 'Unknown' ? 'Unknown' : `${v} kV`);
 const optLabel = (k, v) => (k === 'kv' ? kvLabel(v) : v);
 
@@ -142,9 +142,15 @@ function makeMenu(k) {
   const allB = mk('button', null, 'Select all'), noneB = mk('button', null, 'Clear');
   allB.type = noneB.type = 'button';
   const list = mk('div');
-  allB.addEventListener('click', () => { list.querySelectorAll('input').forEach((cb) => G[k].add(cb.value)); draw(); });
+  allB.addEventListener('click', () => { list.querySelectorAll('label:not([hidden]) input').forEach((cb) => G[k].add(cb.value)); draw(); });
   noneB.addEventListener('click', () => { G[k].clear(); draw(); });
-  acts.append(allB, noneB); panel.append(acts, list);
+  acts.append(allB, noneB); panel.append(acts);
+  if (k === 'st') {  // long list: add a search box
+    const find = mk('input', 'ms-find'); find.type = 'search'; find.placeholder = 'Search stations'; find.setAttribute('aria-label', 'Search stations');
+    find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); list.querySelectorAll('label').forEach((l) => { l.hidden = q && !l.textContent.toLowerCase().includes(q); }); });
+    panel.append(find); menus.st_find = find;
+  }
+  panel.append(list);
   btn.addEventListener('click', () => {
     const open = panel.hidden;
     document.querySelectorAll('.ms-panel').forEach((p) => { p.hidden = true; });
@@ -164,6 +170,7 @@ function syncMenu(k, opts) {
     lab.append(cb, mk('span', null, optLabel(k, o.v)), mk('span', 'ms-n', fmt.format(o.n)));
     return lab;
   }));
+  if (k === 'st' && menus.st_find) menus.st_find.dispatchEvent(new Event('input'));
   btn.replaceChildren(mk('small', null, box.dataset.label), mk('span', null, !vals.length ? 'All' : vals.length <= 1 ? optLabel(k, vals[0]) : `${vals.length} selected`));
   btn.setAttribute('aria-label', `${box.dataset.label}: ${vals.length ? vals.map((v) => optLabel(k, v)).join(', ') : 'All'}`);
   btn.classList.toggle('has', vals.length > 0);
@@ -485,7 +492,7 @@ function draw() {
   bars($('g-c-i'), counts(inP.filter((r) => match(r, 'i')), 'i'), 'i');
   bars($('g-c-kv'), counts(inP.filter((r) => match(r, 'kv')), 'kv').map((r) => ({ ...r, label: kvLabel(r.v) })), 'kv');
   const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
-  bars($('g-c-st'), counts(rows, 'st').slice(0, 10), null, (v) => stateOf.get(v));
+  bars($('g-c-st'), counts(inP.filter((r) => match(r, 'st')), 'st').slice(0, 10), 'st', (v) => stateOf.get(v));
   records(rows);
 }
 

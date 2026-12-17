@@ -38,6 +38,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 .top .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:10px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px;letter-spacing:-.01em}
 .brand svg{width:30px;height:30px;flex:none}
+.brand img{height:36px;width:auto;max-width:120px;flex:none;object-fit:contain}
+.ms-find{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .brand small{display:block;font-weight:400;font-size:13px;color:#b5aca2}
 .tr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .status{margin:10px 0 0}
@@ -129,7 +131,7 @@ h2{font-size:19px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01e
 .nodata{display:flex;align-items:center;gap:6px}
 .nodata i{width:12px;height:12px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
 .nodata i.sw{border:0}
-.legend[hidden]{display:none}
+.legend[hidden],.ms-opt[hidden]{display:none}
 
 #g-map-mode button{font-size:13px;padding:6px 10px;min-height:32px}
 
@@ -241,7 +243,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 
 <nav class="tabs" aria-label="Dashboards">
   <div class="in" role="tablist">
-    <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Cable breakdown log<small>Sheet1 · underground cable faults</small></a>
+    <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Data Breakdown 33kV from MP 2026<small>Sheet1 · underground cable faults</small></a>
     <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet">LGBNET<small>Medium-voltage breakdowns · 2024 onward</small></a>
   </div>
 </nav>
@@ -344,6 +346,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     <span class="fl">Filter</span>
     <label class="psel"><small>Period</small><select id="g-period" aria-label="Period"></select></label>
     <div class="ms" id="g-f-s" data-label="State"></div>
+    <div class="ms" id="g-f-st" data-label="Station"></div>
     <div class="ms" id="g-f-i" data-label="Installation"></div>
     <div class="ms" id="g-f-e" data-label="Equipment"></div>
     <div class="ms" id="g-f-c" data-label="Failure cause"></div>
@@ -407,7 +410,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
         <div class="ch"><div><h2>By installation</h2><p class="note">Click to filter.</p></div></div><div class="chart" id="g-c-i"></div>
         <div class="ch" style="margin-top:22px"><div><h2>By voltage</h2></div></div><div class="chart" id="g-c-kv"></div>
       </section>
-      <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Percent of breakdowns in view.</p></div></div><div class="chart" id="g-c-st"></div></section>
+      <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Percent of breakdowns in view. Click to filter.</p></div></div><div class="chart" id="g-c-st"></div></section>
     </div>
 
     <section class="card">
@@ -808,8 +811,8 @@ const CALLOUT = { PENANG: [-34, -6], SELANGOR: [-46, -22], 'KUALA LUMPUR': [-50,
 
 let ROWS = [];          // one object per breakdown
 let MAXD = '';          // latest date in the data (YYYY-MM-DD)
-const G = { period: '', s: new Set(), i: new Set(), e: new Set(), c: new Set(), kv: new Set() };  // empty set = all
-const FILTERS = ['s', 'i', 'e', 'c', 'kv'];
+const G = { period: '', s: new Set(), i: new Set(), e: new Set(), c: new Set(), kv: new Set(), st: new Set() };  // empty set = all
+const FILTERS = ['s', 'st', 'i', 'e', 'c', 'kv'];
 const kvLabel = (v) => (v === 'Unknown' ? 'Unknown' : `${v} kV`);
 const optLabel = (k, v) => (k === 'kv' ? kvLabel(v) : v);
 
@@ -925,9 +928,15 @@ function makeMenu(k) {
   const allB = mk('button', null, 'Select all'), noneB = mk('button', null, 'Clear');
   allB.type = noneB.type = 'button';
   const list = mk('div');
-  allB.addEventListener('click', () => { list.querySelectorAll('input').forEach((cb) => G[k].add(cb.value)); draw(); });
+  allB.addEventListener('click', () => { list.querySelectorAll('label:not([hidden]) input').forEach((cb) => G[k].add(cb.value)); draw(); });
   noneB.addEventListener('click', () => { G[k].clear(); draw(); });
-  acts.append(allB, noneB); panel.append(acts, list);
+  acts.append(allB, noneB); panel.append(acts);
+  if (k === 'st') {  // long list: add a search box
+    const find = mk('input', 'ms-find'); find.type = 'search'; find.placeholder = 'Search stations'; find.setAttribute('aria-label', 'Search stations');
+    find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); list.querySelectorAll('label').forEach((l) => { l.hidden = q && !l.textContent.toLowerCase().includes(q); }); });
+    panel.append(find); menus.st_find = find;
+  }
+  panel.append(list);
   btn.addEventListener('click', () => {
     const open = panel.hidden;
     document.querySelectorAll('.ms-panel').forEach((p) => { p.hidden = true; });
@@ -947,6 +956,7 @@ function syncMenu(k, opts) {
     lab.append(cb, mk('span', null, optLabel(k, o.v)), mk('span', 'ms-n', fmt.format(o.n)));
     return lab;
   }));
+  if (k === 'st' && menus.st_find) menus.st_find.dispatchEvent(new Event('input'));
   btn.replaceChildren(mk('small', null, box.dataset.label), mk('span', null, !vals.length ? 'All' : vals.length <= 1 ? optLabel(k, vals[0]) : `${vals.length} selected`));
   btn.setAttribute('aria-label', `${box.dataset.label}: ${vals.length ? vals.map((v) => optLabel(k, v)).join(', ') : 'All'}`);
   btn.classList.toggle('has', vals.length > 0);
@@ -1268,7 +1278,7 @@ function draw() {
   bars($('g-c-i'), counts(inP.filter((r) => match(r, 'i')), 'i'), 'i');
   bars($('g-c-kv'), counts(inP.filter((r) => match(r, 'kv')), 'kv').map((r) => ({ ...r, label: kvLabel(r.v) })), 'kv');
   const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
-  bars($('g-c-st'), counts(rows, 'st').slice(0, 10), null, (v) => stateOf.get(v));
+  bars($('g-c-st'), counts(inP.filter((r) => match(r, 'st')), 'st').slice(0, 10), 'st', (v) => stateOf.get(v));
   records(rows);
 }
 
