@@ -70,7 +70,9 @@ function cleanG(raw) {
 }
 
 // ---------- periods ----------
-function periods() {
+let PERIODS = [];  // worked out once per data load in setData(); periods() is called often
+const periods = () => PERIODS;
+function buildPeriods() {
   const years = [...new Set(ROWS.map((r) => r.y))].sort((a, b) => b - a);
   const maxY = +MAXD.slice(0, 4), md = MAXD.slice(5);
   const yearEndPartial = md !== '12-31';
@@ -84,6 +86,7 @@ function periods() {
   list.push({ id: 'all', label: 'All years', start: '0000-00-00', end: '9999-99-99', prev: null });
   return list;
 }
+const inP_s = () => { const P = curPeriod(); return ROWS.filter((r) => inRange(r, P) && match(r, 's')); };
 const curPeriod = () => periods().find((p) => p.id === G.period) || periods()[0];
 
 const match = (r, skip) => FILTERS.every((k) => k === skip || !G[k].size || G[k].has(r[k]));
@@ -490,6 +493,7 @@ function draw() {
 function setData(rows) {
   ROWS = rows;
   MAXD = rows.reduce((m, r) => (r.d > m ? r.d : m), '');
+  PERIODS = buildPeriods();
   const ids = periods().map((p) => p.id);
   if (!ids.includes(G.period)) G.period = ids[0];
   for (const k of FILTERS) { const vals = new Set(rows.map((r) => r[k])); for (const v of [...G[k]]) if (!vals.has(v)) G[k].delete(v); }
@@ -524,13 +528,13 @@ window.startLgbnet = () => {
   document.querySelectorAll('#g-map-mode button').forEach((bt) => bt.addEventListener('click', () => {
     mapMode = bt.dataset.v;
     document.querySelectorAll('#g-map-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
-    drawMap(counts(ROWS.filter((r) => inRange(r, curPeriod()) && match(r, 's')), 's'));
+    drawMap(counts(inP_s(), 's'));
   }));
-  $('g-q').addEventListener('input', () => records(ROWS.filter((r) => inRange(r, curPeriod()) && match(r))));
+  $('g-q').addEventListener('input', () => records(((P) => ROWS.filter((r) => inRange(r, P) && match(r)))(curPeriod())));
   let lastW = 0;
   new ResizeObserver(() => {
     const w = $('g-trend').clientWidth;
-    if (w && w !== lastW) { lastW = w; trend(ROWS.filter((r) => match(r))); drawMap(counts(ROWS.filter((r) => inRange(r, curPeriod()) && match(r, 's')), 's')); }
+    if (w && w !== lastW) { lastW = w; trend(ROWS.filter((r) => match(r))); drawMap(counts(inP_s(), 's')); }
   }).observe($('g-trend'));
   draw();
   loadLive();
