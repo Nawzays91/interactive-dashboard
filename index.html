@@ -1114,7 +1114,7 @@ function stateTable(base) {
   const cmp = hasPrev ? ` Change compares ${maxY}${partial ? ` to ${dLong(MAXD).replace(/ \d{4}$/, '')}` : ''} with the same period of ${prevY}.` : '';
   $('g-st-note').textContent = drill
     ? `Breakdowns per year at each station.${cmp} Each small chart has its own scale, to show the shape of the trend.${partial ? ` The ${maxY} bar is the year so far.` : ''}`
-    : `Breakdowns per year.${cmp} Click a state to see its stations.`;
+    : `Breakdowns per year.${cmp} Each small chart has its own scale. Click a state to see its stations.`;
   const by = new Map();
   for (const r of base) {
     const k = r[key];
@@ -1127,7 +1127,6 @@ function stateTable(base) {
   const list = [...by.values()].sort((a, b) => (b.y[maxY] || 0) - (a.y[maxY] || 0) || (a.k < b.k ? -1 : 1));
   const tb = $('g-st-rows'); tb.replaceChildren();
   if (!list.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No breakdowns match these filters.'); td.colSpan = years.length + 3; tr.append(td); tb.append(tr); return; }
-  const shared = Math.max(1, ...list.flatMap((o) => years.map((y) => o.y[y] || 0)));
   for (const o of list) {
     const tr = mk('tr', drill ? '' : 'clk');
     const name = mk('td', 'nm', o.k);
@@ -1144,7 +1143,7 @@ function stateTable(base) {
     else ch.textContent = hasPrev && o.ytd ? 'New' : '—';
     const spc = mk('td', 'sp');
     const vals = years.map((y) => o.y[y] || 0);
-    const spMax = drill ? Math.max(1, ...vals) : shared;
+    const spMax = Math.max(1, ...vals);
     const W = 110, H = 38, gap = 6, bw = (W - gap * (vals.length - 1)) / vals.length, base = H - 11;
     const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.k} breakdowns per year: ${years.map((y, i) => `${y}${y === maxY && partial ? ' so far' : ''} ${vals[i]}`).join(', ')}` });
     vals.forEach((v, i) => {
