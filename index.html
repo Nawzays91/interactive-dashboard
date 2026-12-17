@@ -202,6 +202,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 .ins-v{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ins-s{font-size:13px;color:var(--muted)}
 .st-tw{max-height:none;margin-top:0}
+.st-tw.drill{max-height:620px}
 .row.g-map-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 @media (max-width:900px){.row.g-map-row{grid-template-columns:minmax(0,1fr)}}
 .sttab{font-size:13px}
@@ -376,8 +377,8 @@ footer .link{color:var(--top-ink);text-decoration:underline}
         </div>
       </section>
       <section class="card">
-        <div class="ch"><div><h2>Trend by state</h2><p class="note" id="g-st-note">—</p></div></div>
-        <div class="tw st-tw"><table class="sttab">
+        <div class="ch"><div><h2 id="g-st-title">Trend by state</h2><p class="note" id="g-st-note">—</p></div><button type="button" class="reset" id="g-st-back" hidden>← All states</button></div>
+        <div class="tw st-tw" id="g-st-wrap"><table class="sttab">
           <thead><tr id="g-st-head"></tr></thead>
           <tbody id="g-st-rows"></tbody>
         </table></div>
@@ -1102,13 +1103,23 @@ function drawMap(list) {
 
 // ---------- state trend table ----------
 function stateTable(base) {
+  // No state picked: one row per state. One or more states picked: one row per station in them.
+  const drill = G.s.size > 0, key = drill ? 'st' : 's';
+  if (drill) base = base.filter((r) => G.s.has(r.s));
   const years = [...new Set(ROWS.map((r) => r.y))].sort((a, b) => a - b);
   const maxY = +MAXD.slice(0, 4), md = MAXD.slice(5), partial = md !== '12-31';
   const prevY = maxY - 1, hasPrev = years.includes(prevY);
+  const picked = [...G.s];
+  $('g-st-title').textContent = drill ? `Trend by station: ${picked.length <= 2 ? picked.join(' & ') : picked.length + ' states'}` : 'Trend by state';
+  $('g-st-back').hidden = !drill;
+  $('g-st-wrap').classList.toggle('drill', drill);
   const head = $('g-st-head');
-  head.replaceChildren(mk('th', null, 'State'), ...years.map((y) => mk('th', 'r', y === maxY && partial ? `${y} so far` : String(y))),
+  head.replaceChildren(mk('th', null, drill ? 'Station' : 'State'), ...years.map((y) => mk('th', 'r', y === maxY && partial ? `${y} so far` : String(y))),
     mk('th', 'r', 'Change'), mk('th', null, 'Last 24 full months'));
-  $('g-st-note').textContent = hasPrev ? `Breakdowns per year. Change compares ${maxY}${partial ? ` to ${dLong(MAXD).replace(/ \d{4}$/, '')}` : ''} with the same period of ${prevY}. Click a row to filter.` : 'Breakdowns per year. Click a row to filter.';
+  const cmp = hasPrev ? ` Change compares ${maxY}${partial ? ` to ${dLong(MAXD).replace(/ \d{4}$/, '')}` : ''} with the same period of ${prevY}.` : '';
+  $('g-st-note').textContent = drill
+    ? `Breakdowns per year at each station.${cmp} Each small chart has its own scale, to show the shape of the trend.`
+    : `Breakdowns per year.${cmp} Click a state to see its stations.`;
   const months = [];
   {  // last 24 full months (a partial current month would look like a drop)
     let yy = maxY, mm = +MAXD.slice(5, 7);
@@ -1117,29 +1128,37 @@ function stateTable(base) {
   }
   const by = new Map();
   for (const r of base) {
-    if (!by.has(r.s)) by.set(r.s, { s: r.s, y: {}, ytd: 0, prevYtd: 0, mon: new Map() });
-    const o = by.get(r.s);
+    const k = r[key];
+    if (!by.has(k)) by.set(k, { k, s: r.s, y: {}, ytd: 0, prevYtd: 0, mon: new Map() });
+    const o = by.get(k);
     o.y[r.y] = (o.y[r.y] || 0) + 1;
     if (r.y === maxY) o.ytd++;
     if (r.y === prevY && r.d.slice(5) <= md) o.prevYtd++;
     const mk2 = r.y * 100 + r.m; o.mon.set(mk2, (o.mon.get(mk2) || 0) + 1);
   }
-  const list = [...by.values()].sort((a, b) => (b.y[maxY] || 0) - (a.y[maxY] || 0));
+  const list = [...by.values()].sort((a, b) => (b.y[maxY] || 0) - (a.y[maxY] || 0) || (a.k < b.k ? -1 : 1));
   const tb = $('g-st-rows'); tb.replaceChildren();
-  const spMax = Math.max(1, ...list.flatMap((o) => months.map((m) => o.mon.get(m) || 0)));
+  if (!list.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No breakdowns match these filters.'); td.colSpan = years.length + 3; tr.append(td); tb.append(tr); return; }
+  const shared = Math.max(1, ...list.flatMap((o) => months.map((m) => o.mon.get(m) || 0)));
   for (const o of list) {
-    const tr = mk('tr', 'clk' + (G.s.size && !G.s.has(o.s) ? ' dim' : '') + (G.s.has(o.s) ? ' on' : ''));
-    tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-pressed', String(G.s.has(o.s)));
-    tr.addEventListener('click', () => toggle('s', o.s));
-    tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle('s', o.s); } });
-    tr.append(mk('td', 'nm', o.s), ...years.map((y) => mk('td', 'r', fmt.format(o.y[y] || 0))));
+    const tr = mk('tr', drill ? '' : 'clk');
+    const name = mk('td', 'nm', o.k);
+    if (drill) {
+      if (G.s.size > 1) { name.append(mk('br'), mk('span', 'bs', o.s)); }
+    } else {
+      tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-label', `Show stations in ${o.k}`);
+      tr.addEventListener('click', () => toggle('s', o.k));
+      tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle('s', o.k); } });
+    }
+    tr.append(name, ...years.map((y) => mk('td', 'r', fmt.format(o.y[y] || 0))));
     const ch = mk('td', 'r');
     if (hasPrev && o.prevYtd) { const pct = ((o.ytd - o.prevYtd) / o.prevYtd) * 100; ch.append(mk('span', 'chg ' + (Math.abs(pct) < 0.5 ? 'flat' : pct > 0 ? 'up' : 'down'), `${pct > 0 ? '▲' : pct < 0 ? '▼' : '■'} ${Math.abs(pct).toFixed(0)}%`)); }
-    else ch.textContent = '—';
+    else ch.textContent = hasPrev && o.ytd ? 'New' : '—';
     const spc = mk('td', 'sp');
     const vals = months.map((m) => o.mon.get(m) || 0);
+    const spMax = drill ? Math.max(1, ...vals) : shared;
     const W = 110, H = 28;
-    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.s} monthly breakdowns over the last 24 months, from ${vals[0]} to ${vals[vals.length - 1]}` });
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.k} monthly breakdowns over the last 24 full months, from ${vals[0]} to ${vals[vals.length - 1]}, peak ${Math.max(...vals)}` });
     const px = (i) => 2 + ((W - 4) * i) / (vals.length - 1), py = (v) => H - 3 - ((H - 6) * v) / spMax;
     svg.append(sv('path', { d: vals.map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(''), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
     svg.append(sv('circle', { cx: px(vals.length - 1), cy: py(vals[vals.length - 1]), r: 2.5, fill: 'var(--brick)' }));
@@ -1253,6 +1272,7 @@ window.startLgbnet = () => {
   FILTERS.forEach(makeMenu);
   $('g-period').addEventListener('change', (e) => { G.period = e.target.value; draw(); });
   $('g-reset').addEventListener('click', () => { FILTERS.forEach((k) => G[k].clear()); draw(); });
+  $('g-st-back').addEventListener('click', () => { G.s.clear(); draw(); });
   $('g-q').addEventListener('input', () => records(ROWS.filter((r) => inRange(r, curPeriod()) && match(r))));
   document.querySelectorAll('#g-trend-card .seg button').forEach((bt) => bt.addEventListener('click', () => {
     measure = bt.dataset.m;
