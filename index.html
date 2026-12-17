@@ -173,6 +173,12 @@ button.bar:hover{background:var(--soft)}
 
 /* table */
 .rh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px}
+.rtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 360px;justify-content:flex-end}
+.dl{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--good);color:#fff;cursor:pointer;white-space:nowrap}
+.dl svg{width:18px;height:18px}
+th.ck,td.ck{width:34px;padding-right:0}
+th.ck input,td.ck input{width:18px;height:18px;accent-color:var(--brick);cursor:pointer;margin:0}
+tr.picked td{background:color-mix(in srgb,var(--brick) 9%,var(--panel))}
 .search{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;flex:1 1 240px;max-width:360px}
 .tw{margin-top:12px;max-height:600px;overflow:auto;border:1px solid var(--line);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -316,9 +322,11 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 
     <section class="card" id="records">
       <div class="rh"><div><h2>All records</h2><p class="note"><span id="count">—</span> Dates tagged TCS come from the TCS number.</p></div>
-        <input type="search" class="search" id="q" placeholder="Search station, section, TCS, remarks…" aria-label="Search records"></div>
+        <div class="rtools"><input type="search" class="search" id="q" placeholder="Search station, section, TCS, remarks…" aria-label="Search records">
+          <button type="button" class="reset" id="sel-clear" hidden>Clear ticks</button>
+          <button type="button" class="dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span id="dl-l">Download Excel</span></button></div></div>
       <div class="tw"><table>
-        <thead><tr><th>#</th><th>Date</th><th>State</th><th>Station</th><th>Section fault</th><th>TCS number</th><th>Component</th><th>Cause</th><th>Remarks</th></tr></thead>
+        <thead><tr><th class="ck"><input type="checkbox" id="sel-all" aria-label="Tick all records shown"></th><th>#</th><th>Date</th><th>State</th><th>Station</th><th>Section fault</th><th>TCS number</th><th>Component</th><th>Cause</th><th>Remarks</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
     </section>
@@ -613,15 +621,89 @@ function table(rows) {
   const shown = q ? rows.filter((r) => ['Station','State','Section Fault','Source','TCS Num','Remarks','Cause','Component'].some((k) => String(r[k] || '').toLowerCase().includes(q))) : rows;
   $('count').textContent = shown.length === rows.length ? `${fmt.format(rows.length)} records.` : `${fmt.format(shown.length)} of ${fmt.format(rows.length)} records match the search.`;
   const tb = $('rows'); tb.replaceChildren();
-  if (!shown.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 9; tr.append(td); tb.append(tr); return; }
+  SHOWN = shown;
+  if (!shown.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 10; tr.append(td); tb.append(tr); syncPick(); return; }
   shown.forEach((r) => {
-    const tr = mk('tr');
+    const tr = mk('tr', PICK.has(r.No) ? 'picked' : '');
+    const ck = mk('td', 'ck'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = PICK.has(r.No); cb.setAttribute('aria-label', `Tick record ${r.No}`);
+    cb.addEventListener('change', () => { if (cb.checked) PICK.add(r.No); else PICK.delete(r.No); tr.classList.toggle('picked', cb.checked); syncPick(); });
+    ck.append(cb); tr.append(ck);
     const d = mk('td', 'nw', r.Date ? dateLong(r.Date) : 'No date');
     if (r['Date basis'] === 'From TCS number') d.append(mk('span', 'tag', 'TCS'));
     tr.append(mk('td', 'num', r.No), d, mk('td', 'nw', title(r.State)), mk('td', null, r.Station), mk('td', null, r['Section Fault']),
       mk('td', 'nw', r['TCS Num']), mk('td', null, r.Component), mk('td', null, r.Cause), mk('td', 'rm', r.Remarks));
     tb.append(tr);
   });
+  syncPick();
+}
+
+// ---------- ticks & Excel download ----------
+let SHOWN = [];
+const PICK = new Set();  // record numbers ticked by the user; kept while filters change
+function syncPick() {
+  const n = PICK.size, inView = SHOWN.filter((r) => PICK.has(r.No)).length, all = $('sel-all');
+  all.checked = SHOWN.length > 0 && inView === SHOWN.length;
+  all.indeterminate = inView > 0 && inView < SHOWN.length;
+  $('sel-clear').hidden = !n;
+  $('dl-l').textContent = n ? `Download ${n} ticked` : `Download Excel (${fmt.format(SHOWN.length)})`;
+}
+$('sel-all').addEventListener('change', (e) => { SHOWN.forEach((r) => (e.target.checked ? PICK.add(r.No) : PICK.delete(r.No))); table(DATA.filter((r) => match(r))); });
+$('sel-clear').addEventListener('click', () => { PICK.clear(); table(DATA.filter((r) => match(r))); });
+$('dl').addEventListener('click', () => {
+  const recs = PICK.size ? DATA.filter((r) => PICK.has(r.No)) : SHOWN;
+  if (!recs.length) return;
+  const head = ['No', 'Date', 'State', 'Station', 'Source', 'Section fault', 'TCS number', 'Component', 'Cause', 'Remarks', 'Date basis'];
+  const body = recs.map((r) => [r.No, r.Date ? { date: r.Date } : 'No date', title(r.State), r.Station, r.Source, r['Section Fault'], r['TCS Num'], r.Component, r.Cause, r.Remarks, r['Date basis']]);
+  const stamp = new Date().toISOString().slice(0, 10);
+  saveXlsx(`breakdowns-33kV-${PICK.size ? 'ticked' : 'all'}-${stamp}.xlsx`, 'Breakdowns', head, body, [6, 13, 14, 18, 40, 34, 20, 18, 24, 48, 16]);
+});
+
+// Minimal .xlsx writer (no library): one sheet, bold frozen header with autofilter, real Excel dates.
+function saveXlsx(name, sheet, head, rows, widths) {
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+  const col = (i) => { let s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; };
+  const cell = (v, ref, hdr) => {
+    if (v && typeof v === 'object' && v.date) { const [y, m, d] = v.date.split('-').map(Number); return `<c r="${ref}" s="2"><v>${Date.UTC(y, m - 1, d) / 864e5 + 25569}</v></c>`; }
+    if (typeof v === 'number') return `<c r="${ref}"${hdr ? ' s="1"' : ''}><v>${v}</v></c>`;
+    if (v == null || v === '') return '';
+    return `<c r="${ref}" t="inlineStr"${hdr ? ' s="1"' : ''}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  };
+  const all = [head, ...rows];
+  const last = col(head.length - 1) + all.length;
+  const sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>'
+    + all.map((r, i) => `<row r="${i + 1}">` + r.map((v, j) => cell(v, col(j) + (i + 1), i === 0)).join('') + '</row>').join('')
+    + `</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
+  const files = {
+    '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${esc(sheet)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${esc(sheet)}'!$A$1:$${last.replace(/(\d+)$/, '$$$1')}</definedName></definedNames></workbook>`,
+    'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/worksheets/sheet1.xml': sheetXml,
+    'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d mmm yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+  };
+  const blob = new Blob([zipStore(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function zipStore(files) {  // zip with no compression (valid for .xlsx)
+  const enc = new TextEncoder(), crcT = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+  const crc = (b) => { let c = -1; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+  const parts = [], central = []; let off = 0;
+  const le = (n, w) => { const a = new Uint8Array(w); for (let i = 0; i < w; i++) a[i] = (n >>> (8 * i)) & 255; return a; };
+  const cat = (...xs) => { const t = new Uint8Array(xs.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of xs) { t.set(x, o); o += x.length; } return t; };
+  for (const [nm, txt] of Object.entries(files)) {
+    const nb = enc.encode(nm), db = enc.encode(txt), c = crc(db);
+    const common = cat(le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x21, 2), le(c, 4), le(db.length, 4), le(db.length, 4), le(nb.length, 2), le(0, 2));
+    const local = cat(le(0x04034b50, 4), common, nb, db);
+    central.push(cat(le(0x02014b50, 4), le(20, 2), common, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(off, 4), nb));
+    parts.push(local); off += local.length;
+  }
+  const cd = cat(...central);
+  return cat(...parts, cd, le(0x06054b50, 4), le(0, 2), le(0, 2), le(central.length, 2), le(central.length, 2), le(cd.length, 4), le(off, 4), le(0, 2));
 }
 
 // ---------- filters ----------
