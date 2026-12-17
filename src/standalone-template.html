@@ -292,7 +292,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
         </div>
       </section>
       <section class="card">
-        <div class="ch"><div><h2>Breakdowns by state</h2><p class="note">Click to add or remove a state from the filter.</p></div></div>
+        <div class="ch"><div><h2 id="c-state-title">Breakdowns by state</h2><p class="note" id="c-state-note">Click a state to see its stations.</p></div><button type="button" class="reset" id="c-state-back" hidden>← All states</button></div>
         <div class="chart" id="c-state"></div>
       </section>
     </div>
@@ -433,7 +433,7 @@ function bars(host, list, param, sub) {
       b.setAttribute('aria-pressed', String(on));
       b.addEventListener('click', () => toggle(param, r.v));
     }
-    const name = param === 'state' ? title(r.v) : r.v;
+    const name = r.label || (param === 'state' ? title(r.v) : r.v);
     const l = mk('span', 'bl', name);
     if (sub) { l.append(mk('br')); l.append(mk('span', 'bs', title(sub(r.v)))); }
     const t = mk('span', 'track'), f = mk('span', 'fill');
@@ -662,7 +662,18 @@ function draw() {
 
   const stateList = counts(DATA.filter((r) => match(r, 'state')), 'State');
   drawMap(stateList);
-  bars($('c-state'), stateList, 'state');
+  if (F.state.size) {  // a state is picked: show its stations instead of the state list
+    const picked = [...F.state].map(title);
+    $('c-state-title').textContent = `Stations in ${picked.length <= 2 ? picked.join(' & ') : picked.length + ' states'}`;
+    $('c-state-note').textContent = 'Breakdowns per station, with the other filters applied.';
+    const stOf = new Map(DATA.map((r) => [r.Station, r.State]));
+    bars($('c-state'), counts(rows, 'Station'), null, F.state.size > 1 ? (v) => stOf.get(v) : null);
+  } else {
+    $('c-state-title').textContent = 'Breakdowns by state';
+    $('c-state-note').textContent = 'Click a state to see its stations.';
+    bars($('c-state'), stateList, 'state');
+  }
+  $('c-state-back').hidden = !F.state.size;
   monthChart(rows);
   bars($('c-component'), counts(DATA.filter((r) => match(r, 'component')), 'Component'), 'component');
   bars($('c-cause'), counts(DATA.filter((r) => match(r, 'cause')), 'Cause'), 'cause');
@@ -672,6 +683,7 @@ function draw() {
   table(rows);
 }
 
+$('c-state-back').addEventListener('click', () => { F.state.clear(); draw(); });
 selects();
 window.refreshLog = loadLive;
 $('reset').addEventListener('click', () => { for (const k in F) F[k].clear(); draw(); });
