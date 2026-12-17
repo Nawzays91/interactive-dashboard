@@ -1,0 +1,519 @@
+{
+// ===== LGBNET dashboard (second tab) =====
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8/gviz/tq?tqx=out:csv&sheet=LGBNET&tq='
+  + encodeURIComponent('select B,D,G,H,L,Y,Z,AD,AE,AI,AG,BW');
+const $ = (id) => document.getElementById(id);
+const fmt = new Intl.NumberFormat('en');
+const fmt1 = new Intl.NumberFormat('en', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const fmt2 = new Intl.NumberFormat('en', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dLong = (d) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+
+// Sheet state names -> map shapes they cover (first one carries the label)
+const STATE_SHAPES = {
+  'Kedah / Perlis': ['KEDAH', 'PERLIS'], 'Selangor / PJCJ': ['SELANGOR', 'PUTRAJAYA'], 'WP Kuala Lumpur': ['KUALA LUMPUR'],
+  'Pulau Pinang': ['PENANG'], Perak: ['PERAK'], Johor: ['JOHOR'], Pahang: ['PAHANG'], 'Negeri Sembilan': ['NEGERI SEMBILAN'],
+  Melaka: ['MELAKA'], Kelantan: ['KELANTAN'], Terengganu: ['TERENGGANU'],
+};
+const SHORT = { 'Kedah / Perlis': 'Kedah/Perlis', 'Selangor / PJCJ': 'Selangor/PJCJ', 'WP Kuala Lumpur': 'KL', 'Pulau Pinang': 'Penang', 'Negeri Sembilan': 'N. Sembilan' };
+const CALLOUT = { PENANG: [-34, -6], SELANGOR: [-46, -22], 'KUALA LUMPUR': [-50, 26], MELAKA: [-30, 18] };
+
+let ROWS = [];          // one object per breakdown
+let MAXD = '';          // latest date in the data (YYYY-MM-DD)
+const G = { period: '', s: new Set(), i: new Set(), e: new Set(), c: new Set() };  // empty set = all
+const FILTERS = ['s', 'i', 'e', 'c'];
+let measure = 'n';
+
+// ---------- data ----------
+function decode(packed) {
+  const D = packed.dims;
+  return packed.rows.map((r) => {
+    const d = String(r[0]), t = String(r[1]).padStart(4, '0');
+    return { d: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`, t: `${t.slice(0, 2)}:${t.slice(2)}`, y: +d.slice(0, 4), m: +d.slice(4, 6),
+      s: D.s[r[2]], st: D.st[r[3]], kv: D.kv[r[4]], i: D.i[r[5]], e: D.e[r[6]], co: D.co[r[7]], mo: D.mo[r[8]], c: D.c[r[9]],
+      cu: r[10], du: r[11], sa: r[12] };
+  });
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = rows.shift().map((h) => h.trim());
+  return rows.filter((r) => r.some((c) => c.trim())).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+// Same cleaning as scripts/build_lgbnet.py
+const NR = (v) => { v = String(v ?? '').trim(); return !v || v === '-' || v === 'NA' ? 'Not recorded' : v; };
+const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+function cleanG(raw) {
+  const out = [];
+  for (const x of raw) {
+    const m = String(x.DateTimeStart ?? '').trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
+    if (!m) continue;
+    out.push({ d: `${m[1]}-${m[2]}-${m[3]}`, t: `${m[4].padStart(2, '0')}:${m[5]}`, y: +m[1], m: +m[2],
+      s: NR(x.State), st: NR(x.Station), kv: String(x.kV ?? '').trim() || 'Unknown', i: NR(x.Installation), e: NR(x.Equipment),
+      co: NR(x.Component), mo: NR(x.FailureMode), c: NR(x.FailureCause), cu: num(x.CustInt), du: num(x.IntDur), sa: Math.round(num(x.SaidiTNB) * 1e6) });
+  }
+  return out;
+}
+
+// ---------- periods ----------
+function periods() {
+  const years = [...new Set(ROWS.map((r) => r.y))].sort((a, b) => b - a);
+  const maxY = +MAXD.slice(0, 4), md = MAXD.slice(5);
+  const yearEndPartial = md !== '12-31';
+  const list = years.map((y) => {
+    const partial = y === maxY && yearEndPartial;
+    const end = partial ? `${y}-${md}` : `${y}-12-31`;
+    const hasPrev = years.includes(y - 1);
+    return { id: String(y), label: partial ? `${y} (to ${dLong(MAXD).replace(/ \d{4}$/, '')})` : String(y), start: `${y}-01-01`, end,
+      prev: hasPrev ? { start: `${y - 1}-01-01`, end: `${y - 1}-${end.slice(5)}`, label: partial ? `same period of ${y - 1}` : String(y - 1) } : null };
+  });
+  list.push({ id: 'all', label: 'All years', start: '0000-00-00', end: '9999-99-99', prev: null });
+  return list;
+}
+const curPeriod = () => periods().find((p) => p.id === G.period) || periods()[0];
+
+const match = (r, skip) => FILTERS.every((k) => k === skip || !G[k].size || G[k].has(r[k]));
+const inRange = (r, p) => r.d >= p.start && r.d <= p.end;
+function sums(rows) {
+  let cu = 0, sa = 0;
+  const du = [];
+  for (const r of rows) { cu += r.cu; sa += r.sa; du.push(r.du); }
+  du.sort((a, b) => a - b);
+  const med = du.length ? (du.length % 2 ? du[(du.length - 1) / 2] : (du[du.length / 2 - 1] + du[du.length / 2]) / 2) : 0;
+  return { n: rows.length, cu, sa: sa / 1e6, du: med };
+}
+function counts(rows, key, total = rows.length) {
+  const m = new Map();
+  for (const r of rows) m.set(r[key], (m.get(r[key]) || 0) + 1);
+  return [...m].map(([v, n]) => ({ v, n, pct: total ? Math.round((100 * n) / total) : 0 })).sort((a, b) => b.n - a.n || (a.v < b.v ? -1 : 1));
+}
+const toggle = (k, v) => { if (G[k].has(v)) G[k].delete(v); else G[k].add(v); draw(); };
+
+// change chip: more breakdowns / customers / SAIDI / longer interruptions are bad
+function change(el, now, before, prevLabel) {
+  el.replaceChildren();
+  if (before == null) { el.textContent = 'No earlier year to compare'; return; }
+  if (!before) { el.textContent = `None in ${prevLabel}`; return; }
+  const pct = ((now - before) / before) * 100;
+  const chip = mk('span', 'chg ' + (Math.abs(pct) < 0.5 ? 'flat' : pct > 0 ? 'up' : 'down'), `${pct > 0 ? '▲' : pct < 0 ? '▼' : '■'} ${Math.abs(pct).toFixed(1)}%`);
+  el.append(chip, ` vs ${prevLabel}`);
+}
+
+// ---------- tooltip ----------
+function tooltip(host) {
+  const tip = mk('div', 'tip'); tip.hidden = true; host.append(tip);
+  return {
+    node: tip,
+    show(ev, lines) {
+      tip.replaceChildren(...lines.map((l, i) => (i ? mk('span', null, l) : document.createTextNode(l)))); tip.hidden = false;
+      const box = host.getBoundingClientRect(), w = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(box.width - w, ev.clientX - box.left - w / 2)) + 'px';
+      tip.style.top = Math.max(0, ev.clientY - box.top - tip.offsetHeight - 14) + 'px';
+    },
+    hide() { tip.hidden = true; },
+  };
+}
+
+// ---------- multi-choice dropdowns ----------
+const menus = {};
+function makeMenu(k) {
+  const box = $('g-f-' + k);
+  const btn = mk('button', 'ms-btn'); btn.type = 'button';
+  btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+  const panel = mk('div', 'ms-panel'); panel.hidden = true; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', box.dataset.label);
+  const acts = mk('div', 'ms-acts');
+  const allB = mk('button', null, 'Select all'), noneB = mk('button', null, 'Clear');
+  allB.type = noneB.type = 'button';
+  const list = mk('div');
+  allB.addEventListener('click', () => { list.querySelectorAll('input').forEach((cb) => G[k].add(cb.value)); draw(); });
+  noneB.addEventListener('click', () => { G[k].clear(); draw(); });
+  acts.append(allB, noneB); panel.append(acts, list);
+  btn.addEventListener('click', () => {
+    const open = panel.hidden;
+    document.querySelectorAll('.ms-panel').forEach((p) => { p.hidden = true; });
+    document.querySelectorAll('.ms-btn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    panel.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+  });
+  box.replaceChildren(btn, panel);
+  menus[k] = { box, btn, list };
+}
+function syncMenu(k, opts) {
+  const { box, btn, list } = menus[k];
+  const vals = [...G[k]];
+  list.replaceChildren(...opts.map((o) => {
+    const lab = mk('label', 'ms-opt'), cb = mk('input');
+    cb.type = 'checkbox'; cb.value = o.v; cb.checked = G[k].has(o.v);
+    cb.addEventListener('change', () => { if (cb.checked) G[k].add(o.v); else G[k].delete(o.v); draw(); });
+    lab.append(cb, mk('span', null, o.v), mk('span', 'ms-n', fmt.format(o.n)));
+    return lab;
+  }));
+  btn.replaceChildren(mk('small', null, box.dataset.label), mk('span', null, !vals.length ? 'All' : vals.length <= 1 ? vals[0] : `${vals.length} selected`));
+  btn.setAttribute('aria-label', `${box.dataset.label}: ${vals.length ? vals.join(', ') : 'All'}`);
+  btn.classList.toggle('has', vals.length > 0);
+}
+
+// ---------- bars ----------
+function bars(host, list, key, sub) {
+  host.replaceChildren();
+  if (!list.length) { host.append(mk('p', 'empty', 'No breakdowns match these filters.')); return; }
+  const max = list[0].n, sel = key ? G[key] : new Set();
+  const tip = tooltip(host);
+  for (const r of list) {
+    const on = sel.has(r.v);
+    const b = mk(key ? 'button' : 'div', 'bar' + (sel.size && !on ? ' dim' : '') + (on ? ' on' : ''));
+    if (key) { b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => toggle(key, r.v)); }
+    const l = mk('span', 'bl', r.label || r.v);
+    if (sub) { l.append(mk('br'), mk('span', 'bs', sub(r.v))); }
+    const t = mk('span', 'track'), f = mk('span', 'fill');
+    f.style.width = (100 * r.n) / max + '%'; t.append(f);
+    b.append(l, t, mk('span', 'bn', compact.format(r.n)), mk('span', 'bp', r.pct + '%'));
+    b.addEventListener('pointermove', (ev) => tip.show(ev, [r.label || r.v, `${fmt.format(r.n)} breakdowns · ${r.pct}%`]));
+    b.addEventListener('pointerleave', () => tip.hide());
+    host.insertBefore(b, tip.node);
+  }
+}
+
+// ---------- trend (one line per year) ----------
+const MEASURE = {
+  n: { label: 'Breakdowns', val: (rows) => rows.length, f: (v) => fmt.format(v) },
+  cu: { label: 'Customers interrupted', val: (rows) => rows.reduce((a, r) => a + r.cu, 0), f: (v) => compact.format(v) },
+  sa: { label: 'SAIDI (minutes)', val: (rows) => rows.reduce((a, r) => a + r.sa, 0) / 1e6, f: (v) => fmt2.format(v) },
+};
+function yearColor(y, years) {
+  const idx = years.length - 1 - years.indexOf(y);  // 0 = latest
+  return idx === 0 ? 'var(--brick)' : idx === 1 ? 'var(--ink)' : idx === 2 ? 'var(--muted)' : 'var(--line)';
+}
+function trend(base) {
+  const host = $('g-trend');
+  host.replaceChildren();
+  const M = MEASURE[measure];
+  const years = [...new Set(ROWS.map((r) => r.y))].sort((a, b) => a - b);
+  const maxY = +MAXD.slice(0, 4), maxM = +MAXD.slice(5, 7);
+  const lastDay = new Date(Date.UTC(maxY, maxM, 0)).getUTCDate();
+  const partialMonth = +MAXD.slice(8) < lastDay;
+  const groups = new Map();
+  for (const r of base) { const k = r.y * 100 + r.m; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  const series = years.map((y) => ({ y, pts: MONTHS.map((_, i) => (y === maxY && i + 1 > maxM ? null : M.val(groups.get(y * 100 + i + 1) || []))) }));
+  const all = series.flatMap((s) => s.pts.filter((v) => v != null));
+  const top = Math.max(1e-9, ...all);
+  const W = Math.max(300, host.clientWidth || 700), H = 300, L = 46, R = 44, T = 16, B = 28;
+  const x = (i) => L + ((W - L - R) * i) / 11;
+  const niceStep = (() => { const raw = top / 4, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; })();
+  const yMax = Math.ceil(top / niceStep) * niceStep;
+  const y = (v) => H - B - ((H - T - B) * v) / yMax;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `${M.label} per month for ${years.join(', ')}` });
+  for (let v = 0; v <= yMax + 1e-9; v += niceStep) {
+    svg.append(sv('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v ? 'var(--grid)' : 'var(--line)' }));
+    svg.append(sv('text', { x: L - 8, y: y(v), dy: '0.32em', 'text-anchor': 'end' }, measure === 'sa' ? fmt1.format(v) : compact.format(v)));
+  }
+  const every = W < 520 ? 2 : 1;
+  MONTHS.forEach((mo, i) => { if (i % every === 0) svg.append(sv('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, mo)); });
+  const ends = [];
+  for (const s of series) {
+    const col = yearColor(s.y, years), latest = s.y === maxY;
+    const idx = s.pts.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);
+    if (!idx.length) continue;
+    const dashLast = latest && partialMonth && idx.length > 1 && idx[idx.length - 1] + 1 === maxM;
+    const solid = dashLast ? idx.slice(0, -1) : idx;
+    const line = (ii) => ii.map((i, n) => (n ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(s.pts[i]).toFixed(1)).join('');
+    svg.append(sv('path', { d: line(solid), fill: 'none', stroke: col, 'stroke-width': latest ? 3 : 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    if (dashLast) svg.append(sv('path', { d: line(idx.slice(-2)), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': '4 4' }));
+    s.pts.forEach((v, i) => {
+      if (v == null) return;
+      const hollow = latest && i + 1 === maxM && partialMonth;
+      svg.append(sv('circle', { cx: x(i), cy: y(v), r: latest ? 4 : 3, fill: hollow ? 'var(--panel)' : col, stroke: col, 'stroke-width': 2 }));
+    });
+    const li = dashLast ? idx[idx.length - 2] : idx[idx.length - 1];
+    ends.push({ x: x(li) + 8, y: y(s.pts[li]), col, t: s.y });
+  }
+  // year labels at line ends, nudged apart so they don't overlap
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (Math.abs(ends[i].x - ends[i - 1].x) < 30 && ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  for (const e of ends) svg.append(sv('text', { x: e.x, y: e.y, dy: '0.32em', class: 'yl', fill: e.col }, e.t));
+  const guide = sv('line', { y1: T, y2: H - B, stroke: 'var(--muted)', 'stroke-dasharray': '3 3', visibility: 'hidden' });
+  svg.append(guide);
+  host.append(svg);
+  const tip = tooltip(host);
+  MONTHS.forEach((mo, i) => {
+    const hit = sv('rect', { x: x(i) - (W - L - R) / 22, width: (W - L - R) / 11, y: T, height: H - T - B, fill: 'transparent' });
+    hit.addEventListener('pointermove', (ev) => {
+      guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('visibility', 'visible');
+      tip.show(ev, [`${MONTHS_LONG[i]} · ${M.label}`, ...series.slice().reverse().filter((s) => s.pts[i] != null).map((s) => `${s.y}: ${M.f(s.pts[i])}${s.y === maxY && i + 1 === maxM && partialMonth ? ' (so far)' : ''}`)]);
+    });
+    hit.addEventListener('pointerleave', () => { tip.hide(); guide.setAttribute('visibility', 'hidden'); });
+    svg.append(hit);
+  });
+  // legend with year totals
+  const lg = $('g-ylegend'); lg.replaceChildren();
+  for (const s of series.slice().reverse()) {
+    const tot = M.val(base.filter((r) => r.y === s.y));
+    const it = mk('span', 'yi'); const sw = mk('i'); sw.style.background = yearColor(s.y, years);
+    it.append(sw, mk('b', null, String(s.y)), ` ${M.f(tot)}${s.y === maxY && MAXD.slice(5) !== '12-31' ? ' so far' : ''}`);
+    lg.append(it);
+  }
+  $('g-partial').textContent = partialMonth ? `${MONTHS_LONG[maxM - 1]} ${maxY} is partial (data to ${dLong(MAXD)}), shown dashed with a hollow dot.` : '';
+  insights(base, years, maxY, maxM, partialMonth);
+}
+
+// plain-language trend findings
+function insights(base, years, maxY, maxM, partialMonth) {
+  const box = $('g-insights'); box.replaceChildren();
+  const prevY = maxY - 1;
+  if (!years.includes(prevY)) return;
+  const lastFull = partialMonth ? maxM - 1 : maxM;
+  const add = (title, now, before, label) => {
+    const card = mk('div', 'ins');
+    card.append(mk('div', 'ins-t', title));
+    const v = mk('div', 'ins-v', fmt.format(now));
+    card.append(v);
+    const s = mk('div', 'ins-s'); change(s, now, before, label); card.append(s);
+    box.append(card);
+  };
+  const cnt = (y, m1, m2) => base.filter((r) => r.y === y && r.m >= m1 && r.m <= m2).length;
+  if (lastFull >= 3) add(`Last 3 full months (${MONTHS[lastFull - 3]}–${MONTHS[lastFull - 1]} ${maxY})`, cnt(maxY, lastFull - 2, lastFull), cnt(prevY, lastFull - 2, lastFull), `same months of ${prevY}`);
+  const md = MAXD.slice(5);
+  const ytd = (y) => base.filter((r) => r.y === y && r.d.slice(5) <= md).length;
+  add(`Year to date (to ${dLong(MAXD).replace(/ \d{4}$/, '')})`, ytd(maxY), ytd(prevY), `same period of ${prevY}`);
+  const yearsFull = years.filter((y) => y < maxY);
+  if (yearsFull.length >= 2) { const a = yearsFull[yearsFull.length - 1], b = yearsFull[yearsFull.length - 2]; add(`Full year ${a}`, cnt(a, 1, 12), cnt(b, 1, 12), String(b)); }
+}
+
+// ---------- map ----------
+function drawMap(list) {
+  const GEO = window.GEO_PATHS, host = $('g-map');
+  host.replaceChildren();
+  const by = new Map(list.map((r) => [r.v, r]));
+  const shapeOf = new Map();
+  for (const [st, keys] of Object.entries(STATE_SHAPES)) keys.forEach((k, i) => shapeOf.set(k, { st, main: i === 0 }));
+  const max = Math.max(1, ...list.map((r) => r.n));
+  $('g-leg-max').textContent = fmt.format(max);
+  const k = Math.max(1, Math.min(1.8, ((GEO.w + 58) / Math.max(1, host.clientWidth)) * 0.9));
+  const svg = sv('svg', { viewBox: `-54 -16 ${GEO.w + 62} ${GEO.h + 22}`, role: 'img', 'aria-label': 'Map of Peninsular Malaysia shaded by breakdowns: ' + list.map((r) => `${r.v} ${r.n}`).join(', ') });
+  const tip = tooltip(host);
+  const labels = sv('g', { style: `font-size:${(13 * k).toFixed(1)}px` });
+  for (const s of GEO.states) {
+    const g = shapeOf.get(s.key), r = g && by.get(g.st), n = r ? r.n : 0;
+    const sel = G.s;
+    const p = sv('path', { d: s.d, class: 'st' + (n ? '' : ' zero') + (g && sel.size && !sel.has(g.st) ? ' dim' : '') + (g && sel.has(g.st) ? ' sel' : '') });
+    p.style.fill = n ? `color-mix(in srgb, var(--brick) ${Math.round(14 + (86 * n) / max)}%, var(--map0))` : 'var(--soft)';
+    p.addEventListener('pointermove', (ev) => tip.show(ev, [g ? g.st : s.name, n ? `${fmt.format(n)} breakdowns · ${r.pct}%` : 'No breakdowns in view']));
+    p.addEventListener('pointerleave', () => tip.hide());
+    if (n) {
+      p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
+      p.setAttribute('aria-label', `${g.st}: ${n} breakdowns. ${sel.has(g.st) ? 'Remove from' : 'Add to'} filter`);
+      p.addEventListener('click', () => toggle('s', g.st));
+      p.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle('s', g.st); } });
+    }
+    svg.append(p);
+    if (n && g.main) {
+      const off = CALLOUT[s.key];
+      let x = s.lx, y = s.ly;
+      if (off) { x += off[0]; y += off[1]; labels.append(sv('line', { class: 'lead', x1: s.lx, y1: s.ly, x2: x + 4, y2: y - 4 })); }
+      labels.append(sv('text', { class: 'lab', x, y: y - 6 * k, 'text-anchor': off ? 'end' : 'middle' }, compact.format(n)));
+      labels.append(sv('text', { class: 'lab sm', x, y: y + 8 * k, 'text-anchor': off ? 'end' : 'middle' }, SHORT[g.st] || g.st));
+    }
+  }
+  svg.append(labels);
+  host.prepend(svg);
+}
+
+// ---------- state trend table ----------
+function stateTable(base) {
+  const years = [...new Set(ROWS.map((r) => r.y))].sort((a, b) => a - b);
+  const maxY = +MAXD.slice(0, 4), md = MAXD.slice(5), partial = md !== '12-31';
+  const prevY = maxY - 1, hasPrev = years.includes(prevY);
+  const head = $('g-st-head');
+  head.replaceChildren(mk('th', null, 'State'), ...years.map((y) => mk('th', 'r', y === maxY && partial ? `${y} so far` : String(y))),
+    mk('th', 'r', 'Change'), mk('th', null, 'Last 24 full months'));
+  $('g-st-note').textContent = hasPrev ? `Breakdowns per year. Change compares ${maxY}${partial ? ` to ${dLong(MAXD).replace(/ \d{4}$/, '')}` : ''} with the same period of ${prevY}. Click a row to filter.` : 'Breakdowns per year. Click a row to filter.';
+  const months = [];
+  {  // last 24 full months (a partial current month would look like a drop)
+    let yy = maxY, mm = +MAXD.slice(5, 7);
+    if (+MAXD.slice(8) < new Date(Date.UTC(yy, mm, 0)).getUTCDate()) { if (--mm < 1) { mm = 12; yy--; } }
+    for (let i = 0; i < 24; i++) { months.unshift(yy * 100 + mm); if (--mm < 1) { mm = 12; yy--; } }
+  }
+  const by = new Map();
+  for (const r of base) {
+    if (!by.has(r.s)) by.set(r.s, { s: r.s, y: {}, ytd: 0, prevYtd: 0, mon: new Map() });
+    const o = by.get(r.s);
+    o.y[r.y] = (o.y[r.y] || 0) + 1;
+    if (r.y === maxY) o.ytd++;
+    if (r.y === prevY && r.d.slice(5) <= md) o.prevYtd++;
+    const mk2 = r.y * 100 + r.m; o.mon.set(mk2, (o.mon.get(mk2) || 0) + 1);
+  }
+  const list = [...by.values()].sort((a, b) => (b.y[maxY] || 0) - (a.y[maxY] || 0));
+  const tb = $('g-st-rows'); tb.replaceChildren();
+  const spMax = Math.max(1, ...list.flatMap((o) => months.map((m) => o.mon.get(m) || 0)));
+  for (const o of list) {
+    const tr = mk('tr', 'clk' + (G.s.size && !G.s.has(o.s) ? ' dim' : '') + (G.s.has(o.s) ? ' on' : ''));
+    tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-pressed', String(G.s.has(o.s)));
+    tr.addEventListener('click', () => toggle('s', o.s));
+    tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle('s', o.s); } });
+    tr.append(mk('td', 'nm', o.s), ...years.map((y) => mk('td', 'r', fmt.format(o.y[y] || 0))));
+    const ch = mk('td', 'r');
+    if (hasPrev && o.prevYtd) { const pct = ((o.ytd - o.prevYtd) / o.prevYtd) * 100; ch.append(mk('span', 'chg ' + (Math.abs(pct) < 0.5 ? 'flat' : pct > 0 ? 'up' : 'down'), `${pct > 0 ? '▲' : pct < 0 ? '▼' : '■'} ${Math.abs(pct).toFixed(0)}%`)); }
+    else ch.textContent = '—';
+    const spc = mk('td', 'sp');
+    const vals = months.map((m) => o.mon.get(m) || 0);
+    const W = 110, H = 28;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.s} monthly breakdowns over the last 24 months, from ${vals[0]} to ${vals[vals.length - 1]}` });
+    const px = (i) => 2 + ((W - 4) * i) / (vals.length - 1), py = (v) => H - 3 - ((H - 6) * v) / spMax;
+    svg.append(sv('path', { d: vals.map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(''), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
+    svg.append(sv('circle', { cx: px(vals.length - 1), cy: py(vals[vals.length - 1]), r: 2.5, fill: 'var(--brick)' }));
+    spc.append(svg);
+    tr.append(ch, spc);
+    tb.append(tr);
+  }
+}
+
+// ---------- records ----------
+function records(rows) {
+  const q = $('g-q').value.trim().toLowerCase();
+  const shown = q ? rows.filter((r) => [r.st, r.s, r.e, r.co, r.mo, r.c, r.i].some((v) => v.toLowerCase().includes(q))) : rows;
+  const latest = shown.slice().sort((a, b) => (a.d + a.t < b.d + b.t ? 1 : -1)).slice(0, 200);
+  $('g-count').textContent = `${fmt.format(shown.length)} records${q ? ' match the search' : ' in view'}${shown.length > 200 ? '; showing the latest 200' : ''}.`;
+  const tb = $('g-rows'); tb.replaceChildren();
+  if (!latest.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 12; tr.append(td); tb.append(tr); return; }
+  for (const r of latest) {
+    const tr = mk('tr');
+    tr.append(mk('td', 'nw', dLong(r.d)), mk('td', 'num', r.t), mk('td', 'nw', r.s), mk('td', null, r.st), mk('td', 'num', r.kv),
+      mk('td', null, r.i), mk('td', null, r.e), mk('td', null, r.co), mk('td', null, r.mo), mk('td', null, r.c),
+      mk('td', 'num r', fmt.format(r.cu)), mk('td', 'num r', fmt.format(r.du)));
+    tb.append(tr);
+  }
+}
+
+// ---------- draw ----------
+function draw() {
+  const P = curPeriod();
+  const sel = $('g-period');
+  if (sel.options.length !== periods().length) sel.replaceChildren(...periods().map((p) => new Option(p.label, p.id)));
+  sel.value = P.id;
+  const inP = ROWS.filter((r) => inRange(r, P));
+  const rows = inP.filter((r) => match(r));
+  const any = FILTERS.some((k) => G[k].size);
+  $('g-reset').hidden = !any;
+  $('g-showing').replaceChildren(mk('b', null, fmt.format(rows.length)), ` of ${fmt.format(inP.length)} breakdowns`);
+  for (const k of FILTERS) syncMenu(k, counts(inP.filter((r) => match(r, k)), k).sort((a, b) => (a.v < b.v ? -1 : 1)));
+
+  // headline figures
+  const now = sums(rows);
+  const prevRows = P.prev ? ROWS.filter((r) => inRange(r, P.prev) && match(r)) : null;
+  const before = prevRows ? sums(prevRows) : null;
+  $('g-k-n').textContent = fmt.format(now.n);
+  $('g-k-cu').textContent = compact.format(now.cu);
+  $('g-k-sa').textContent = fmt1.format(now.sa) + ' min';
+  $('g-k-du').textContent = fmt.format(Math.round(now.du)) + ' min';
+  const pl = P.prev ? P.prev.label : '';
+  change($('g-k-n-s'), now.n, before && before.n, pl);
+  change($('g-k-cu-s'), now.cu, before && before.cu, pl);
+  change($('g-k-sa-s'), now.sa, before && before.sa, pl);
+  change($('g-k-du-s'), now.du, before && before.du, pl);
+
+  // summary sentence
+  const lede = $('g-lede'); lede.replaceChildren();
+  const b = (t) => mk('b', null, t);
+  if (!rows.length) lede.append('No breakdowns match these filters.');
+  else {
+    const st = counts(rows, 's'), cs = counts(rows, 'c').filter((x) => x.v !== 'Not recorded');
+    lede.append(P.id === 'all' ? 'Across all years, ' : `In ${P.label}, `, b(fmt.format(rows.length)), ' medium-voltage breakdowns');
+    if (before && before.n) { const pct = ((now.n - before.n) / before.n) * 100; lede.append(', ', b(`${Math.abs(pct).toFixed(1)}% ${pct >= 0 ? 'more' : 'fewer'}`), ` than the ${pl}`); }
+    lede.append('. ', b(st[0].v), ` had the most (${fmt.format(st[0].n)})`);
+    if (cs.length) lede.append(', and ', b(cs[0].v.toLowerCase()), ` was the leading cause (${cs[0].pct}%).`); else lede.append('.');
+  }
+
+  // charts
+  trend(ROWS.filter((r) => match(r)));
+  const stateList = counts(inP.filter((r) => match(r, 's')), 's');
+  drawMap(stateList);
+  stateTable(ROWS.filter((r) => match(r, 's')));
+  bars($('g-c-e'), counts(inP.filter((r) => match(r, 'e')), 'e').slice(0, 10), 'e');
+  bars($('g-c-c'), counts(inP.filter((r) => match(r, 'c')), 'c').slice(0, 10), 'c');
+  bars($('g-c-i'), counts(inP.filter((r) => match(r, 'i')), 'i'), 'i');
+  bars($('g-c-kv'), counts(rows, 'kv').map((r) => ({ ...r, label: r.v === 'Unknown' ? 'Unknown' : `${r.v} kV` })), null);
+  const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
+  bars($('g-c-st'), counts(rows, 'st').slice(0, 10), null, (v) => stateOf.get(v));
+  records(rows);
+}
+
+// ---------- start & live refresh ----------
+function setData(rows) {
+  ROWS = rows;
+  MAXD = rows.reduce((m, r) => (r.d > m ? r.d : m), '');
+  const ids = periods().map((p) => p.id);
+  if (!ids.includes(G.period)) G.period = ids[0];
+  for (const k of FILTERS) { const vals = new Set(rows.map((r) => r[k])); for (const v of [...G[k]]) if (!vals.has(v)) G[k].delete(v); }
+}
+async function loadLive() {
+  const st = $('g-status'), live = $('g-live'), btn = $('refresh');
+  btn.disabled = true; st.textContent = 'Loading latest LGBNET data (about 6 MB)…';
+  try {
+    const res = await fetch(SHEET_CSV + '&t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = cleanG(parseCSV(await res.text()));
+    if (rows.length < 10) throw new Error('unexpected sheet layout');
+    setData(rows); draw();
+    live.className = 'live on';
+    st.textContent = `Live from Google Sheet (LGBNET) · ${fmt.format(rows.length)} records · updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  } catch (e) {
+    live.className = 'live off';
+    st.textContent = 'Sheet unreachable · showing saved copy (__UPDATED__)';
+  }
+  btn.disabled = false;
+}
+
+let started = false;
+window.startLgbnet = () => {
+  if (started) return;
+  started = true;
+  setData(decode(JSON.parse($('lgbnet-data').textContent)));
+  FILTERS.forEach(makeMenu);
+  $('g-period').addEventListener('change', (e) => { G.period = e.target.value; draw(); });
+  $('g-reset').addEventListener('click', () => { FILTERS.forEach((k) => G[k].clear()); draw(); });
+  $('g-q').addEventListener('input', () => records(ROWS.filter((r) => inRange(r, curPeriod()) && match(r))));
+  document.querySelectorAll('#g-trend-card .seg button').forEach((bt) => bt.addEventListener('click', () => {
+    measure = bt.dataset.m;
+    document.querySelectorAll('#g-trend-card .seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
+    trend(ROWS.filter((r) => match(r)));
+  }));
+  let lastW = 0;
+  new ResizeObserver(() => {
+    const w = $('g-trend').clientWidth;
+    if (w && w !== lastW) { lastW = w; trend(ROWS.filter((r) => match(r))); drawMap(counts(ROWS.filter((r) => inRange(r, curPeriod()) && match(r, 's')), 's')); }
+  }).observe($('g-trend'));
+  draw();
+  loadLive();
+};
+window.refreshLgbnet = loadLive;
+window.lgbnetTest = { decode, cleanG, parseCSV };
+}
+
+// ===== tabs =====
+{
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet' };
+  const show = () => {
+    const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
+    for (const [k, panel] of Object.entries(tabs)) {
+      document.getElementById(panel).hidden = k !== id;
+      document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(k === id));
+    }
+    if (id === 'lgbnet') window.startLgbnet();
+    window.dispatchEvent(new Event('resize'));
+  };
+  window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });
+  document.getElementById('refresh').addEventListener('click', () => (location.hash === '#lgbnet' ? window.refreshLgbnet() : window.refreshLog()));
+  show();
+}

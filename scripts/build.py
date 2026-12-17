@@ -4,7 +4,8 @@ Usage:
     python3 scripts/build.py            # uses data/sheet1-export.csv
     python3 scripts/build.py --download # fetches Sheet1 as CSV first (sheet must be viewable by link)
 
-Writes data/breakdowns.csv, data/breakdowns.json, index.html (standalone dashboard)
+Writes data/breakdowns.csv, data/breakdowns.json, index.html (standalone dashboard, both tabs;
+LGBNET data comes from data/lgbnet.json, made by scripts/build_lgbnet.py)
 and chat/index.html (claude.ai chat page).
 """
 import csv
@@ -66,6 +67,9 @@ def main():
     updated = f"copied {today.day} {today.strftime('%b %Y')}"
     geo = (ROOT / "data" / "geo" / "peninsular-paths.json").read_text(encoding="utf-8")
     site = (ROOT / "src" / "standalone-template.html").read_text(encoding="utf-8")
+    site = site.replace("__LGBNET_PANEL__", (ROOT / "src" / "lgbnet-panel.html").read_text(encoding="utf-8"))
+    site = site.replace("__LGBNET_JS__", (ROOT / "src" / "lgbnet.js").read_text(encoding="utf-8"))
+    site = site.replace("__LGBNET__", (ROOT / "data" / "lgbnet.json").read_text(encoding="utf-8"))
     site = site.replace("__DATA__", data).replace("__GEO__", geo).replace("__UPDATED__", updated).replace("__CHAT__", CHAT_URL)
     (ROOT / "index.html").write_text(site, encoding="utf-8")
     chat = (ROOT / "src" / "chat-template.html").read_text(encoding="utf-8")

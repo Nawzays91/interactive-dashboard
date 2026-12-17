@@ -23,6 +23,7 @@
   --top:#141210;
   --top-ink:#f1ece6;
   --grid:light-dark(#ece7e1,#2a2623);
+  --good:light-dark(#1f7a4d,#4cc38a);
   --shadow:0 1px 2px rgba(20,16,12,.05),0 6px 24px rgba(20,16,12,.06);
 }
 *{box-sizing:border-box;min-width:0}
@@ -38,7 +39,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 .brand svg{width:30px;height:30px;flex:none}
 .brand small{display:block;font-weight:400;font-size:13px;color:#b5aca2}
 .tr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#cfc6bc}
+.status{margin:10px 0 0}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;background:#7d746b;flex:none}
 .live.on .dot{background:#3fbf7f;box-shadow:0 0 0 4px rgba(63,191,127,.18)}
 .live.off .dot{background:#e0a03a}
@@ -46,6 +48,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 .ask:hover{filter:brightness(1.08)}
 .ask svg{width:18px;height:18px;flex:none}
 .ask-float{position:fixed;right:18px;bottom:18px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+
+/* tabs */
+.tabs{background:var(--top);border-top:1px solid #2b2724}
+.tabs .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab{display:block;padding:12px 18px 13px;color:#b5aca2;text-decoration:none;font-weight:700;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.tab small{display:block;font-weight:400;font-size:12px;color:#8f867c}
+.tab{flex:none}
+@media (max-width:600px){.tab{flex:1 1 0;text-align:center;padding-inline:8px}.tab small{display:none}}
+.tab:hover{color:var(--top-ink)}
+.tab[aria-selected=true]{color:var(--top-ink);border-bottom-color:var(--brick)}
+.tab[aria-selected=true] small{color:#c9c0b6}
+.panel[hidden]{display:none}
 
 /* hero */
 .hero{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -98,16 +112,16 @@ h2{font-size:19px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01e
 .mapwrap{position:relative}
 .mapwrap .legend{position:absolute;left:0;bottom:4px}
 @media (max-width:560px){.mapwrap .legend{position:static;margin-top:12px}}
-#map{position:relative}
-#map svg{display:block;width:100%;height:auto;max-height:620px}
-#map path.st{stroke:var(--panel);stroke-width:1.2;cursor:pointer;transition:opacity .15s}
-#map path.st.zero{cursor:default}
-#map path.st:hover{stroke:var(--ink);stroke-width:1.6}
-#map path.st.dim{opacity:.35}
-#map path.st.sel{stroke:var(--ink);stroke-width:2.2}
-#map .lab{font-size:1em;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
-#map .lab.sm{font-size:.82em;font-weight:600;fill:var(--muted)}
-#map .lead{stroke:var(--muted);stroke-width:1;pointer-events:none}
+:is(#map,#g-map){position:relative}
+:is(#map,#g-map) svg{display:block;width:100%;height:auto;max-height:620px}
+:is(#map,#g-map) path.st{stroke:var(--panel);stroke-width:1.2;cursor:pointer;transition:opacity .15s}
+:is(#map,#g-map) path.st.zero{cursor:default}
+:is(#map,#g-map) path.st:hover{stroke:var(--ink);stroke-width:1.6}
+:is(#map,#g-map) path.st.dim{opacity:.35}
+:is(#map,#g-map) path.st.sel{stroke:var(--ink);stroke-width:2.2}
+:is(#map,#g-map) .lab{font-size:1em;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+:is(#map,#g-map) .lab.sm{font-size:.82em;font-weight:600;fill:var(--muted)}
+:is(#map,#g-map) .lead{stroke:var(--muted);stroke-width:1;pointer-events:none}
 .legend{font-size:12px;color:var(--muted);display:grid;gap:6px;width:160px}
 .ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--brick) 18%,var(--map0)),var(--brick))}
 .ramp-l{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
@@ -164,6 +178,43 @@ footer{background:var(--top);color:#b5aca2;font-size:13px}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding-block:22px 90px}
 footer .link{color:var(--top-ink);text-decoration:underline}
 
+/* LGBNET */
+.psel{display:block;position:relative;flex:0 1 190px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 12px 6px;min-height:44px}
+.psel small{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.1}
+.psel select{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;padding:0;width:100%;cursor:pointer}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:none;border:0;border-radius:7px;padding:8px 12px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ylegend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin:0 0 6px}
+.yi{display:inline-flex;align-items:center;gap:6px}
+.yi i{width:14px;height:4px;border-radius:2px}
+.yi b{color:var(--ink)}
+#g-trend svg{display:block;width:100%}
+#g-trend text{fill:var(--muted);font-size:12px;font-family:inherit}
+#g-trend text.yl{font-weight:700;font-size:13px}
+.chg{display:inline-block;font-weight:700;font-size:12px;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.chg.up{background:color-mix(in srgb,var(--brick) 14%,var(--panel));color:var(--brick)}
+.chg.down{background:color-mix(in srgb,var(--good) 16%,var(--panel));color:var(--good)}
+.chg.flat{background:var(--soft);color:var(--muted)}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.ins{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.ins-t{font-size:13px;color:var(--muted)}
+.ins-v{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ins-s{font-size:13px;color:var(--muted)}
+.st-tw{max-height:none;margin-top:0}
+.row.g-map-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media (max-width:900px){.row.g-map-row{grid-template-columns:minmax(0,1fr)}}
+.sttab{font-size:13px}
+.sttab td.nm{white-space:nowrap}
+.chg{white-space:nowrap}
+.sttab td,.sttab th{padding:8px 10px}
+.sttab .r,td.r{text-align:right;font-variant-numeric:tabular-nums}
+.sttab td.nm{font-weight:600}
+.sttab td.sp{padding-block:4px}
+.sttab svg{display:block}
+.sttab tr.clk{cursor:pointer}
+.sttab tr.dim td{opacity:.4}
+.sttab tr.on td{background:color-mix(in srgb,var(--brick) 8%,var(--panel))}
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .35s ease}}
 @media (max-width:600px){.fbar{position:static}.showing{margin-left:0;width:100%}.ms{max-width:none}}
 @media print{.fbar{position:static}.ask-float,.search,.reset{display:none}.tw{max-height:none;overflow:visible}}
@@ -174,20 +225,28 @@ footer .link{color:var(--top-ink);text-decoration:underline}
   <div class="in">
     <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c8371e"/><path d="M7 22c3-5 6-5 9 0s6 5 9 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M18 5l-5 8h6l-4 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div>Cable Breakdown Monitor<small>Underground cable faults · Peninsular Malaysia</small></div>
+      <div>Cable Breakdown Monitor<small>Distribution network breakdowns · Peninsular Malaysia</small></div>
     </div>
     <div class="tr">
-      <span class="live" id="live"><i class="dot"></i><span id="status">Saved copy, __UPDATED__</span></span>
       <a class="ask" href="__CHAT__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask AI about this data</a>
     </div>
   </div>
 </header>
 
+<nav class="tabs" aria-label="Dashboards">
+  <div class="in" role="tablist">
+    <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Cable breakdown log<small>Sheet1 · underground cable faults</small></a>
+    <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet">LGBNET<small>Medium-voltage breakdowns · 2024 onward</small></a>
+  </div>
+</nav>
+
+<div class="panel" id="tab-log" role="tabpanel" aria-labelledby="tabbtn-log">
 <section class="hero">
   <div class="in">
     <div>
       <h1>Underground cable breakdowns</h1>
       <p class="lede" id="lede">Loading…</p>
+      <p class="status"><span class="live" id="live"><i class="dot"></i><span id="status">Saved copy, __UPDATED__</span></span></p>
     </div>
     <div class="kpis">
       <div class="kpi"><div class="kl">Breakdowns</div><div class="kv" id="k-total">—</div><div class="ks" id="k-total-s">Records in view</div></div>
@@ -255,10 +314,13 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     </section>
   </div>
 </main>
+</div>
+
+__LGBNET_PANEL__
 
 <footer>
   <div class="in">
-    <span>Source: cable breakdown log (Google Sheet, Sheet1). Percentages are rounded. State boundaries: Natural Earth.</span>
+    <span>Source: breakdown Google Sheet (tabs Sheet1 and LGBNET). Percentages are rounded. State boundaries: Natural Earth.</span>
     <button type="button" class="link" id="refresh">Refresh data</button>
   </div>
 </footer>
@@ -270,6 +332,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 // Saved copy, shown until (or if) the live Google Sheet can't be read.
 let DATA = __DATA__;
 const GEO = __GEO__;
+window.GEO_PATHS = GEO;
 const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8/gviz/tq?tqx=out:csv&sheet=Sheet1';
 const F = { state: new Set(), cause: new Set(), component: new Set() };  // empty set = all
 const COL = { state: 'State', cause: 'Cause', component: 'Component' };
@@ -602,7 +665,7 @@ function draw() {
 }
 
 selects();
-$('refresh').addEventListener('click', loadLive);
+window.refreshLog = loadLive;
 $('reset').addEventListener('click', () => { for (const k in F) F[k].clear(); draw(); });
 $('q').addEventListener('input', () => table(DATA.filter((r) => match(r))));
 let lastW = 0;
@@ -610,6 +673,10 @@ new ResizeObserver(() => { const w = $('month').clientWidth; if (w !== lastW) { 
 draw();
 loadLive();
 }
+</script>
+<script type="application/json" id="lgbnet-data">__LGBNET__</script>
+<script>
+__LGBNET_JS__
 </script>
 </body>
 </html>

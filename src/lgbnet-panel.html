@@ -1,0 +1,92 @@
+<div class="panel" id="tab-lgbnet" role="tabpanel" aria-labelledby="tabbtn-lgbnet" hidden>
+<section class="hero">
+  <div class="in">
+    <div>
+      <h1>Medium-voltage breakdowns</h1>
+      <p class="lede" id="g-lede">Loading…</p>
+      <p class="status"><span class="live" id="g-live"><i class="dot"></i><span id="g-status">Saved copy, __UPDATED__</span></span></p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kl">Breakdowns</div><div class="kv" id="g-k-n">—</div><div class="ks" id="g-k-n-s">—</div></div>
+      <div class="kpi"><div class="kl">Customers interrupted</div><div class="kv" id="g-k-cu">—</div><div class="ks" id="g-k-cu-s">—</div></div>
+      <div class="kpi"><div class="kl">SAIDI contribution</div><div class="kv" id="g-k-sa">—</div><div class="ks" id="g-k-sa-s">—</div></div>
+      <div class="kpi"><div class="kl">Median interruption</div><div class="kv" id="g-k-du">—</div><div class="ks" id="g-k-du-s">—</div></div>
+    </div>
+  </div>
+</section>
+
+<nav class="fbar" aria-label="LGBNET filters">
+  <div class="in">
+    <span class="fl">Filter</span>
+    <label class="psel"><small>Period</small><select id="g-period" aria-label="Period"></select></label>
+    <div class="ms" id="g-f-s" data-label="State"></div>
+    <div class="ms" id="g-f-i" data-label="Installation"></div>
+    <div class="ms" id="g-f-e" data-label="Equipment"></div>
+    <div class="ms" id="g-f-c" data-label="Failure cause"></div>
+    <button type="button" class="reset" id="g-reset" hidden>Clear all</button>
+    <span class="showing" id="g-showing"></span>
+  </div>
+</nav>
+
+<main>
+  <div class="in">
+    <section class="card" id="g-trend-card">
+      <div class="ch">
+        <div><h2>Breakdown trend by month</h2><p class="note">Each line is a year, so the same months can be compared. Uses every year, whatever the Period filter says. <span id="g-partial"></span></p></div>
+        <div class="seg" role="group" aria-label="Measure">
+          <button type="button" data-m="n" aria-pressed="true">Breakdowns</button>
+          <button type="button" data-m="cu" aria-pressed="false">Customers</button>
+          <button type="button" data-m="sa" aria-pressed="false">SAIDI</button>
+        </div>
+      </div>
+      <div class="ylegend" id="g-ylegend"></div>
+      <div id="g-trend" style="min-height:300px;position:relative"></div>
+      <div class="insights" id="g-insights"></div>
+    </section>
+
+    <div class="row map-row g-map-row">
+      <section class="card">
+        <div class="ch"><div><h2>Breakdowns by state</h2><p class="note">In the selected period. Click a state to filter; click again to remove it.</p></div></div>
+        <div class="mapwrap">
+          <div id="g-map"></div>
+          <div class="legend" aria-hidden="true">
+            <div>Breakdowns</div>
+            <div class="ramp"></div>
+            <div class="ramp-l"><span>Fewer</span><span id="g-leg-max">—</span></div>
+            <div class="nodata"><i></i>No data</div>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="ch"><div><h2>Trend by state</h2><p class="note" id="g-st-note">—</p></div></div>
+        <div class="tw st-tw"><table class="sttab">
+          <thead><tr id="g-st-head"></tr></thead>
+          <tbody id="g-st-rows"></tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="card"><div class="ch"><div><h2>By equipment</h2><p class="note">Top 10 in the selected period. Click to filter.</p></div></div><div class="chart" id="g-c-e"></div></section>
+      <section class="card"><div class="ch"><div><h2>By failure cause</h2><p class="note">Top 10 in the selected period. Click to filter.</p></div></div><div class="chart" id="g-c-c"></div></section>
+    </div>
+
+    <div class="row">
+      <section class="card">
+        <div class="ch"><div><h2>By installation</h2><p class="note">Click to filter.</p></div></div><div class="chart" id="g-c-i"></div>
+        <div class="ch" style="margin-top:22px"><div><h2>By voltage</h2></div></div><div class="chart" id="g-c-kv"></div>
+      </section>
+      <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Percent of breakdowns in view.</p></div></div><div class="chart" id="g-c-st"></div></section>
+    </div>
+
+    <section class="card">
+      <div class="rh"><div><h2>Latest records</h2><p class="note" id="g-count">—</p></div>
+        <input type="search" class="search" id="g-q" placeholder="Search station, equipment, component, cause…" aria-label="Search LGBNET records"></div>
+      <div class="tw"><table>
+        <thead><tr><th>Date</th><th>Time</th><th>State</th><th>Station</th><th>kV</th><th>Installation</th><th>Equipment</th><th>Component</th><th>Failure mode</th><th>Failure cause</th><th>Customers</th><th>Interruption (min)</th></tr></thead>
+        <tbody id="g-rows"></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+</div>
