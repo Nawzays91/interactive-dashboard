@@ -18,6 +18,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHEET_ID = "1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8"
 EXPORT = ROOT / "data" / "sheet1-export.csv"
+CHAT_URL = "https://claude.ai/artifact/9cG7ibGCENoHr1jXR2eVJa"
 
 
 def download():
@@ -63,8 +64,10 @@ def main():
 
     today = datetime.date.today()
     updated = f"copied {today.day} {today.strftime('%b %Y')}"
+    geo = (ROOT / "data" / "geo" / "peninsular-paths.json").read_text(encoding="utf-8")
     site = (ROOT / "src" / "standalone-template.html").read_text(encoding="utf-8")
-    (ROOT / "index.html").write_text(site.replace("__DATA__", data).replace("__UPDATED__", updated), encoding="utf-8")
+    site = site.replace("__DATA__", data).replace("__GEO__", geo).replace("__UPDATED__", updated).replace("__CHAT__", CHAT_URL)
+    (ROOT / "index.html").write_text(site, encoding="utf-8")
     chat = (ROOT / "src" / "chat-template.html").read_text(encoding="utf-8")
     (ROOT / "chat" / "index.html").write_text(chat.replace("__DATA__", data), encoding="utf-8")
     print(f"{len(rows)} records written")

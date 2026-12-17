@@ -6,13 +6,14 @@ An interactive dashboard of 120 underground cable breakdown records (Sheet1 of t
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Standalone dashboard: one file with the data built in. Opens in any browser, no sign-in. Filters by state, cause and component; click a bar to filter; monthly chart; searchable records table. |
+| `index.html` | Standalone dashboard: one file with the data and map built in. Opens in any browser, no sign-in. State map, multi-choice filters (click a state or bar to add it), monthly trend, component and cause breakdowns, top stations, latest breakdowns and a searchable records table. |
 | `chat/index.html` | Chat page where people ask questions about the records. It only works on claude.ai, for signed-in users, and each question uses the asker's own Claude usage. |
 | `claude-dashboard/` | The claude.ai version of the dashboard: `index.html` is its page and `store/` holds its settings (title, filter defaults, data source). |
 | `data/sheet1-export.csv` | Raw CSV export of the Google Sheet. |
 | `data/breakdowns.csv`, `data/breakdowns.json` | Cleaned records with a `Date` column (see below). |
 | `src/` | Templates that the build script fills with data. |
 | `scripts/build.py` | Rebuilds the data files and both pages. |
+| `scripts/make_map.py`, `data/geo/` | Peninsular Malaysia state boundaries (Natural Earth, public domain) and the script that turns them into the map's SVG paths. |
 
 ## Dates
 
