@@ -42,14 +42,25 @@
 
     <div class="row map-row g-map-row">
       <section class="card">
-        <div class="ch"><div><h2>Breakdowns by state</h2><p class="note">In the selected period. Click a state to filter; click again to remove it.</p></div></div>
+        <div class="ch"><div><h2 id="g-map-title">Breakdowns by state</h2><p class="note" id="g-map-note">In the selected period. Click a state to filter; click again to remove it.</p></div>
+          <div class="seg" role="group" aria-label="Map shows" id="g-map-mode">
+            <button type="button" data-v="n" aria-pressed="true">Quantity</button>
+            <button type="button" data-v="t" aria-pressed="false">Trend</button>
+          </div></div>
         <div class="mapwrap">
           <div id="g-map"></div>
-          <div class="legend" aria-hidden="true">
+          <div class="legend" aria-hidden="true" id="g-leg-n">
             <div>Breakdowns</div>
             <div class="ramp"></div>
             <div class="ramp-l"><span>Fewer</span><span id="g-leg-max">—</span></div>
             <div class="nodata"><i></i>No data</div>
+          </div>
+          <div class="legend" aria-hidden="true" id="g-leg-t" hidden>
+            <div id="g-leg-t-h">Change</div>
+            <div class="nodata"><i class="sw" style="background:var(--good)"></i>Decrease</div>
+            <div class="nodata"><i class="sw" style="background:var(--warn)"></i>Increase up to 5%</div>
+            <div class="nodata"><i class="sw" style="background:var(--brick)"></i>Increase more than 5%</div>
+            <div class="nodata"><i></i>No comparison</div>
           </div>
         </div>
       </section>

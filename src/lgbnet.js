@@ -291,24 +291,49 @@ function insights(base, years, maxY, maxM, partialMonth) {
 }
 
 // ---------- map ----------
+let mapMode = 'n';
+// Trend colours: green = fewer than the comparison period, orange = up to 5% more, red = more than 5% more.
+const trendColor = (pct) => (pct < 0 ? 'var(--good)' : pct <= 5 ? 'var(--warn)' : 'var(--brick)');
+const pctTxt = (pct) => `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct).toFixed(0)}%`;
+function mapCompare() {
+  // Compare the selected period with its previous one; "All years" falls back to the latest year vs the same period a year before.
+  let P = curPeriod();
+  if (!P.prev) P = periods().find((q) => q.prev) || P;
+  if (!P.prev) return null;
+  const base = ROWS.filter((r) => match(r, 's'));
+  return { P, cur: counts(base.filter((r) => inRange(r, P)), 's'), prev: new Map(counts(base.filter((r) => inRange(r, P.prev)), 's').map((r) => [r.v, r.n])) };
+}
 function drawMap(list) {
   const GEO = window.GEO_PATHS, host = $('g-map');
   host.replaceChildren();
+  const trendMode = mapMode === 't', cmpd = trendMode ? mapCompare() : null;
+  if (cmpd) list = cmpd.cur;
+  $('g-leg-n').hidden = trendMode; $('g-leg-t').hidden = !trendMode;
+  $('g-map-title').textContent = trendMode ? 'Breakdown trend by state' : 'Breakdowns by state';
+  $('g-map-note').textContent = trendMode
+    ? (cmpd ? `${cmpd.P.label} compared with ${cmpd.P.prev.label}. Click a state to filter; click again to remove it.` : 'No earlier period to compare with.')
+    : 'In the selected period. Click a state to filter; click again to remove it.';
   const by = new Map(list.map((r) => [r.v, r]));
+  const chg = (st) => { if (!cmpd) return null; const a = (by.get(st) || {}).n || 0, b = cmpd.prev.get(st) || 0; return b ? ((a - b) / b) * 100 : null; };
   const shapeOf = new Map();
   for (const [st, keys] of Object.entries(STATE_SHAPES)) keys.forEach((k, i) => shapeOf.set(k, { st, main: i === 0 }));
   const max = Math.max(1, ...list.map((r) => r.n));
   $('g-leg-max').textContent = fmt.format(max);
   const k = Math.max(1, Math.min(1.8, ((GEO.w + 58) / Math.max(1, host.clientWidth)) * 0.9));
-  const svg = sv('svg', { viewBox: `-54 -16 ${GEO.w + 62} ${GEO.h + 22}`, role: 'img', 'aria-label': 'Map of Peninsular Malaysia shaded by breakdowns: ' + list.map((r) => `${r.v} ${r.n}`).join(', ') });
+  const svg = sv('svg', { viewBox: `-54 -16 ${GEO.w + 62} ${GEO.h + 22}`, role: 'img', 'aria-label': trendMode ? 'Map of Peninsular Malaysia shaded by change in breakdowns: ' + list.map((r) => `${r.v} ${chg(r.v) == null ? 'no comparison' : pctTxt(chg(r.v))}`).join(', ') : 'Map of Peninsular Malaysia shaded by breakdowns: ' + list.map((r) => `${r.v} ${r.n}`).join(', ') });
   const tip = tooltip(host);
   const labels = sv('g', { style: `font-size:${(13 * k).toFixed(1)}px` });
   for (const s of GEO.states) {
     const g = shapeOf.get(s.key), r = g && by.get(g.st), n = r ? r.n : 0;
     const sel = G.s;
     const p = sv('path', { d: s.d, class: 'st' + (n ? '' : ' zero') + (g && sel.size && !sel.has(g.st) ? ' dim' : '') + (g && sel.has(g.st) ? ' sel' : '') });
-    p.style.fill = n ? `color-mix(in srgb, var(--brick) ${Math.round(14 + (86 * n) / max)}%, var(--map0))` : 'var(--soft)';
-    p.addEventListener('pointermove', (ev) => tip.show(ev, [g ? g.st : s.name, n ? `${fmt.format(n)} breakdowns · ${r.pct}%` : 'No breakdowns in view']));
+    const pc = g && trendMode ? chg(g.st) : null;
+    p.style.fill = trendMode ? (pc == null ? 'var(--soft)' : `color-mix(in srgb, ${trendColor(pc)} 80%, var(--map0))`)
+      : n ? `color-mix(in srgb, var(--brick) ${Math.round(14 + (86 * n) / max)}%, var(--map0))` : 'var(--soft)';
+    const tipLines = trendMode && g && cmpd
+      ? [g.st, pc == null ? `${fmt.format(n)} breakdowns · none in ${cmpd.P.prev.label}` : `${pctTxt(pc)} · ${fmt.format(n)} vs ${fmt.format(cmpd.prev.get(g.st))} (${cmpd.P.prev.label})`]
+      : [g ? g.st : s.name, n ? `${fmt.format(n)} breakdowns · ${r.pct}%` : 'No breakdowns in view'];
+    p.addEventListener('pointermove', (ev) => tip.show(ev, tipLines));
     p.addEventListener('pointerleave', () => tip.hide());
     if (n) {
       p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
@@ -321,7 +346,7 @@ function drawMap(list) {
       const off = CALLOUT[s.key];
       let x = s.lx, y = s.ly;
       if (off) { x += off[0]; y += off[1]; labels.append(sv('line', { class: 'lead', x1: s.lx, y1: s.ly, x2: x + 4, y2: y - 4 })); }
-      labels.append(sv('text', { class: 'lab', x, y: y - 6 * k, 'text-anchor': off ? 'end' : 'middle' }, compact.format(n)));
+      labels.append(sv('text', { class: 'lab', x, y: y - 6 * k, 'text-anchor': off ? 'end' : 'middle' }, trendMode ? (pc == null ? '—' : pctTxt(pc)) : compact.format(n)));
       labels.append(sv('text', { class: 'lab sm', x, y: y + 8 * k, 'text-anchor': off ? 'end' : 'middle' }, SHORT[g.st] || g.st));
     }
   }
@@ -496,6 +521,11 @@ window.startLgbnet = () => {
   $('g-period').addEventListener('change', (e) => { G.period = e.target.value; draw(); });
   $('g-reset').addEventListener('click', () => { FILTERS.forEach((k) => G[k].clear()); draw(); });
   $('g-st-back').addEventListener('click', () => { G.s.clear(); draw(); });
+  document.querySelectorAll('#g-map-mode button').forEach((bt) => bt.addEventListener('click', () => {
+    mapMode = bt.dataset.v;
+    document.querySelectorAll('#g-map-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
+    drawMap(counts(ROWS.filter((r) => inRange(r, curPeriod()) && match(r, 's')), 's'));
+  }));
   $('g-q').addEventListener('input', () => records(ROWS.filter((r) => inRange(r, curPeriod()) && match(r))));
   let lastW = 0;
   new ResizeObserver(() => {
