@@ -54,6 +54,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.nw{white-space:nowrap}td.rm{min-width:240px}
 .tag{margin-left:4px;font-size:12px;color:var(--muted)}
 footer{font-size:13px;color:var(--muted)}
+.link{font:inherit;color:var(--ink);background:none;border:0;padding:8px 0;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -98,12 +99,14 @@ footer{font-size:13px;color:var(--muted)}
     </table></div>
   </section>
 
-  <footer>Data: cable breakdown log (Sheet1), __UPDATED__. Percentages are rounded.</footer>
+  <footer><span id="status">Data: saved copy of the cable breakdown log, __UPDATED__.</span> Percentages are rounded. <button type="button" class="link" id="refresh">Refresh data</button></footer>
 </div>
 
 <script>
 {
-const DATA = __DATA__;
+// Saved copy, shown until (or if) the live Google Sheet can't be read.
+let DATA = __DATA__;
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8/gviz/tq?tqx=out:csv&sheet=Sheet1';
 const F = { state: '', cause: '', component: '' };
 const COL = { state: 'State', cause: 'Cause', component: 'Component' };
 const $ = (id) => document.getElementById(id);
@@ -225,9 +228,64 @@ function selects() {
   for (const k of Object.keys(F)) {
     const s = $('f-' + k);
     const vals = [...new Set(DATA.map((r) => r[COL[k]]).filter(Boolean))].sort();
+    if (F[k] && !vals.includes(F[k])) F[k] = '';
     s.replaceChildren(new Option('All ' + (k === 'state' ? 'states' : k === 'cause' ? 'causes' : 'components'), ''), ...vals.map((v) => new Option(v, v)));
-    s.addEventListener('change', () => { F[k] = s.value; draw(); });
   }
+}
+
+// CSV parser that handles quoted cells with commas and line breaks.
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = rows.shift().map((h) => h.trim());
+  return rows.filter((r) => r.some((c) => c.trim())).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+
+// Same cleaning as scripts/build.py: dates are day/month/year; a blank date is taken from the TCS number.
+function clean(raw) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const sp = (v) => String(v ?? '').split(/\s+/).filter(Boolean).join(' ');
+  return raw.map((x, i) => {
+    const d = String(x['Breakdown Date'] ?? '').trim();
+    let iso = '', basis = 'Unknown';
+    const dm = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (dm) { iso = `${dm[3]}-${pad(dm[2])}-${pad(dm[1])}`; basis = 'Sheet'; }
+    else {
+      const t = String(x['TCS Num'] ?? '').match(/\/(20\d{6})\//);
+      if (t) { const v = t[1]; iso = `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6)}`; basis = 'From TCS number'; }
+    }
+    const r = { No: i + 1 };
+    for (const k of ['State', 'Station', 'Source', 'Section Fault', 'TCS Num', 'Breakdown Date']) r[k] = String(x[k] ?? '').trim();
+    Object.assign(r, { Date: iso, 'Date basis': basis, Month: iso.slice(0, 7) });
+    for (const k of ['Component', 'Cause', 'Remarks']) r[k] = sp(x[k]);
+    return r;
+  });
+}
+
+async function loadLive() {
+  const st = $('status'), btn = $('refresh');
+  btn.disabled = true; st.textContent = 'Loading the latest data from the Google Sheet…';
+  try {
+    const res = await fetch(SHEET_CSV + '&t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = clean(parseCSV(await res.text()));
+    if (!rows.length || !('State' in rows[0])) throw new Error('unexpected sheet layout');
+    DATA = rows;
+    selects(); draw();
+    st.textContent = `Data: live from the Google Sheet, ${fmt.format(rows.length)} records, loaded ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+  } catch (e) {
+    st.textContent = 'Couldn’t reach the Google Sheet, so this shows the saved copy (__UPDATED__).';
+  }
+  btn.disabled = false;
 }
 
 function draw() {
@@ -257,11 +315,14 @@ function draw() {
 }
 
 selects();
+for (const k of Object.keys(F)) $('f-' + k).addEventListener('change', (e) => { F[k] = e.target.value; draw(); });
+$('refresh').addEventListener('click', loadLive);
 $('reset').addEventListener('click', () => { for (const k in F) F[k] = ''; draw(); });
 $('q').addEventListener('input', () => table(DATA.filter((r) => match(r))));
 let lastW = 0;
 new ResizeObserver(() => { const w = $('month').clientWidth; if (w !== lastW) { lastW = w; monthChart(DATA.filter((r) => match(r))); } }).observe($('month'));
 draw();
+loadLive();
 }
 </script>
 </body>

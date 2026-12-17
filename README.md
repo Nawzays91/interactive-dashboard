@@ -20,6 +20,10 @@ The sheet's `Breakdown Date` is day/month/year. Where it is blank, the date is t
 
 ## Updating the data
 
+The standalone dashboard reads Sheet1 of the Google Sheet live each time it is opened (and from its "Refresh data" link), so new rows show up without a rebuild. This needs the sheet to stay shared as "Anyone with the link can view" and the column headers to keep their names. If the sheet can't be read, the page shows the saved copy built into it.
+
+To refresh the saved copy (and the chat page, which doesn't read the sheet live):
+
 ```sh
 python3 scripts/build.py --download   # fetch Sheet1 again (sheet must be viewable by link), then rebuild
 python3 scripts/build.py              # rebuild from data/sheet1-export.csv
