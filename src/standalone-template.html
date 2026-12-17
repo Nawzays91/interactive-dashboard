@@ -50,7 +50,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 .ask{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--brick);color:var(--brick-ink);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
 .ask:hover{filter:brightness(1.08)}
 .ask svg{width:18px;height:18px;flex:none}
-.ask-float{position:fixed;right:18px;bottom:18px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.ask-float{position:fixed;right:18px;bottom:18px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:opacity .2s,transform .2s}
+.ask-float.away{opacity:0;transform:translateY(12px);pointer-events:none}
+@media (max-width:600px){.ask-float{right:14px;bottom:14px;width:52px;height:52px;padding:0;justify-content:center;font-size:0;gap:0}.ask-float svg{width:22px;height:22px}}
 
 /* tabs */
 .tabs{background:var(--top);border-top:1px solid #2b2724}
@@ -58,7 +60,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 .tab{display:block;padding:12px 18px 13px;color:#b5aca2;text-decoration:none;font-weight:700;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
 .tab small{display:block;font-weight:400;font-size:12px;color:#8f867c}
 .tab{flex:none}
-@media (max-width:600px){.tab{flex:1 1 0;text-align:center;padding-inline:8px}.tab small{display:none}}
+@media (max-width:600px){.tab{flex:1 1 0;min-width:0;text-align:center;padding-inline:8px;white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center}.tab small{display:none}}
 .tab:hover{color:var(--top-ink)}
 .tab[aria-selected=true]{color:var(--top-ink);border-bottom-color:var(--brick)}
 .tab[aria-selected=true] small{color:#c9c0b6}
@@ -684,6 +686,10 @@ function draw() {
 }
 
 $('c-state-back').addEventListener('click', () => { F.state.clear(); draw(); });
+{  // floating Ask AI only once the header's Ask AI button has scrolled out of view
+  const fl = document.querySelector('.ask-float'), top = document.querySelector('header .ask');
+  if (fl && top && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => fl.classList.toggle('away', e.isIntersecting)).observe(top);
+}
 selects();
 window.refreshLog = loadLive;
 $('reset').addEventListener('click', () => { for (const k in F) F[k].clear(); draw(); });
