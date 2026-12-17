@@ -466,8 +466,8 @@ function gDownload() {
   setTimeout(() => {  // let the label paint before the work
     const head = ['Date', 'Time', 'State', 'Station', 'kV', 'Installation', 'Equipment', 'Component', 'Failure mode', 'Failure cause', 'Customers interrupted', 'Interruption (min)', 'SAIDI (min)'];
     const body = recs.map((r) => [{ date: r.d }, r.t, r.s, r.st, r.kv === 'Unknown' ? 'Unknown' : +r.kv, r.i, r.e, r.co, r.mo, r.c, r.cu, r.du, r.sa / 1e6]);
-    window.saveXlsx(`lgbnet-${GPICK.size ? 'ticked' : 'records'}-${new Date().toISOString().slice(0, 10)}.xlsx`, 'LGBNET', head, body, [13, 7, 18, 22, 6, 14, 22, 22, 26, 30, 12, 12, 12]);
-    btn.disabled = false; gSyncPick();
+    window.saveXlsx(`lgbnet-${GPICK.size ? 'ticked' : 'records'}-${new Date().toISOString().slice(0, 10)}.xlsx`, 'LGBNET', head, body, [13, 7, 18, 22, 6, 14, 22, 22, 26, 30, 12, 12, 12])
+      .finally(() => { btn.disabled = false; gSyncPick(); });
   }, 30);
 }
 
