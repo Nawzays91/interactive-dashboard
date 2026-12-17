@@ -1110,31 +1110,24 @@ function stateTable(base) {
   $('g-st-wrap').classList.toggle('drill', drill);
   const head = $('g-st-head');
   head.replaceChildren(mk('th', null, drill ? 'Station' : 'State'), ...years.map((y) => mk('th', 'r', y === maxY && partial ? `${y} so far` : String(y))),
-    mk('th', 'r', 'Change'), mk('th', null, 'Last 24 full months'));
+    mk('th', 'r', 'Change'), mk('th', null, 'Yearly trend'));
   const cmp = hasPrev ? ` Change compares ${maxY}${partial ? ` to ${dLong(MAXD).replace(/ \d{4}$/, '')}` : ''} with the same period of ${prevY}.` : '';
   $('g-st-note').textContent = drill
-    ? `Breakdowns per year at each station.${cmp} Each small chart has its own scale, to show the shape of the trend.`
+    ? `Breakdowns per year at each station.${cmp} Each small chart has its own scale, to show the shape of the trend.${partial ? ` The ${maxY} bar is the year so far.` : ''}`
     : `Breakdowns per year.${cmp} Click a state to see its stations.`;
-  const months = [];
-  {  // last 24 full months (a partial current month would look like a drop)
-    let yy = maxY, mm = +MAXD.slice(5, 7);
-    if (+MAXD.slice(8) < new Date(Date.UTC(yy, mm, 0)).getUTCDate()) { if (--mm < 1) { mm = 12; yy--; } }
-    for (let i = 0; i < 24; i++) { months.unshift(yy * 100 + mm); if (--mm < 1) { mm = 12; yy--; } }
-  }
   const by = new Map();
   for (const r of base) {
     const k = r[key];
-    if (!by.has(k)) by.set(k, { k, s: r.s, y: {}, ytd: 0, prevYtd: 0, mon: new Map() });
+    if (!by.has(k)) by.set(k, { k, s: r.s, y: {}, ytd: 0, prevYtd: 0 });
     const o = by.get(k);
     o.y[r.y] = (o.y[r.y] || 0) + 1;
     if (r.y === maxY) o.ytd++;
     if (r.y === prevY && r.d.slice(5) <= md) o.prevYtd++;
-    const mk2 = r.y * 100 + r.m; o.mon.set(mk2, (o.mon.get(mk2) || 0) + 1);
   }
   const list = [...by.values()].sort((a, b) => (b.y[maxY] || 0) - (a.y[maxY] || 0) || (a.k < b.k ? -1 : 1));
   const tb = $('g-st-rows'); tb.replaceChildren();
   if (!list.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No breakdowns match these filters.'); td.colSpan = years.length + 3; tr.append(td); tb.append(tr); return; }
-  const shared = Math.max(1, ...list.flatMap((o) => months.map((m) => o.mon.get(m) || 0)));
+  const shared = Math.max(1, ...list.flatMap((o) => years.map((y) => o.y[y] || 0)));
   for (const o of list) {
     const tr = mk('tr', drill ? '' : 'clk');
     const name = mk('td', 'nm', o.k);
@@ -1150,13 +1143,16 @@ function stateTable(base) {
     if (hasPrev && o.prevYtd) { const pct = ((o.ytd - o.prevYtd) / o.prevYtd) * 100; ch.append(mk('span', 'chg ' + (Math.abs(pct) < 0.5 ? 'flat' : pct > 0 ? 'up' : 'down'), `${pct > 0 ? '▲' : pct < 0 ? '▼' : '■'} ${Math.abs(pct).toFixed(0)}%`)); }
     else ch.textContent = hasPrev && o.ytd ? 'New' : '—';
     const spc = mk('td', 'sp');
-    const vals = months.map((m) => o.mon.get(m) || 0);
+    const vals = years.map((y) => o.y[y] || 0);
     const spMax = drill ? Math.max(1, ...vals) : shared;
-    const W = 110, H = 28;
-    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.k} monthly breakdowns over the last 24 full months, from ${vals[0]} to ${vals[vals.length - 1]}, peak ${Math.max(...vals)}` });
-    const px = (i) => 2 + ((W - 4) * i) / (vals.length - 1), py = (v) => H - 3 - ((H - 6) * v) / spMax;
-    svg.append(sv('path', { d: vals.map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(''), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
-    svg.append(sv('circle', { cx: px(vals.length - 1), cy: py(vals[vals.length - 1]), r: 2.5, fill: 'var(--brick)' }));
+    const W = 110, H = 38, gap = 6, bw = (W - gap * (vals.length - 1)) / vals.length, base = H - 11;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.k} breakdowns per year: ${years.map((y, i) => `${y}${y === maxY && partial ? ' so far' : ''} ${vals[i]}`).join(', ')}` });
+    vals.forEach((v, i) => {
+      const x = i * (bw + gap), h = Math.max(v ? 1.5 : 0, ((base - 2) * v) / spMax), last = i === vals.length - 1;
+      svg.append(sv('rect', { x, y: base - h, width: bw, height: h, rx: 2, fill: last ? 'var(--brick)' : 'var(--muted)', opacity: last ? 1 : 0.55 }));
+      svg.append(sv('text', { x: x + bw / 2, y: H - 1, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--muted)' }, `'${String(years[i]).slice(2)}`));
+    });
+    svg.append(sv('line', { x1: 0, x2: W, y1: base + 0.5, y2: base + 0.5, stroke: 'var(--line)' }));
     spc.append(svg);
     tr.append(ch, spc);
     tb.append(tr);
