@@ -16,7 +16,18 @@ h2{font-size:18px;margin:0;font-weight:700}
 .lede{color:var(--muted);margin:8px 0 0;max-width:72ch}
 .lede b{color:var(--ink);font-weight:500}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.filters label{display:grid;gap:4px;font-size:13px;color:var(--muted);flex:1 1 180px;max-width:280px}
+.fw{display:grid;gap:4px;font-size:13px;color:var(--muted);flex:1 1 180px;max-width:280px}
+.ms{position:relative}
+.ms-btn{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 36px 9px 12px;min-height:44px;width:100%;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.ms-btn::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+.ms-btn.has{border-color:var(--bar)}
+.ms-panel{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;max-width:min(340px,90vw);max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px}
+.ms-opt{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:6px;color:var(--ink);font-size:15px;cursor:pointer}
+.ms-opt:hover{background:var(--bg)}
+.ms-opt input{width:18px;height:18px;margin:0;accent-color:var(--bar);flex:none}
+.ms-n{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.ms-acts{display:flex;justify-content:space-between;gap:8px;padding:4px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.ms-acts button{font:inherit;font-size:13px;color:var(--bar);background:none;border:0;padding:6px 0;cursor:pointer}
 select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;width:100%}
 .btn{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 16px;min-height:44px;cursor:pointer}
 .btn:hover{border-color:var(--muted)}
@@ -78,9 +89,9 @@ footer{font-size:13px;color:var(--muted);padding-bottom:64px}
   <a class="ask ask-float" id="ask-float" href="https://claude.ai/artifact/9cG7ibGCENoHr1jXR2eVJa" target="_blank" rel="noopener" aria-label="Ask AI about this data (opens claude.ai)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask AI</a>
 
   <div class="filters">
-    <label>State<select id="f-state"></select></label>
-    <label>Cause<select id="f-cause"></select></label>
-    <label>Component<select id="f-component"></select></label>
+    <div class="fw"><span id="l-state">State</span><div class="ms" id="f-state"></div></div>
+    <div class="fw"><span id="l-cause">Cause</span><div class="ms" id="f-cause"></div></div>
+    <div class="fw"><span id="l-component">Component</span><div class="ms" id="f-component"></div></div>
     <button type="button" class="btn" id="reset" hidden>Clear filters</button>
   </div>
 
@@ -120,7 +131,7 @@ footer{font-size:13px;color:var(--muted);padding-bottom:64px}
 // Saved copy, shown until (or if) the live Google Sheet can't be read.
 let DATA = __DATA__;
 const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8/gviz/tq?tqx=out:csv&sheet=Sheet1';
-const F = { state: '', cause: '', component: '' };
+const F = { state: new Set(), cause: new Set(), component: new Set() };  // empty set = all
 const COL = { state: 'State', cause: 'Cause', component: 'Component' };
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en');
@@ -130,7 +141,7 @@ const monthShort = (m) => MONTHS[+m.slice(5) - 1] + ' ' + m.slice(2, 4);
 const monthLong = (m) => MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 const dateLong = (d) => +d.slice(8) + ' ' + MONTHS[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
 
-const match = (r, skip) => Object.keys(F).every((k) => k === skip || !F[k] || r[COL[k]] === F[k]);
+const match = (r, skip) => Object.keys(F).every((k) => k === skip || !F[k].size || F[k].has(r[COL[k]]));
 function counts(rows, col) {
   const m = new Map();
   rows.forEach((r) => { if (r[col]) m.set(r[col], (m.get(r[col]) || 0) + 1); });
@@ -157,14 +168,15 @@ function tooltip(host) {
 function bars(host, list, param, sub) {
   host.replaceChildren();
   if (!list.length) { host.append(mk('p', 'empty', 'No breakdowns match these filters.')); return; }
-  const max = list[0].n, sel = param ? F[param] : '';
+  const max = list[0].n, sel = param ? F[param] : new Set();
   const tip = tooltip(host);
   list.forEach((r) => {
-    const b = mk(param ? 'button' : 'div', 'bar' + (sel && sel !== r.v ? ' dim' : '') + (sel === r.v ? ' on' : ''));
+    const on = sel.has(r.v);
+    const b = mk(param ? 'button' : 'div', 'bar' + (sel.size && !on ? ' dim' : '') + (on ? ' on' : ''));
     if (param) {
       b.type = 'button';
-      b.setAttribute('aria-pressed', String(sel === r.v));
-      b.addEventListener('click', () => { F[param] = sel === r.v ? '' : r.v; draw(); });
+      b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', () => { if (on) F[param].delete(r.v); else F[param].add(r.v); draw(); });
     }
     const l = mk('span', 'bl', r.v);
     if (sub) l.append(' ', mk('span', 'bs', '· ' + sub(r.v)));
@@ -237,14 +249,57 @@ function table(rows) {
   });
 }
 
+// Multi-choice dropdowns: tick any number of values; none ticked means all.
+const ALL = { state: 'All states', cause: 'All causes', component: 'All components' };
+function closeMenus(except) {
+  document.querySelectorAll('.ms').forEach((m) => {
+    if (m === except) return;
+    m.querySelector('.ms-panel').hidden = true;
+    m.querySelector('.ms-btn').setAttribute('aria-expanded', 'false');
+  });
+}
 function selects() {
   for (const k of Object.keys(F)) {
-    const s = $('f-' + k);
+    const box = $('f-' + k);
     const vals = [...new Set(DATA.map((r) => r[COL[k]]).filter(Boolean))].sort();
-    if (F[k] && !vals.includes(F[k])) F[k] = '';
-    s.replaceChildren(new Option('All ' + (k === 'state' ? 'states' : k === 'cause' ? 'causes' : 'components'), ''), ...vals.map((v) => new Option(v, v)));
+    for (const v of [...F[k]]) if (!vals.includes(v)) F[k].delete(v);
+    const btn = mk('button', 'ms-btn'); btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-labelledby', 'l-' + k + ' ' + box.id + '-v'); btn.id = box.id + '-v';
+    const panel = mk('div', 'ms-panel'); panel.hidden = true; panel.setAttribute('role', 'group'); panel.setAttribute('aria-labelledby', 'l-' + k);
+    const acts = mk('div', 'ms-acts');
+    const allB = mk('button', null, 'Select all'), noneB = mk('button', null, 'Clear');
+    allB.type = noneB.type = 'button';
+    allB.addEventListener('click', () => { vals.forEach((v) => F[k].add(v)); draw(); });
+    noneB.addEventListener('click', () => { F[k].clear(); draw(); });
+    acts.append(allB, noneB); panel.append(acts);
+    vals.forEach((v) => {
+      const lab = mk('label', 'ms-opt'), cb = mk('input');
+      cb.type = 'checkbox'; cb.value = v;
+      cb.addEventListener('change', () => { if (cb.checked) F[k].add(v); else F[k].delete(v); draw(); });
+      lab.append(cb, mk('span', null, v), mk('span', 'ms-n'));
+      panel.append(lab);
+    });
+    btn.addEventListener('click', () => { const open = panel.hidden; closeMenus(box); panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+    box.replaceChildren(btn, panel);
   }
 }
+function syncMenus() {
+  for (const k of Object.keys(F)) {
+    const box = $('f-' + k), sel = F[k], vals = [...sel];
+    const others = DATA.filter((r) => match(r, k));
+    box.querySelectorAll('.ms-opt').forEach((lab) => {
+      const cb = lab.querySelector('input');
+      cb.checked = sel.has(cb.value);
+      lab.querySelector('.ms-n').textContent = others.filter((r) => r[COL[k]] === cb.value).length;
+    });
+    const btn = box.querySelector('.ms-btn');
+    btn.textContent = !vals.length ? ALL[k] : vals.length <= 2 ? vals.join(', ') : `${vals.length} selected`;
+    btn.classList.toggle('has', vals.length > 0);
+  }
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('.ms')) closeMenus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
 
 // CSV parser that handles quoted cells with commas and line breaks.
 function parseCSV(text) {
@@ -303,8 +358,8 @@ async function loadLive() {
 
 function draw() {
   const rows = DATA.filter((r) => match(r));
-  for (const k of Object.keys(F)) $('f-' + k).value = F[k];
-  $('reset').hidden = !(F.state || F.cause || F.component);
+  syncMenus();
+  $('reset').hidden = !(F.state.size || F.cause.size || F.component.size);
   const st = counts(rows, 'State');
   const [ts, tsn] = leaders(st);
   const [tc, tcn] = leaders(counts(rows, 'Cause').filter((e) => e.v !== 'Others - Not Cable'));
@@ -328,9 +383,8 @@ function draw() {
 }
 
 selects();
-for (const k of Object.keys(F)) $('f-' + k).addEventListener('change', (e) => { F[k] = e.target.value; draw(); });
 $('refresh').addEventListener('click', loadLive);
-$('reset').addEventListener('click', () => { for (const k in F) F[k] = ''; draw(); });
+$('reset').addEventListener('click', () => { for (const k in F) F[k].clear(); draw(); });
 $('q').addEventListener('input', () => table(DATA.filter((r) => match(r))));
 let lastW = 0;
 new ResizeObserver(() => { const w = $('month').clientWidth; if (w !== lastW) { lastW = w; monthChart(DATA.filter((r) => match(r))); } }).observe($('month'));
