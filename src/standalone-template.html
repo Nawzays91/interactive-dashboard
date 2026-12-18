@@ -243,13 +243,18 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 .sttab{font-size:13px}
 .sttab td.nm{white-space:nowrap}
 .chg{white-space:nowrap}
-.sttab td,.sttab th{padding:8px 10px}
+.sttab td,.sttab th{padding:8px 7px}
+.sttab th{white-space:normal;line-height:1.2;vertical-align:bottom}
 .sttab .r,td.r{text-align:right;font-variant-numeric:tabular-nums}
 .sttab td.nm{font-weight:600}
 .sttab td.sp{padding-block:4px}
 .sttab svg{display:block}
 .sttab tr.clk{cursor:pointer}
 .sttab tr.dim td{opacity:.4}
+.sttab tr.tot td{background:var(--soft);font-weight:700;border-bottom:2px solid var(--line)}
+.sttab tr.tot .bs{font-weight:400;color:var(--muted)}
+.sttab td.est{color:var(--muted);font-style:italic}
+.sttab tr.tot td.est{color:var(--ink)}
 .sttab tr.on td{background:color-mix(in srgb,var(--brick) 8%,var(--panel))}
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .35s ease}}
 @media (max-width:600px){.fbar{position:relative}.showing{margin-left:0;width:100%}.ms{max-width:none}}

@@ -243,13 +243,18 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 .sttab{font-size:13px}
 .sttab td.nm{white-space:nowrap}
 .chg{white-space:nowrap}
-.sttab td,.sttab th{padding:8px 10px}
+.sttab td,.sttab th{padding:8px 7px}
+.sttab th{white-space:normal;line-height:1.2;vertical-align:bottom}
 .sttab .r,td.r{text-align:right;font-variant-numeric:tabular-nums}
 .sttab td.nm{font-weight:600}
 .sttab td.sp{padding-block:4px}
 .sttab svg{display:block}
 .sttab tr.clk{cursor:pointer}
 .sttab tr.dim td{opacity:.4}
+.sttab tr.tot td{background:var(--soft);font-weight:700;border-bottom:2px solid var(--line)}
+.sttab tr.tot .bs{font-weight:400;color:var(--muted)}
+.sttab td.est{color:var(--muted);font-style:italic}
+.sttab tr.tot td.est{color:var(--ink)}
 .sttab tr.on td{background:color-mix(in srgb,var(--brick) 8%,var(--panel))}
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .35s ease}}
 @media (max-width:600px){.fbar{position:relative}.showing{margin-left:0;width:100%}.ms{max-width:none}}
@@ -1428,12 +1433,18 @@ function stateTable(base) {
   $('g-st-back').hidden = !drill;
   $('g-st-wrap').classList.toggle('drill', drill);
   const head = $('g-st-head');
+  // Annualise the part year: so-far count x (days in the year / days elapsed), e.g. to 17 Dec 2026 = x 365/351.
+  const dayOf = (d) => (Date.parse(d) - Date.parse(`${d.slice(0, 4)}-01-01`)) / 864e5 + 1;
+  const yearDays = dayOf(`${maxY}-12-31`), factor = partial ? yearDays / dayOf(MAXD) : 1;
+  const ann = (n) => Math.round(n * factor);
+  const thA = mk('th', 'r', `${maxY} annualised`); thA.title = `${maxY} so far x ${yearDays}/${dayOf(MAXD)} days`;
   head.replaceChildren(mk('th', null, drill ? 'Station' : 'State'), ...years.map((y) => mk('th', 'r', y === maxY && partial ? `${y} so far` : String(y))),
-    mk('th', 'r', 'Change'), mk('th', null, 'Yearly trend'));
+    ...(partial ? [thA] : []), mk('th', 'r', 'Change'), mk('th', null, 'Yearly trend'));
   const cmp = hasPrev ? ` Change compares ${maxY}${partial ? ` to ${dLong(MAXD).replace(/ \d{4}$/, '')}` : ''} with the same period of ${prevY}.` : '';
   $('g-st-note').textContent = drill
     ? `Breakdowns per year at each station.${cmp} Each small chart has its own scale, to show the shape of the trend.${partial ? ` The ${maxY} bar is the year so far.` : ''}`
     : `Breakdowns per year.${cmp} Each small chart has its own scale. Click a state to see its stations.`;
+  if (partial) $('g-st-note').textContent += ` ${maxY} annualised = ${maxY} so far × ${yearDays}/${dayOf(MAXD)} days (data runs to ${dLong(MAXD)}); it is an estimate, shown as the lighter top of the ${maxY} bar.`;
   const by = new Map();
   for (const r of base) {
     const k = r[key];
@@ -1445,11 +1456,16 @@ function stateTable(base) {
   }
   const list = [...by.values()].sort((a, b) => (b.y[maxY] || 0) - (a.y[maxY] || 0) || (a.k < b.k ? -1 : 1));
   const tb = $('g-st-rows'); tb.replaceChildren();
-  if (!list.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No breakdowns match these filters.'); td.colSpan = years.length + 3; tr.append(td); tb.append(tr); return; }
-  for (const o of list) {
-    const tr = mk('tr', drill ? '' : 'clk');
+  if (!list.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No breakdowns match these filters.'); td.colSpan = years.length + 4; tr.append(td); tb.append(tr); return; }
+  // overall row first: every state (or every station of the picked states) added up
+  const tot = { k: drill ? `All stations (${fmt.format(list.length)})` : 'All states', total: true, y: {}, ytd: 0, prevYtd: 0 };
+  for (const o of list) { for (const y in o.y) tot.y[y] = (tot.y[y] || 0) + o.y[y]; tot.ytd += o.ytd; tot.prevYtd += o.prevYtd; }
+  for (const o of [tot, ...list]) {
+    const tr = mk('tr', o.total ? 'tot' : drill ? '' : 'clk');
     const name = mk('td', 'nm', o.k);
-    if (drill) {
+    if (o.total) {
+      name.append(mk('span', 'bs', drill ? ' total' : ' overall'));
+    } else if (drill) {
       if (G.s.size > 1) { name.append(mk('br'), mk('span', 'bs', o.s)); }
     } else {
       tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-label', `Show stations in ${o.k}`);
@@ -1457,16 +1473,19 @@ function stateTable(base) {
       tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle('s', o.k); } });
     }
     tr.append(name, ...years.map((y) => mk('td', 'r', fmt.format(o.y[y] || 0))));
+    if (partial) { const a = mk('td', 'r est', '≈ ' + fmt.format(ann(o.y[maxY] || 0))); a.title = 'Estimate for the full year'; tr.append(a); }
     const ch = mk('td', 'r');
     if (hasPrev && o.prevYtd) { const pct = ((o.ytd - o.prevYtd) / o.prevYtd) * 100; ch.append(mk('span', 'chg ' + (Math.abs(pct) < 0.5 ? 'flat' : pct > 0 ? 'up' : 'down'), `${pct > 0 ? '▲' : pct < 0 ? '▼' : '■'} ${Math.abs(pct).toFixed(0)}%`)); }
     else ch.textContent = hasPrev && o.ytd ? 'New' : '—';
     const spc = mk('td', 'sp');
     const vals = years.map((y) => o.y[y] || 0);
-    const spMax = Math.max(1, ...vals);
-    const W = 110, H = 38, gap = 6, bw = (W - gap * (vals.length - 1)) / vals.length, base = H - 11;
-    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.k} breakdowns per year: ${years.map((y, i) => `${y}${y === maxY && partial ? ' so far' : ''} ${vals[i]}`).join(', ')}` });
+    const annV = partial ? ann(vals[vals.length - 1]) : vals[vals.length - 1];
+    const spMax = Math.max(1, ...vals, annV);
+    const W = 86, H = 38, gap = 5, bw = (W - gap * (vals.length - 1)) / vals.length, base = H - 11;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.k} breakdowns per year: ${years.map((y, i) => `${y}${y === maxY && partial ? ` so far ${vals[i]}, annualised about ${annV}` : ` ${vals[i]}`}`).join(', ')}` });
     vals.forEach((v, i) => {
       const x = i * (bw + gap), h = Math.max(v ? 1.5 : 0, ((base - 2) * v) / spMax), last = i === vals.length - 1;
+      if (last && partial && annV > v) { const ha = ((base - 2) * annV) / spMax; svg.append(sv('rect', { x, y: base - ha, width: bw, height: ha, rx: 2, fill: 'var(--brick)', opacity: 0.3 })); }
       svg.append(sv('rect', { x, y: base - h, width: bw, height: h, rx: 2, fill: last ? 'var(--brick)' : 'var(--muted)', opacity: last ? 1 : 0.55 }));
       svg.append(sv('text', { x: x + bw / 2, y: H - 1, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--muted)' }, `'${String(years[i]).slice(2)}`));
     });
