@@ -60,6 +60,7 @@ button.cb-bar:hover, button.cb-bar:focus-visible { background-color: var(--color
 
   <div class="cb-filters" id="filters">
     <label class="cb-f"><span>State</span><select class="dash-select" data-draw="f-state" aria-label="State" data-source="breakdowns"></select></label>
+    <label class="cb-f"><span>Station</span><select class="dash-select" data-draw="f-station" aria-label="Station" data-source="breakdowns"></select></label>
     <label class="cb-f"><span>Cause</span><select class="dash-select" data-draw="f-cause" aria-label="Cause" data-source="breakdowns"></select></label>
     <label class="cb-f"><span>Component</span><select class="dash-select" data-draw="f-component" aria-label="Component" data-source="breakdowns"></select></label>
     <button type="button" class="cb-btn" id="cb-reset" hidden>Clear filters</button>
@@ -138,14 +139,14 @@ button.cb-bar:hover, button.cb-bar:focus-visible { background-color: var(--color
 </div>
 
 <script>
-// Values worked out from the sheet. Filters (state, cause, component) are page-only and re-run nothing.
+// Values worked out from the sheet. Filters (state, station, cause, component) are page-only and re-run nothing.
 dash.calc('filtered', {
   inputs: ['breakdowns'],
   title: 'Breakdowns in view',
-  description: 'Breakdown rows that match the State, Cause and Component filters.',
+  description: 'Breakdown rows that match the State, Station, Cause and Component filters.',
   fn: (breakdowns) => {
     const p = dash.params();
-    return breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.cause || r.Cause === p.cause) && (!p.component || r.Component === p.component));
+    return breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.station || r.Station === p.station) && (!p.cause || r.Cause === p.cause) && (!p.component || r.Component === p.component));
   },
 });
 
@@ -205,11 +206,11 @@ dash.calc('by_month', {
 dash.calc('by_state', {
   inputs: ['breakdowns'],
   title: 'Breakdowns by state',
-  description: 'Count and share (pct, rounded) per state, with the Cause and Component filters applied (not the State filter, so every state stays visible).',
+  description: 'Count and share (pct, rounded) per state, with the Station, Cause and Component filters applied (not the State filter, so every state stays visible).',
   fn: (breakdowns) => {
     const p = dash.params();
     const m = new Map();
-    breakdowns.filter((r) => (!p.cause || r.Cause === p.cause) && (!p.component || r.Component === p.component))
+    breakdowns.filter((r) => (!p.station || r.Station === p.station) && (!p.cause || r.Cause === p.cause) && (!p.component || r.Component === p.component))
       .forEach((r) => m.set(r.State, (m.get(r.State) || 0) + 1));
     const total = [...m.values()].reduce((a, b) => a + b, 0);
     return [...m].map(([State, n]) => ({ State, n, pct: Math.round((100 * n) / total) })).sort((a, b) => b.n - a.n || (a.State < b.State ? -1 : 1));
@@ -219,11 +220,11 @@ dash.calc('by_state', {
 dash.calc('by_cause', {
   inputs: ['breakdowns'],
   title: 'Breakdowns by cause',
-  description: 'Count and share (pct, rounded) per cause, with the State and Component filters applied (not the Cause filter).',
+  description: 'Count and share (pct, rounded) per cause, with the State, Station and Component filters applied (not the Cause filter).',
   fn: (breakdowns) => {
     const p = dash.params();
     const m = new Map();
-    breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.component || r.Component === p.component))
+    breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.station || r.Station === p.station) && (!p.component || r.Component === p.component))
       .forEach((r) => m.set(r.Cause, (m.get(r.Cause) || 0) + 1));
     const total = [...m.values()].reduce((a, b) => a + b, 0);
     return [...m].map(([Cause, n]) => ({ Cause, n, pct: Math.round((100 * n) / total) })).sort((a, b) => b.n - a.n || (a.Cause < b.Cause ? -1 : 1));
@@ -233,11 +234,11 @@ dash.calc('by_cause', {
 dash.calc('by_component', {
   inputs: ['breakdowns'],
   title: 'Breakdowns by component',
-  description: 'Count and share (pct, rounded) per component, with the State and Cause filters applied (not the Component filter).',
+  description: 'Count and share (pct, rounded) per component, with the State, Station and Cause filters applied (not the Component filter).',
   fn: (breakdowns) => {
     const p = dash.params();
     const m = new Map();
-    breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.cause || r.Cause === p.cause))
+    breakdowns.filter((r) => (!p.state || r.State === p.state) && (!p.station || r.Station === p.station) && (!p.cause || r.Cause === p.cause))
       .forEach((r) => m.set(r.Component, (m.get(r.Component) || 0) + 1));
     const total = [...m.values()].reduce((a, b) => a + b, 0);
     return [...m].map(([Component, n]) => ({ Component, n, pct: Math.round((100 * n) / total) })).sort((a, b) => b.n - a.n || (a.Component < b.Component ? -1 : 1));
@@ -294,20 +295,28 @@ dash.calc('by_station', {
 
   // Filter controls
   const filterSelect = (name, param, col, allLabel) => dash.draw(name, (sel) => {
-    const d = dash.data('breakdowns');
-    const vals = d.status === 'ok' ? [...new Set(d.data.map((r) => r[col]).filter(Boolean))].sort() : [];
+    const d = dash.data('breakdowns'), st = dash.params().state;
+    // Station list: only the picked state's stations
+    const rows = d.status === 'ok' ? d.data.filter((r) => param !== 'station' || !st || r.State === st) : [];
+    const vals = [...new Set(rows.map((r) => r[col]).filter(Boolean))].sort();
     sel.replaceChildren(new Option(allLabel, ''), ...vals.map((v) => new Option(v, v)));
     sel.value = dash.params()[param] || '';
-    sel.onchange = () => dash.setParams({ [param]: sel.value });
+    sel.onchange = () => {
+      const next = { [param]: sel.value }, stn = dash.params().station;
+      // picking a state drops a station that is not in it
+      if (param === 'state' && sel.value && stn && !d.data.some((r) => r.Station === stn && r.State === sel.value)) next.station = '';
+      dash.setParams(next);
+    };
   });
   filterSelect('f-state', 'state', 'State', 'All states');
+  filterSelect('f-station', 'station', 'Station', 'All stations');
   filterSelect('f-cause', 'cause', 'Cause', 'All causes');
   filterSelect('f-component', 'component', 'Component', 'All components');
 
   document.querySelectorAll('#cb-reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
   dash.onData(() => {
     const p = dash.params();
-    const on = !!(p.state || p.cause || p.component);
+    const on = !!(p.state || p.station || p.cause || p.component);
     document.querySelectorAll('#cb-reset').forEach((b) => { b.hidden = !on; });
   });
 
