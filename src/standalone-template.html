@@ -272,6 +272,12 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 .mcols i{display:block;width:100%;background:color-mix(in srgb,var(--ink) 30%,var(--panel));border-radius:3px 3px 0 0;min-height:2px}
 .mcols .top i{background:var(--brick)}
 .mcols small{font-size:10px;color:var(--muted);margin-top:4px}
+.sumcard .bar.wc{grid-template-columns:minmax(90px,34%) 1fr 2.4em 2.8em 4.6em}
+.sumcard .bar .chg{justify-self:end;font-size:11px;padding:1px 6px}
+.skey .chg{font-size:11px;padding:0 6px}
+.facts .chg{font-size:11px;padding:0 6px;margin-top:3px}
+.ssub .chg{font-size:11.5px}
+@media (max-width:560px){.sumcard .bar.wc{grid-template-columns:minmax(80px,32%) 1fr 2.2em 4.4em}.sumcard .bar.wc .bp{display:none}}
 .sumgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:14px}
 @media (max-width:560px){.sbig{font-size:34px}.sumcard{padding:16px}}
 @media print{.sumcard .rtools{display:none}}

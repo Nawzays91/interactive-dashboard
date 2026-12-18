@@ -194,6 +194,7 @@ function bars(host, list, key, sub) {
     const t = mk('span', 'track'), f = mk('span', 'fill');
     f.style.width = (100 * r.n) / max + '%'; t.append(f);
     b.append(l, t, mk('span', 'bn', compact.format(r.n)), mk('span', 'bp', r.pct + '%'));
+    if (r.chip) { b.classList.add('wc'); b.append(r.chip); }
     b.addEventListener('pointermove', (ev) => tip.show(ev, [r.label || r.v, `${fmt.format(r.n)} breakdowns · ${r.pct}%`]));
     b.addEventListener('pointerleave', () => tip.hide());
     host.insertBefore(b, tip.node);
@@ -448,6 +449,21 @@ function stateSummary(rows, P) {
   const box = (title, cls) => { const d = mk('div', 'sbox' + (cls ? ' ' + cls : '')); d.append(mk('h3', null, title)); top.append(d); return d; };
   const meter = (p, cls) => { const m = mk('div', 'meter' + (cls ? ' ' + cls : '')), i = mk('i'); i.style.width = Math.max(0, Math.min(100, p)) + '%'; m.append(i); return m; };
   const short = (y) => (y || '').replace(/^same period of /, '');
+  // red ▲ = more than last year (worse), green ▼ = fewer; 'new' when there were none before
+  const yr = short(pl);
+  const chip = (now, before, worseUp = true) => {
+    if (!prev) return null;
+    if (!before) return now ? Object.assign(mk('span', 'chg up', 'new'), { title: `None in ${yr}` }) : null;
+    const c = ((now - before) / before) * 100, flat = Math.abs(c) < 0.5;
+    const e = mk('span', 'chg ' + (flat ? 'flat' : (c > 0) === worseUp ? 'up' : 'down'), `${flat ? '■' : c > 0 ? '▲' : '▼'} ${Math.abs(c).toFixed(c !== 0 && Math.abs(c) < 10 ? 1 : 0)}%`);
+    e.title = `${fmt.format(Math.round(now * 10) / 10)} vs ${fmt.format(Math.round(before * 10) / 10)} in ${yr}`;
+    return e;
+  };
+  const prevOf = (k) => { const m = new Map(); (prev || []).forEach((r) => m.set(r[k], (m.get(r[k]) || 0) + 1)); return m; };
+  const withChg = (list, k) => { const pm = prevOf(k); return list.map((o) => ({ ...o, chip: chip(o.n, pm.get(o.v) || 0) || undefined })); };
+  const psm = prev ? sums(prev) : null;
+  const psecs = new Map(); (prev || []).forEach((r) => { const sc = sectionOf(r); if (sc) psecs.set(sc.key, (psecs.get(sc.key) || 0) + 1); });
+  const prep = [...psecs.values()].filter((x) => x >= 2).length;
 
   // 1. total, with this period vs the last as two bars
   let d = box('Total breakdowns'), big = mk('div', 'sbig', fmt.format(n));
@@ -472,26 +488,30 @@ function stateSummary(rows, P) {
   // 3. impact
   d = box('Impact');
   const facts = mk('div', 'facts');
-  const fact = (v, t) => { const f = mk('div'); f.append(mk('b', null, v), t); facts.append(f); };
-  fact(compact.format(sm.cu), 'customers interrupted');
-  fact(fmt.format(Math.round(sm.du)) + ' min', 'median interruption');
-  fact(fmt1.format(sm.sa) + ' min', 'SAIDI contribution');
-  fact(fmt.format(rep.length), `sections hit 2+ times (${fmt.format(repN)} breakdowns)`);
+  const fact = (v, t, c) => { const f = mk('div'), bb = mk('b', null, v); f.append(bb, t); if (c) f.append(' ', c); facts.append(f); };
+  fact(compact.format(sm.cu), 'customers interrupted', psm && chip(sm.cu, psm.cu));
+  fact(fmt.format(Math.round(sm.du)) + ' min', 'median interruption', psm && chip(sm.du, psm.du));
+  fact(fmt1.format(sm.sa) + ' min', 'SAIDI contribution', psm && chip(sm.sa, psm.sa));
+  fact(fmt.format(rep.length), `sections hit 2+ times (${fmt.format(repN)} breakdowns)`, prev && chip(rep.length, prep));
   d.append(facts);
 
   // 4-5. the main cause and equipment
-  const main = (title, list, lab = (v) => v) => {
+  const main = (title, list, k, lab = (v) => v) => {
     const b = box(title);
     if (!list.length) { b.append(mk('div', 'sname', 'Not recorded')); return; }
-    b.append(mk('div', 'sname', lab(list[0].v)), meter(list[0].pct), mk('div', 'ssub', `${list[0].pct}% of breakdowns · ${fmt.format(list[0].n)}`));
+    const pm = prevOf(k), c0 = chip(list[0].n, pm.get(list[0].v) || 0);
+    const sub = mk('div', 'ssub', `${list[0].pct}% of breakdowns · ${fmt.format(list[0].n)}`);
+    if (c0) sub.append(' ', c0, ` vs ${yr} (${fmt.format(pm.get(list[0].v) || 0)})`);
+    b.append(mk('div', 'sname', lab(list[0].v)), meter(list[0].pct), sub);
     if (list[1]) b.append(mk('div', 'ssub', `Next: ${lab(list[1].v)} (${list[1].pct}%)`));
   };
-  main('Main failure cause', cs);
-  main('Main equipment', eq);
+  main('Main failure cause', cs, 'c');
+  main('Main equipment', eq, 'e');
 
   // 6-7. voltage level and installation split as 100% bars
   const SHADES = [100, 62, 38, 22, 12];
-  const split = (title, list, lab = (v) => v) => {
+  const split = (title, list, k, lab = (v) => v) => {
+    const pm = prevOf(k);
     const b = box(title), st = mk('div', 'stack'), key = mk('div', 'skey');
     const shown = list.slice(0, 4), rest = list.slice(4).reduce((a, o) => a + o.n, 0);
     if (rest) shown.push({ v: 'Other', n: rest, pct: Math.round((100 * rest) / n) });
@@ -499,12 +519,12 @@ function stateSummary(rows, P) {
       const col = `color-mix(in srgb, var(--brick) ${SHADES[i]}%, var(--muted))`;
       const seg = mk('span', null, (100 * o.n) / n >= 9 ? `${o.pct}%` : ''); seg.style.flex = String(o.n); seg.style.background = col; seg.title = `${lab(o.v)}: ${fmt.format(o.n)} (${o.pct}%)`;
       st.append(seg);
-      const k = mk('span'), sw = mk('i'); sw.style.background = col; k.append(sw, lab(o.v), mk('b', null, `${o.pct}%`)); key.append(k);
+      const kk = mk('span'), sw = mk('i'); sw.style.background = col; kk.append(sw, lab(o.v), mk('b', null, `${o.pct}%`)); const c = o.v !== 'Other' && chip(o.n, pm.get(o.v) || 0); if (c) kk.append(c); key.append(kk);
     });
     b.append(st, key);
   };
-  split('Voltage level', kv, kvLabel);
-  split('Installation', counts(rows, 'i'));
+  split('Voltage level', kv, 'kv', kvLabel);
+  split('Installation', counts(rows, 'i'), 'i');
 
   // 8. month by month in the period
   const bym = new Map(); rows.forEach((r) => { const k = r.d.slice(0, 7); bym.set(k, (bym.get(k) || 0) + 1); });
@@ -523,20 +543,21 @@ function stateSummary(rows, P) {
   }
 
   const stateOf = new Map(rows.map((r) => [r.st, r.s]));
-  bars($('g-sum-c'), cs.slice(0, 6), null);
-  bars($('g-sum-e'), eq.slice(0, 6), null);
-  bars($('g-sum-st'), counts(rows, 'st').slice(0, 6), null, picked.length > 1 ? (v) => stateOf.get(v) : null);
-  bars($('g-sum-mo'), mo.slice(0, 6), null);
+  bars($('g-sum-c'), withChg(cs.slice(0, 6), 'c'), null);
+  bars($('g-sum-e'), withChg(eq.slice(0, 6), 'e'), null);
+  bars($('g-sum-st'), withChg(counts(rows, 'st').slice(0, 6), 'st'), null, picked.length > 1 ? (v) => stateOf.get(v) : null);
+  bars($('g-sum-mo'), withChg(mo.slice(0, 6), 'mo'), null);
+  $('g-sum-vs').textContent = prev ? `▲ red = more than ${yr}, ▼ green = fewer` : '';
 
   // plain-text version for Copy summary
-  const list = (t, l, f = (v) => v) => `${t}: ` + l.map((o) => `${f(o.v)} ${fmt.format(o.n)} (${o.pct}%)`).join('; ');
+  const list = (t, l, f = (v) => v) => `${t}: ` + l.map((o) => `${f(o.v)} ${fmt.format(o.n)} (${o.pct}%${o.chip ? ', ' + o.chip.textContent.replace('▲ ', '+').replace('▼ ', '−').replace('■ ', '±') + ' vs ' + yr : ''})`).join('; ');
   SUMTEXT = [`${name}: summary (${$('g-sum-note').textContent})`, '',
     `Total breakdowns: ${fmt.format(n)}` + (chgPct == null ? '' : ` (${chgPct >= 0 ? '+' : '−'}${Math.abs(chgPct).toFixed(1)}% vs ${fmt.format(prevN)} in the ${pl})`),
     `Share of Peninsular total: ${pct(share)}` + (rank ? ` (rank ${rank} of ${ranks.length})` : ''),
     cs.length ? `Main failure cause: ${cs[0].v} (${cs[0].pct}%)` : '', kv.length ? `Main voltage level: ${kvLabel(kv[0].v)} (${kv[0].pct}%)` : '', eq.length ? `Main equipment: ${eq[0].v} (${eq[0].pct}%)` : '',
     `Customers interrupted: ${fmt.format(sm.cu)} · median interruption ${fmt.format(Math.round(sm.du))} min · SAIDI ${fmt1.format(sm.sa)} min`,
     `Sections with 2+ breakdowns: ${fmt.format(rep.length)} (${fmt.format(repN)} breakdowns)`, '',
-    list('Failure cause', cs.slice(0, 6)), list('Equipment', eq.slice(0, 6)), list('Voltage level', kv, kvLabel), list('Installation', ins.slice(0, 6)), list('Top stations', counts(rows, 'st').slice(0, 6))].filter((x, i, a) => x || a[i - 1]).join('\n');
+    list('Failure cause', withChg(cs.slice(0, 6), 'c')), list('Equipment', withChg(eq.slice(0, 6), 'e')), list('Voltage level', withChg(kv, 'kv'), kvLabel), list('Installation', withChg(ins.slice(0, 6), 'i')), list('Top stations', withChg(counts(rows, 'st').slice(0, 6), 'st'))].filter((x, i, a) => x || a[i - 1]).join('\n');
 }
 
 // ---------- state trend table ----------
