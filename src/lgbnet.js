@@ -430,53 +430,113 @@ function stateSummary(rows, P) {
   const others = FILTERS.filter((k) => k !== 's' && G[k].size).map((k) => [...G[k]].map((v) => optLabel(k, v)).join(', '));
   $('g-sum-title').textContent = `${name}: summary`;
   $('g-sum-note').textContent = `${P.label}${picked.length > 2 ? ' · ' + picked.join(', ') : ''}${others.length ? ' · only ' + others.join('; ') : ''}`;
-  const lede = $('g-sum-lede'); lede.replaceChildren();
-  const kp = $('g-sum-kpis'); kp.replaceChildren();
-  const ids = ['c', 'e', 'kv', 'i', 'st', 'mo'];
+  const top = $('g-sum-top'); top.replaceChildren();
+  const ids = ['c', 'e', 'st', 'mo'];
   if (!rows.length) {
-    lede.textContent = `No breakdowns in ${name} match these filters in ${P.label}.`;
+    top.append(mk('p', 'empty', `No breakdowns in ${name} match these filters in ${P.label}.`));
     ids.forEach((k) => $('g-sum-' + k).replaceChildren());
-    SUMTEXT = lede.textContent; return;
+    SUMTEXT = top.textContent; return;
   }
   const n = rows.length, sm = sums(rows), share = all.length ? (100 * n) / all.length : 0;
   const ranks = counts(all, 's'), rank = picked.length === 1 ? ranks.findIndex((o) => o.v === picked[0]) + 1 : 0;
   const known = (k) => counts(rows.filter((r) => r[k] !== 'Not recorded' && r[k] !== 'Unknown'), k, n);
   const cs = known('c'), eq = known('e'), kv = counts(rows, 'kv').sort((a, b) => b.n - a.n), ins = known('i'), mo = known('mo');
-  const byM = counts(rows.map((r) => ({ ym: r.d.slice(0, 7) })), 'ym')[0];
   const secs = new Map(); for (const r of rows) { const sc = sectionOf(r); if (sc) secs.set(sc.key, (secs.get(sc.key) || 0) + 1); }
   const rep = [...secs.values()].filter((x) => x >= 2), repN = rep.reduce((a, b) => a + b, 0);
   const pct = (x) => (x > 0 && x < 1 ? x.toFixed(1) : Math.round(x)) + '%';
-  const chgPct = prev && prev.length ? ((n - prev.length) / prev.length) * 100 : null;
-  const b = (t) => mk('b', null, t);
-  const parts = [];
-  const say = (...xs) => { xs.forEach((x) => lede.append(x)); parts.push(xs.map((x) => (typeof x === 'string' ? x : x.textContent)).join('')); };
-  say(P.id === 'all' ? 'Across all years, ' : `In ${P.label}, `, b(name), ' had ', b(fmt.format(n)), ' medium-voltage breakdowns', ...(chgPct == null ? [] : [', ', b(`${Math.abs(chgPct).toFixed(1)}% ${chgPct >= 0 ? 'more' : 'fewer'}`), ` than the ${pl} (${fmt.format(prev.length)})`]),
-    ', which is ', b(pct(share)), ' of all breakdowns in Peninsular Malaysia', rank ? ` (ranked ${rank} of ${ranks.length} states)` : '', '. ');
-  if (cs.length) say('The main failure cause was ', b(cs[0].v.toLowerCase()), ` (${fmt.format(cs[0].n)}, ${cs[0].pct}%)`, cs[1] ? `, followed by ${cs[1].v.toLowerCase()} (${cs[1].pct}%). ` : '. ');
-  if (kv.length) say('Most breakdowns were on the ', b(kvLabel(kv[0].v)), ` network (${kv[0].pct}%)`, kv[1] ? `, then ${kvLabel(kv[1].v)} (${kv[1].pct}%). ` : '. ');
-  if (eq.length) say('The equipment that failed most was ', b(eq[0].v), ` (${eq[0].pct}%)`, eq[1] ? `, then ${eq[1].v} (${eq[1].pct}%). ` : '. ');
-  say(`${compact.format(sm.cu)} customers were interrupted, with a median interruption of ${fmt.format(Math.round(sm.du))} minutes`, rep.length ? `; ${fmt.format(rep.length)} sections broke down twice or more (${fmt.format(repN)} breakdowns).` : '.');
-  const tile = (t, v, sub, chip) => { const d = mk('div', 'ins'); const vv = mk('div', 'ins-v', v); if (chip) vv.append(chip); d.append(mk('div', 'ins-t', t), vv, mk('div', 'ins-s', sub)); kp.append(d); };
-  let chip = null;
-  if (chgPct != null) chip = mk('span', 'chg ' + (Math.abs(chgPct) < 0.5 ? 'flat' : chgPct > 0 ? 'up' : 'down'), `${chgPct > 0 ? '▲' : chgPct < 0 ? '▼' : '■'} ${Math.abs(chgPct).toFixed(1)}%`);
-  tile('Total breakdowns', fmt.format(n), chgPct == null ? 'No earlier period to compare' : `vs ${fmt.format(prev.length)} in the ${pl}`, chip);
-  tile('Share of Peninsular total', pct(share), rank ? `Rank ${rank} of ${ranks.length} states` : `of ${fmt.format(all.length)} breakdowns`);
-  tile('Main failure cause', cs.length ? cs[0].pct + '%' : '—', cs.length ? cs[0].v : 'Not recorded');
-  tile('Main voltage level', kv.length ? kv[0].pct + '%' : '—', kv.length ? kvLabel(kv[0].v) : '—');
-  tile('Main equipment', eq.length ? eq[0].pct + '%' : '—', eq.length ? eq[0].v : 'Not recorded');
-  tile('Customers interrupted', compact.format(sm.cu), `SAIDI ${fmt1.format(sm.sa)} min · median ${fmt.format(Math.round(sm.du))} min`);
-  tile('Repeated sections', fmt.format(rep.length), rep.length ? `${fmt.format(repN)} breakdowns on sections hit 2+ times` : 'No section broke down twice');
-  if (byM) tile('Busiest month', MONTHS[+byM.v.slice(5) - 1] + ' ' + byM.v.slice(0, 4), `${fmt.format(byM.n)} breakdowns`);
+  const prevN = prev ? prev.length : null, chgPct = prevN ? ((n - prevN) / prevN) * 100 : null;
+  const box = (title, cls) => { const d = mk('div', 'sbox' + (cls ? ' ' + cls : '')); d.append(mk('h3', null, title)); top.append(d); return d; };
+  const meter = (p, cls) => { const m = mk('div', 'meter' + (cls ? ' ' + cls : '')), i = mk('i'); i.style.width = Math.max(0, Math.min(100, p)) + '%'; m.append(i); return m; };
+  const short = (y) => (y || '').replace(/^same period of /, '');
+
+  // 1. total, with this period vs the last as two bars
+  let d = box('Total breakdowns'), big = mk('div', 'sbig', fmt.format(n));
+  if (chgPct != null) big.append(mk('span', 'chg ' + (Math.abs(chgPct) < 0.5 ? 'flat' : chgPct > 0 ? 'up' : 'down'), `${chgPct > 0 ? '▲' : chgPct < 0 ? '▼' : '■'} ${Math.abs(chgPct).toFixed(1)}%`));
+  d.append(big);
+  if (prevN != null) {
+    const mx = Math.max(n, prevN, 1), c = mk('div', 'cmp');
+    c.append(mk('span', null, short(pl)), meter((100 * prevN) / mx, 'old'), mk('b', null, fmt.format(prevN)),
+      mk('span', null, P.id.slice(0, 4)), meter((100 * n) / mx), mk('b', null, fmt.format(n)));
+    d.append(c);
+  } else d.append(mk('div', 'ssub', 'No earlier period to compare'));
+
+  // 2. share of the Peninsular total and rank
+  d = box('Share of Peninsular total');
+  d.append(mk('div', 'sbig', pct(share)), meter(share), mk('div', 'ssub', `${fmt.format(n)} of ${fmt.format(all.length)} breakdowns`));
+  if (rank) {
+    const dots = mk('div', 'dots');
+    ranks.forEach((o, i) => { const e = mk('i', i + 1 === rank ? 'me' : null, i + 1 === rank ? String(rank) : ''); e.title = `${i + 1}. ${o.v} (${fmt.format(o.n)})`; dots.append(e); });
+    d.append(dots, mk('div', 'ssub', `Rank ${rank} of ${ranks.length} states (1 = most breakdowns)`));
+  }
+
+  // 3. impact
+  d = box('Impact');
+  const facts = mk('div', 'facts');
+  const fact = (v, t) => { const f = mk('div'); f.append(mk('b', null, v), t); facts.append(f); };
+  fact(compact.format(sm.cu), 'customers interrupted');
+  fact(fmt.format(Math.round(sm.du)) + ' min', 'median interruption');
+  fact(fmt1.format(sm.sa) + ' min', 'SAIDI contribution');
+  fact(fmt.format(rep.length), `sections hit 2+ times (${fmt.format(repN)} breakdowns)`);
+  d.append(facts);
+
+  // 4-5. the main cause and equipment
+  const main = (title, list, lab = (v) => v) => {
+    const b = box(title);
+    if (!list.length) { b.append(mk('div', 'sname', 'Not recorded')); return; }
+    b.append(mk('div', 'sname', lab(list[0].v)), meter(list[0].pct), mk('div', 'ssub', `${list[0].pct}% of breakdowns · ${fmt.format(list[0].n)}`));
+    if (list[1]) b.append(mk('div', 'ssub', `Next: ${lab(list[1].v)} (${list[1].pct}%)`));
+  };
+  main('Main failure cause', cs);
+  main('Main equipment', eq);
+
+  // 6-7. voltage level and installation split as 100% bars
+  const SHADES = [100, 62, 38, 22, 12];
+  const split = (title, list, lab = (v) => v) => {
+    const b = box(title), st = mk('div', 'stack'), key = mk('div', 'skey');
+    const shown = list.slice(0, 4), rest = list.slice(4).reduce((a, o) => a + o.n, 0);
+    if (rest) shown.push({ v: 'Other', n: rest, pct: Math.round((100 * rest) / n) });
+    shown.forEach((o, i) => {
+      const col = `color-mix(in srgb, var(--brick) ${SHADES[i]}%, var(--muted))`;
+      const seg = mk('span', null, (100 * o.n) / n >= 9 ? `${o.pct}%` : ''); seg.style.flex = String(o.n); seg.style.background = col; seg.title = `${lab(o.v)}: ${fmt.format(o.n)} (${o.pct}%)`;
+      st.append(seg);
+      const k = mk('span'), sw = mk('i'); sw.style.background = col; k.append(sw, lab(o.v), mk('b', null, `${o.pct}%`)); key.append(k);
+    });
+    b.append(st, key);
+  };
+  split('Voltage level', kv, kvLabel);
+  split('Installation', counts(rows, 'i'));
+
+  // 8. month by month in the period
+  const bym = new Map(); rows.forEach((r) => { const k = r.d.slice(0, 7); bym.set(k, (bym.get(k) || 0) + 1); });
+  const months = [...bym].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  if (months.length) {
+    const b = box('Breakdowns by month'), mx = Math.max(...months.map((m) => m[1])), cols = mk('div', 'mcols');
+    const many = months.length > 14;
+    months.forEach(([k, v], i) => {
+      const c = mk('div', v === mx ? 'top' : null), bar = mk('i'); bar.style.height = (100 * v) / mx + '%';
+      c.title = `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}: ${fmt.format(v)} breakdowns`;
+      c.append(bar, mk('small', null, many ? (k.slice(5) === '01' ? k.slice(2, 4) : '') : MONTHS[+k.slice(5) - 1][0]));
+      cols.append(c);
+    });
+    const busy = months.find((m) => m[1] === mx);
+    b.append(cols, mk('div', 'ssub', `Busiest: ${MONTHS[+busy[0].slice(5) - 1]} ${busy[0].slice(0, 4)} (${fmt.format(mx)})`));
+  }
+
   const stateOf = new Map(rows.map((r) => [r.st, r.s]));
   bars($('g-sum-c'), cs.slice(0, 6), null);
   bars($('g-sum-e'), eq.slice(0, 6), null);
-  bars($('g-sum-kv'), kv.map((r) => ({ ...r, label: kvLabel(r.v) })), null);
-  bars($('g-sum-i'), ins.slice(0, 6), null);
   bars($('g-sum-st'), counts(rows, 'st').slice(0, 6), null, picked.length > 1 ? (v) => stateOf.get(v) : null);
   bars($('g-sum-mo'), mo.slice(0, 6), null);
+
+  // plain-text version for Copy summary
   const list = (t, l, f = (v) => v) => `${t}: ` + l.map((o) => `${f(o.v)} ${fmt.format(o.n)} (${o.pct}%)`).join('; ');
-  SUMTEXT = [`${name}: summary (${$('g-sum-note').textContent})`, '', parts.join(''), '',
-    list('Failure cause', cs.slice(0, 6)), list('Equipment', eq.slice(0, 6)), list('Voltage level', kv, kvLabel), list('Installation', ins.slice(0, 6)), list('Top stations', counts(rows, 'st').slice(0, 6))].join('\n');
+  SUMTEXT = [`${name}: summary (${$('g-sum-note').textContent})`, '',
+    `Total breakdowns: ${fmt.format(n)}` + (chgPct == null ? '' : ` (${chgPct >= 0 ? '+' : '−'}${Math.abs(chgPct).toFixed(1)}% vs ${fmt.format(prevN)} in the ${pl})`),
+    `Share of Peninsular total: ${pct(share)}` + (rank ? ` (rank ${rank} of ${ranks.length})` : ''),
+    cs.length ? `Main failure cause: ${cs[0].v} (${cs[0].pct}%)` : '', kv.length ? `Main voltage level: ${kvLabel(kv[0].v)} (${kv[0].pct}%)` : '', eq.length ? `Main equipment: ${eq[0].v} (${eq[0].pct}%)` : '',
+    `Customers interrupted: ${fmt.format(sm.cu)} · median interruption ${fmt.format(Math.round(sm.du))} min · SAIDI ${fmt1.format(sm.sa)} min`,
+    `Sections with 2+ breakdowns: ${fmt.format(rep.length)} (${fmt.format(repN)} breakdowns)`, '',
+    list('Failure cause', cs.slice(0, 6)), list('Equipment', eq.slice(0, 6)), list('Voltage level', kv, kvLabel), list('Installation', ins.slice(0, 6)), list('Top stations', counts(rows, 'st').slice(0, 6))].filter((x, i, a) => x || a[i - 1]).join('\n');
 }
 
 // ---------- state trend table ----------
