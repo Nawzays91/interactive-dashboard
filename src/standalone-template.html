@@ -359,7 +359,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     </div>
 
     <section class="card" id="records">
-      <div class="rh"><div><h2>All records</h2><p class="note"><span id="count">—</span> Dates tagged TCS come from the TCS number. Records marked “Others - Not Cable” are left out.</p></div>
+      <div class="rh"><div><h2>All records</h2><p class="note"><span id="count">—</span> Dates tagged TCS come from the TCS number. Records dated before 2026, and those marked “Others - Not Cable”, are left out.</p></div>
         <div class="rtools"><input type="search" class="search" id="q" placeholder="Search station, section, TCS, remarks…" aria-label="Search records">
           <button type="button" class="reset" id="sel-clear" hidden>Clear ticks</button>
           <button type="button" class="dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span id="dl-l">Download Excel</span></button></div></div>
@@ -779,12 +779,8 @@ function clean(raw) {
   return raw.map((x, i) => {
     const d = String(x['Breakdown Date'] ?? '').trim();
     let iso = '', basis = 'Unknown';
-    const dm = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (dm) {
-      let [dd, mm] = [+dm[1], +dm[2]];
-      if (mm > 12 && dd <= 12) [dd, mm] = [mm, dd];  // only valid as month/day/year (e.g. 5/15/2026), as build.py
-      iso = `${dm[3]}-${pad(mm)}-${pad(dd)}`; basis = 'Sheet';
-    }
+    const sd = sheetDate(d);
+    if (sd) { iso = sd; basis = 'Sheet'; }
     else {
       const t = String(x['TCS Num'] ?? '').match(/\/(20\d{6})\//);
       if (t) { const v = t[1]; iso = `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6)}`; basis = 'From TCS number'; }
@@ -794,7 +790,21 @@ function clean(raw) {
     Object.assign(r, { Date: iso, 'Date basis': basis, Month: iso.slice(0, 7) });
     for (const k of ['Component', 'Cause', 'Remarks']) r[k] = sp(x[k]);
     return r;
-  }).filter((r) => !notCable(r));  // keep sheet row numbers; leave out non-cable breakdowns, as build.py does
+  }).filter((r) => !notCable(r) && !(r.Date && +r.Date.slice(0, 4) < FIRST_YEAR));  // keep sheet row numbers; leave out non-cable and pre-2026 records, as build.py does
+}
+const FIRST_YEAR = 2026;  // this tab is "from MP 2026"
+// Sheet date -> YYYY-MM-DD ('' if unreadable): 3/1/2026 (day first; month first only when that is the sole valid
+// reading), 1-Jan-2026, 19 November, 2025, 2026-01-03. Same rules as sheet_date() in scripts/build.py.
+function sheetDate(d) {
+  d = String(d ?? '').split(/\s+/).filter(Boolean).join(' ');
+  const pad = (n) => String(n).padStart(2, '0');
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  let dd, mm, yy, m;
+  if ((m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { [dd, mm, yy] = [+m[1], +m[2], +m[3]]; if (mm > 12 && dd <= 12) [dd, mm] = [mm, dd]; }
+  else if ((m = d.match(/^(\d{1,2})[- ]([A-Za-z]+)[-, ]+(\d{4})$/))) [dd, mm, yy] = [+m[1], MON.indexOf(m[2].slice(0, 3).toLowerCase()) + 1, +m[3]];
+  else if ((m = d.match(/^(\d{4})-(\d{2})-(\d{2})$/))) [yy, mm, dd] = [+m[1], +m[2], +m[3]];
+  else return '';
+  return mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31 ? `${yy}-${pad(mm)}-${pad(dd)}` : '';
 }
 // Records marked "Others - Not Cable" are not cable breakdowns, so this tab leaves them out.
 const notCable = (r) => ['Component', 'Cause'].some((k) => r[k].toLowerCase() === 'others - not cable');

@@ -28,6 +28,29 @@ def download():
         EXPORT.write_bytes(r.read())
 
 
+FIRST_YEAR = 2026  # this tab is "from MP 2026": records dated earlier are left out
+MONTHS = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+
+
+def sheet_date(d):
+    """Sheet date -> YYYY-MM-DD, or "" if unreadable. Accepts 3/1/2026 (day first; month first only
+    when that is the sole valid reading), 1-Jan-2026, 19 November, 2025 and 2026-01-03.
+    Same rules as sheetDate() in the page."""
+    d = " ".join(d.split())
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", d)
+    if m:
+        dd, mm, yy = int(m[1]), int(m[2]), int(m[3])
+        if mm > 12 and dd <= 12:
+            dd, mm = mm, dd
+    elif m := re.fullmatch(r"(\d{1,2})[- ]([A-Za-z]+)[-, ]+(\d{4})", d):
+        dd, mm, yy = int(m[1]), MONTHS.get(m[2][:3].lower(), 0), int(m[3])
+    elif m := re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", d):
+        yy, mm, dd = int(m[1]), int(m[2]), int(m[3])
+    else:
+        return ""
+    return f"{yy:04d}-{mm:02d}-{dd:02d}" if 1 <= mm <= 12 and 1 <= dd <= 31 else ""
+
+
 def not_cable(row):
     return any(row[k].lower() == "others - not cable" for k in ("Component", "Cause"))
 
@@ -38,11 +61,8 @@ def clean():
         for i, x in enumerate(csv.DictReader(f), 1):
             d = x["Breakdown Date"].strip()
             iso, basis = "", "Unknown"
-            if d:  # sheet dates are day/month/year
-                dd, mm, yy = map(int, d.split("/"))
-                if mm > 12 and dd <= 12:  # only valid as month/day/year (e.g. 5/15/2026)
-                    dd, mm = mm, dd
-                iso, basis = f"{yy:04d}-{mm:02d}-{dd:02d}", "Sheet"
+            if d and sheet_date(d):
+                iso, basis = sheet_date(d), "Sheet"
             else:  # TCS numbers look like 0290/20260103/003
                 m = re.search(r"/(20\d{6})/", x["TCS Num"])
                 if m:
@@ -55,6 +75,8 @@ def clean():
             for k in ["Component", "Cause", "Remarks"]:
                 row[k] = " ".join(x[k].split())
             if not_cable(row):  # not a cable breakdown: left out of the dashboard (as in clean() in the page)
+                continue
+            if iso and int(iso[:4]) < FIRST_YEAR:  # e.g. 2025 records: not part of MP 2026
                 continue
             rows.append(row)
     return rows
