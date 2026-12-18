@@ -28,6 +28,10 @@ def download():
         EXPORT.write_bytes(r.read())
 
 
+def not_cable(row):
+    return any(row[k].lower() == "others - not cable" for k in ("Component", "Cause"))
+
+
 def clean():
     rows = []
     with EXPORT.open(newline="", encoding="utf-8") as f:
@@ -36,6 +40,8 @@ def clean():
             iso, basis = "", "Unknown"
             if d:  # sheet dates are day/month/year
                 dd, mm, yy = map(int, d.split("/"))
+                if mm > 12 and dd <= 12:  # only valid as month/day/year (e.g. 5/15/2026)
+                    dd, mm = mm, dd
                 iso, basis = f"{yy:04d}-{mm:02d}-{dd:02d}", "Sheet"
             else:  # TCS numbers look like 0290/20260103/003
                 m = re.search(r"/(20\d{6})/", x["TCS Num"])
@@ -48,6 +54,8 @@ def clean():
             row.update({"Date": iso, "Date basis": basis, "Month": iso[:7]})
             for k in ["Component", "Cause", "Remarks"]:
                 row[k] = " ".join(x[k].split())
+            if not_cable(row):  # not a cable breakdown: left out of the dashboard (as in clean() in the page)
+                continue
             rows.append(row)
     return rows
 

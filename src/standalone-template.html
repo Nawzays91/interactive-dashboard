@@ -354,7 +354,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     </div>
 
     <section class="card" id="records">
-      <div class="rh"><div><h2>All records</h2><p class="note"><span id="count">—</span> Dates tagged TCS come from the TCS number.</p></div>
+      <div class="rh"><div><h2>All records</h2><p class="note"><span id="count">—</span> Dates tagged TCS come from the TCS number. Records marked “Others - Not Cable” are left out.</p></div>
         <div class="rtools"><input type="search" class="search" id="q" placeholder="Search station, section, TCS, remarks…" aria-label="Search records">
           <button type="button" class="reset" id="sel-clear" hidden>Clear ticks</button>
           <button type="button" class="dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span id="dl-l">Download Excel</span></button></div></div>
@@ -775,7 +775,11 @@ function clean(raw) {
     const d = String(x['Breakdown Date'] ?? '').trim();
     let iso = '', basis = 'Unknown';
     const dm = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (dm) { iso = `${dm[3]}-${pad(dm[2])}-${pad(dm[1])}`; basis = 'Sheet'; }
+    if (dm) {
+      let [dd, mm] = [+dm[1], +dm[2]];
+      if (mm > 12 && dd <= 12) [dd, mm] = [mm, dd];  // only valid as month/day/year (e.g. 5/15/2026), as build.py
+      iso = `${dm[3]}-${pad(mm)}-${pad(dd)}`; basis = 'Sheet';
+    }
     else {
       const t = String(x['TCS Num'] ?? '').match(/\/(20\d{6})\//);
       if (t) { const v = t[1]; iso = `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6)}`; basis = 'From TCS number'; }
@@ -785,8 +789,10 @@ function clean(raw) {
     Object.assign(r, { Date: iso, 'Date basis': basis, Month: iso.slice(0, 7) });
     for (const k of ['Component', 'Cause', 'Remarks']) r[k] = sp(x[k]);
     return r;
-  });
+  }).filter((r) => !notCable(r));  // keep sheet row numbers; leave out non-cable breakdowns, as build.py does
 }
+// Records marked "Others - Not Cable" are not cable breakdowns, so this tab leaves them out.
+const notCable = (r) => ['Component', 'Cause'].some((k) => r[k].toLowerCase() === 'others - not cable');
 
 async function loadLive() {
   const st = $('status'), live = $('live'), btn = $('refresh');
