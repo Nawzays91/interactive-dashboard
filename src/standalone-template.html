@@ -241,6 +241,14 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 .row.g-map-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 @media (max-width:900px){.row.g-map-row{grid-template-columns:minmax(0,1fr)}}
 .sttab{font-size:13px}
+.sumcard{border-color:color-mix(in srgb,var(--brick) 45%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--brick) 25%,transparent),var(--shadow);scroll-margin-top:90px}
+.sum-lede{font-size:16px;line-height:1.55;margin:0 0 4px;max-width:80ch}
+.sumgrid{display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+.sumgrid h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.ins .chg{margin-left:4px;vertical-align:middle}
+.sumcard .insights{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+@media (max-width:420px){.sumcard .insights{grid-template-columns:1fr 1fr;gap:8px}.sumcard .ins{padding:10px}.sumcard .ins-v{font-size:22px}}
+@media print{.sumcard .rtools{display:none}}
 .sttab td.nm{white-space:nowrap}
 .chg{white-space:nowrap}
 .sttab td,.sttab th{padding:8px 7px}

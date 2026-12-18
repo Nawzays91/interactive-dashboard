@@ -350,11 +350,11 @@ function drawMap(list) {
   const what = heatK ? (mapItem || `most common ${MAP_DIM[heatK].toLowerCase()}`) : '';
   $('g-map-title').textContent = trendMode ? 'Breakdown trend by state' : heatK ? `${MAP_DIM[heatK]} by state` : 'Breakdowns by state';
   $('g-map-note').textContent = trendMode
-    ? (cmpd ? `${cmpd.P.label} compared with ${cmpd.P.prev.label}. Click a state to filter; click again to remove it.` : 'No earlier period to compare with.')
+    ? (cmpd ? `${cmpd.P.label} compared with ${cmpd.P.prev.label}. Click a state for its summary and to filter; click again to remove it.` : 'No earlier period to compare with.')
     : heatK ? (mapItem
       ? `Breakdowns from ${mapItem}${pct ? ', as a share of each state\'s breakdowns' : ''}, in the selected period. Darker = ${pct ? 'higher share' : 'more'}.`
       : `The ${MAP_DIM[heatK].toLowerCase()} with the most breakdowns in each state (listed under the map)${pct ? ', shaded by its share of that state\'s breakdowns' : ', shaded by its count'}.`)
-    : 'In the selected period. Click a state to filter; click again to remove it.';
+    : 'In the selected period. Click a state for its summary and to filter; click again to remove it.';
   const by = new Map(list.map((r) => [r.v, r]));
   const chg = (st) => { if (!cmpd) return null; const a = (by.get(st) || {}).n || 0, b = cmpd.prev.get(st) || 0; return b ? ((a - b) / b) * 100 : null; };
   const shapeOf = new Map();
@@ -394,8 +394,8 @@ function drawMap(list) {
     if (n) {
       p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
       p.setAttribute('aria-label', `${g.st}: ${n} breakdowns. ${sel.has(g.st) ? 'Remove from' : 'Add to'} filter`);
-      p.addEventListener('click', () => toggle('s', g.st));
-      p.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle('s', g.st); } });
+      p.addEventListener('click', () => pickState(g.st));
+      p.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickState(g.st); } });
     }
     svg.append(p);
     if (n && g.main) {
@@ -409,6 +409,74 @@ function drawMap(list) {
   }
   svg.append(labels);
   host.prepend(svg);
+}
+
+// ---------- state summary (shown while states are picked) ----------
+// Clicking a state adds or removes it from the filter; when one is added, bring its summary into view.
+function pickState(st) {
+  const adding = !G.s.has(st);
+  toggle('s', st);
+  if (adding) { const c = $('g-sum'); if (c && !c.hidden) c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }
+}
+let SUMTEXT = '';
+function stateSummary(rows, P) {
+  const card = $('g-sum');
+  card.hidden = !G.s.size;
+  if (!G.s.size) return;
+  const picked = [...G.s].sort(), name = picked.length <= 2 ? picked.join(' & ') : `${picked.length} states`;
+  const all = ROWS.filter((r) => inRange(r, P) && match(r, 's'));  // every state, other filters applied
+  const prev = P.prev ? ROWS.filter((r) => inRange(r, P.prev) && match(r)) : null;
+  const pl = P.prev ? P.prev.label : '';
+  const others = FILTERS.filter((k) => k !== 's' && G[k].size).map((k) => [...G[k]].map((v) => optLabel(k, v)).join(', '));
+  $('g-sum-title').textContent = `${name}: summary`;
+  $('g-sum-note').textContent = `${P.label}${picked.length > 2 ? ' · ' + picked.join(', ') : ''}${others.length ? ' · only ' + others.join('; ') : ''}`;
+  const lede = $('g-sum-lede'); lede.replaceChildren();
+  const kp = $('g-sum-kpis'); kp.replaceChildren();
+  const ids = ['c', 'e', 'kv', 'i', 'st', 'mo'];
+  if (!rows.length) {
+    lede.textContent = `No breakdowns in ${name} match these filters in ${P.label}.`;
+    ids.forEach((k) => $('g-sum-' + k).replaceChildren());
+    SUMTEXT = lede.textContent; return;
+  }
+  const n = rows.length, sm = sums(rows), share = all.length ? (100 * n) / all.length : 0;
+  const ranks = counts(all, 's'), rank = picked.length === 1 ? ranks.findIndex((o) => o.v === picked[0]) + 1 : 0;
+  const known = (k) => counts(rows.filter((r) => r[k] !== 'Not recorded' && r[k] !== 'Unknown'), k, n);
+  const cs = known('c'), eq = known('e'), kv = counts(rows, 'kv').sort((a, b) => b.n - a.n), ins = known('i'), mo = known('mo');
+  const byM = counts(rows.map((r) => ({ ym: r.d.slice(0, 7) })), 'ym')[0];
+  const secs = new Map(); for (const r of rows) { const sc = sectionOf(r); if (sc) secs.set(sc.key, (secs.get(sc.key) || 0) + 1); }
+  const rep = [...secs.values()].filter((x) => x >= 2), repN = rep.reduce((a, b) => a + b, 0);
+  const pct = (x) => (x > 0 && x < 1 ? x.toFixed(1) : Math.round(x)) + '%';
+  const chgPct = prev && prev.length ? ((n - prev.length) / prev.length) * 100 : null;
+  const b = (t) => mk('b', null, t);
+  const parts = [];
+  const say = (...xs) => { xs.forEach((x) => lede.append(x)); parts.push(xs.map((x) => (typeof x === 'string' ? x : x.textContent)).join('')); };
+  say(P.id === 'all' ? 'Across all years, ' : `In ${P.label}, `, b(name), ' had ', b(fmt.format(n)), ' medium-voltage breakdowns', ...(chgPct == null ? [] : [', ', b(`${Math.abs(chgPct).toFixed(1)}% ${chgPct >= 0 ? 'more' : 'fewer'}`), ` than the ${pl} (${fmt.format(prev.length)})`]),
+    ', which is ', b(pct(share)), ' of all breakdowns in Peninsular Malaysia', rank ? ` (ranked ${rank} of ${ranks.length} states)` : '', '. ');
+  if (cs.length) say('The main failure cause was ', b(cs[0].v.toLowerCase()), ` (${fmt.format(cs[0].n)}, ${cs[0].pct}%)`, cs[1] ? `, followed by ${cs[1].v.toLowerCase()} (${cs[1].pct}%). ` : '. ');
+  if (kv.length) say('Most breakdowns were on the ', b(kvLabel(kv[0].v)), ` network (${kv[0].pct}%)`, kv[1] ? `, then ${kvLabel(kv[1].v)} (${kv[1].pct}%). ` : '. ');
+  if (eq.length) say('The equipment that failed most was ', b(eq[0].v), ` (${eq[0].pct}%)`, eq[1] ? `, then ${eq[1].v} (${eq[1].pct}%). ` : '. ');
+  say(`${compact.format(sm.cu)} customers were interrupted, with a median interruption of ${fmt.format(Math.round(sm.du))} minutes`, rep.length ? `; ${fmt.format(rep.length)} sections broke down twice or more (${fmt.format(repN)} breakdowns).` : '.');
+  const tile = (t, v, sub, chip) => { const d = mk('div', 'ins'); const vv = mk('div', 'ins-v', v); if (chip) vv.append(chip); d.append(mk('div', 'ins-t', t), vv, mk('div', 'ins-s', sub)); kp.append(d); };
+  let chip = null;
+  if (chgPct != null) chip = mk('span', 'chg ' + (Math.abs(chgPct) < 0.5 ? 'flat' : chgPct > 0 ? 'up' : 'down'), `${chgPct > 0 ? '▲' : chgPct < 0 ? '▼' : '■'} ${Math.abs(chgPct).toFixed(1)}%`);
+  tile('Total breakdowns', fmt.format(n), chgPct == null ? 'No earlier period to compare' : `vs ${fmt.format(prev.length)} in the ${pl}`, chip);
+  tile('Share of Peninsular total', pct(share), rank ? `Rank ${rank} of ${ranks.length} states` : `of ${fmt.format(all.length)} breakdowns`);
+  tile('Main failure cause', cs.length ? cs[0].pct + '%' : '—', cs.length ? cs[0].v : 'Not recorded');
+  tile('Main voltage level', kv.length ? kv[0].pct + '%' : '—', kv.length ? kvLabel(kv[0].v) : '—');
+  tile('Main equipment', eq.length ? eq[0].pct + '%' : '—', eq.length ? eq[0].v : 'Not recorded');
+  tile('Customers interrupted', compact.format(sm.cu), `SAIDI ${fmt1.format(sm.sa)} min · median ${fmt.format(Math.round(sm.du))} min`);
+  tile('Repeated sections', fmt.format(rep.length), rep.length ? `${fmt.format(repN)} breakdowns on sections hit 2+ times` : 'No section broke down twice');
+  if (byM) tile('Busiest month', MONTHS[+byM.v.slice(5) - 1] + ' ' + byM.v.slice(0, 4), `${fmt.format(byM.n)} breakdowns`);
+  const stateOf = new Map(rows.map((r) => [r.st, r.s]));
+  bars($('g-sum-c'), cs.slice(0, 6), null);
+  bars($('g-sum-e'), eq.slice(0, 6), null);
+  bars($('g-sum-kv'), kv.map((r) => ({ ...r, label: kvLabel(r.v) })), null);
+  bars($('g-sum-i'), ins.slice(0, 6), null);
+  bars($('g-sum-st'), counts(rows, 'st').slice(0, 6), null, picked.length > 1 ? (v) => stateOf.get(v) : null);
+  bars($('g-sum-mo'), mo.slice(0, 6), null);
+  const list = (t, l, f = (v) => v) => `${t}: ` + l.map((o) => `${f(o.v)} ${fmt.format(o.n)} (${o.pct}%)`).join('; ');
+  SUMTEXT = [`${name}: summary (${$('g-sum-note').textContent})`, '', parts.join(''), '',
+    list('Failure cause', cs.slice(0, 6)), list('Equipment', eq.slice(0, 6)), list('Voltage level', kv, kvLabel), list('Installation', ins.slice(0, 6)), list('Top stations', counts(rows, 'st').slice(0, 6))].join('\n');
 }
 
 // ---------- state trend table ----------
@@ -640,6 +708,7 @@ function draw() {
   bars($('g-c-kv'), counts(inP.filter((r) => match(r, 'kv')), 'kv').map((r) => ({ ...r, label: kvLabel(r.v) })), 'kv');
   const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
   bars($('g-c-st'), counts(inP.filter((r) => match(r, 'st')), 'st').slice(0, 10), 'st', (v) => stateOf.get(v));
+  stateSummary(rows, P);
   repeated(rows, P);
   records(rows);
 }
@@ -682,6 +751,12 @@ window.startLgbnet = () => {
   $('g-period').addEventListener('change', (e) => { G.period = e.target.value; draw(); });
   $('g-reset').addEventListener('click', () => { FILTERS.forEach((k) => G[k].clear()); draw(); });
   $('g-st-back').addEventListener('click', () => { G.s.clear(); draw(); });
+  $('g-sum-close').addEventListener('click', () => { G.s.clear(); draw(); });
+  $('g-sum-copy').addEventListener('click', () => {
+    const bt = $('g-sum-copy'), done = (t) => { bt.textContent = t; setTimeout(() => { bt.textContent = 'Copy summary'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(SUMTEXT).then(() => done('Copied ✓'), () => done('Copy failed'));
+    else done('Copy failed');
+  });
   document.querySelectorAll('#g-map-mode button').forEach((bt) => bt.addEventListener('click', () => {
     if (mapMode !== bt.dataset.v) mapItem = '';
     mapMode = bt.dataset.v;

@@ -43,7 +43,7 @@
 
     <div class="row map-row g-map-row">
       <section class="card">
-        <div class="ch"><div><h2 id="g-map-title">Breakdowns by state</h2><p class="note" id="g-map-note">In the selected period. Click a state to filter; click again to remove it.</p></div>
+        <div class="ch"><div><h2 id="g-map-title">Breakdowns by state</h2><p class="note" id="g-map-note">In the selected period. Click a state for its summary and to filter; click again to remove it.</p></div>
           <div class="seg" role="group" aria-label="Map shows" id="g-map-mode">
             <button type="button" data-v="n" aria-pressed="true">Quantity</button>
             <button type="button" data-v="t" aria-pressed="false">Trend</button>
@@ -83,6 +83,21 @@
         </table></div>
       </section>
     </div>
+
+    <section class="card sumcard" id="g-sum" hidden aria-live="polite">
+      <div class="ch"><div><h2 id="g-sum-title">State summary</h2><p class="note" id="g-sum-note">—</p></div>
+        <div class="rtools"><button type="button" class="reset" id="g-sum-copy">Copy summary</button><button type="button" class="reset" id="g-sum-close">Close ✕</button></div></div>
+      <p class="sum-lede" id="g-sum-lede"></p>
+      <div class="insights" id="g-sum-kpis"></div>
+      <div class="sumgrid">
+        <div><h3>Failure cause</h3><div class="chart" id="g-sum-c"></div></div>
+        <div><h3>Equipment</h3><div class="chart" id="g-sum-e"></div></div>
+        <div><h3>Voltage level</h3><div class="chart" id="g-sum-kv"></div></div>
+        <div><h3>Installation</h3><div class="chart" id="g-sum-i"></div></div>
+        <div><h3>Top stations</h3><div class="chart" id="g-sum-st"></div></div>
+        <div><h3>Failure mode</h3><div class="chart" id="g-sum-mo"></div></div>
+      </div>
+    </section>
 
     <div class="row">
       <section class="card"><div class="ch"><div><h2>By equipment</h2><p class="note">Top 10 in the selected period. Click to filter.</p></div></div><div class="chart" id="g-c-e"></div></section>
