@@ -136,7 +136,16 @@ h2{font-size:19px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01e
 .nodata i.sw{border:0}
 .legend[hidden],.ms-opt[hidden]{display:none}
 
-#g-map-mode button{font-size:13px;padding:6px 10px;min-height:32px}
+#g-map-mode button,#g-map-unit button{font-size:13px;padding:6px 10px;min-height:32px}
+#g-map-mode{flex-wrap:wrap}
+.mapopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
+.mapopts[hidden],.maplist[hidden]{display:none}
+.mapopts .psel{flex:0 1 auto;max-width:100%}
+.mapopts .psel select{min-width:min(250px,70vw);max-width:min(340px,78vw)}
+.maplist{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px;font-size:13px}
+.maplist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--grid);padding:4px 0}
+.maplist b{font-weight:600}
+.maplist span{color:var(--muted);text-align:right}
 
 /* bars */
 .chart{position:relative}

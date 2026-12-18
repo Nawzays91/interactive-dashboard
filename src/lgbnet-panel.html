@@ -47,13 +47,22 @@
           <div class="seg" role="group" aria-label="Map shows" id="g-map-mode">
             <button type="button" data-v="n" aria-pressed="true">Quantity</button>
             <button type="button" data-v="t" aria-pressed="false">Trend</button>
+            <button type="button" data-v="e" aria-pressed="false">Equipment</button>
+            <button type="button" data-v="c" aria-pressed="false">Failure cause</button>
           </div></div>
+        <div class="mapopts" id="g-map-opts" hidden>
+          <label class="psel"><small id="g-map-item-l">Equipment</small><select id="g-map-item"></select></label>
+          <div class="seg" role="group" aria-label="Measure" id="g-map-unit">
+            <button type="button" data-v="n" aria-pressed="true">Amount</button>
+            <button type="button" data-v="p" aria-pressed="false">% of state</button>
+          </div>
+        </div>
         <div class="mapwrap">
           <div id="g-map"></div>
           <div class="legend" aria-hidden="true" id="g-leg-n">
-            <div>Breakdowns</div>
+            <div id="g-leg-h">Breakdowns</div>
             <div class="ramp"></div>
-            <div class="ramp-l"><span>Fewer</span><span id="g-leg-max">—</span></div>
+            <div class="ramp-l"><span id="g-leg-min">Fewer</span><span id="g-leg-max">—</span></div>
             <div class="nodata"><i></i>No data</div>
           </div>
           <div class="legend" aria-hidden="true" id="g-leg-t" hidden>
@@ -64,6 +73,7 @@
             <div class="nodata"><i></i>No comparison</div>
           </div>
         </div>
+        <ol class="maplist" id="g-map-list" hidden></ol>
       </section>
       <section class="card">
         <div class="ch"><div><h2 id="g-st-title">Trend by state</h2><p class="note" id="g-st-note">—</p></div><button type="button" class="reset" id="g-st-back" hidden>← All states</button></div>

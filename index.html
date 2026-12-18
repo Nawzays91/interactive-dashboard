@@ -136,7 +136,16 @@ h2{font-size:19px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01e
 .nodata i.sw{border:0}
 .legend[hidden],.ms-opt[hidden]{display:none}
 
-#g-map-mode button{font-size:13px;padding:6px 10px;min-height:32px}
+#g-map-mode button,#g-map-unit button{font-size:13px;padding:6px 10px;min-height:32px}
+#g-map-mode{flex-wrap:wrap}
+.mapopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
+.mapopts[hidden],.maplist[hidden]{display:none}
+.mapopts .psel{flex:0 1 auto;max-width:100%}
+.mapopts .psel select{min-width:min(250px,70vw);max-width:min(340px,78vw)}
+.maplist{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px;font-size:13px}
+.maplist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--grid);padding:4px 0}
+.maplist b{font-weight:600}
+.maplist span{color:var(--muted);text-align:right}
 
 /* bars */
 .chart{position:relative}
@@ -394,13 +403,22 @@ footer .link{color:var(--top-ink);text-decoration:underline}
           <div class="seg" role="group" aria-label="Map shows" id="g-map-mode">
             <button type="button" data-v="n" aria-pressed="true">Quantity</button>
             <button type="button" data-v="t" aria-pressed="false">Trend</button>
+            <button type="button" data-v="e" aria-pressed="false">Equipment</button>
+            <button type="button" data-v="c" aria-pressed="false">Failure cause</button>
           </div></div>
+        <div class="mapopts" id="g-map-opts" hidden>
+          <label class="psel"><small id="g-map-item-l">Equipment</small><select id="g-map-item"></select></label>
+          <div class="seg" role="group" aria-label="Measure" id="g-map-unit">
+            <button type="button" data-v="n" aria-pressed="true">Amount</button>
+            <button type="button" data-v="p" aria-pressed="false">% of state</button>
+          </div>
+        </div>
         <div class="mapwrap">
           <div id="g-map"></div>
           <div class="legend" aria-hidden="true" id="g-leg-n">
-            <div>Breakdowns</div>
+            <div id="g-leg-h">Breakdowns</div>
             <div class="ramp"></div>
-            <div class="ramp-l"><span>Fewer</span><span id="g-leg-max">—</span></div>
+            <div class="ramp-l"><span id="g-leg-min">Fewer</span><span id="g-leg-max">—</span></div>
             <div class="nodata"><i></i>No data</div>
           </div>
           <div class="legend" aria-hidden="true" id="g-leg-t" hidden>
@@ -411,6 +429,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
             <div class="nodata"><i></i>No comparison</div>
           </div>
         </div>
+        <ol class="maplist" id="g-map-list" hidden></ol>
       </section>
       <section class="card">
         <div class="ch"><div><h2 id="g-st-title">Trend by state</h2><p class="note" id="g-st-note">—</p></div><button type="button" class="reset" id="g-st-back" hidden>← All states</button></div>
@@ -1230,35 +1249,78 @@ function mapCompare() {
   const base = ROWS.filter((r) => match(r, 's'));
   return { P, cur: counts(base.filter((r) => inRange(r, P)), 's'), prev: new Map(counts(base.filter((r) => inRange(r, P.prev)), 's').map((r) => [r.v, r.n])) };
 }
+let mapItem = '', mapUnit = 'n';  // Equipment / Failure cause views: '' = most common item in each state
+const MAP_DIM = { e: 'Equipment', c: 'Failure cause' };
+function mapItems(k) {  // the select's options, most frequent first, for the rows in view
+  const sel = $('g-map-item'), list = counts(inP_s(), k);
+  if (mapItem && !list.some((o) => o.v === mapItem)) mapItem = '';
+  sel.replaceChildren(new Option('Most common in each state', ''), ...list.map((o) => new Option(`${o.v} (${fmt.format(o.n)})`, o.v)));
+  sel.value = mapItem;
+}
 function drawMap(list) {
   const GEO = window.GEO_PATHS, host = $('g-map');
   host.replaceChildren();
-  const trendMode = mapMode === 't', cmpd = trendMode ? mapCompare() : null;
+  const trendMode = mapMode === 't', heatK = mapMode === 'e' || mapMode === 'c' ? mapMode : null, cmpd = trendMode ? mapCompare() : null;
   if (cmpd) list = cmpd.cur;
   $('g-leg-n').hidden = trendMode; $('g-leg-t').hidden = !trendMode;
-  $('g-map-title').textContent = trendMode ? 'Breakdown trend by state' : 'Breakdowns by state';
+  $('g-map-opts').hidden = !heatK; $('g-map-list').hidden = !(heatK && !mapItem);
+  const pct = heatK && mapUnit === 'p';
+  // value per state: { n, total, pct, item }
+  const val = new Map();
+  if (heatK) {
+    $('g-map-item-l').textContent = MAP_DIM[heatK];
+    mapItems(heatK);
+    const per = new Map();
+    for (const r of inP_s()) { if (!per.has(r.s)) per.set(r.s, new Map()); const m = per.get(r.s); m.set(r[heatK], (m.get(r[heatK]) || 0) + 1); }
+    for (const [st, m] of per) {
+      const total = [...m.values()].reduce((a, b) => a + b, 0);
+      let item = mapItem, n = m.get(mapItem) || 0;
+      if (!mapItem) [item, n] = [...m].sort((a, b) => b[1] - a[1])[0];
+      val.set(st, { n, total, pct: total ? (100 * n) / total : 0, item });
+    }
+  } else for (const r of list) val.set(r.v, { n: r.n, total: r.n, pct: r.pct, item: '' });
+  const metric = (o) => (o ? (pct ? o.pct : o.n) : 0);
+  const what = heatK ? (mapItem || `most common ${MAP_DIM[heatK].toLowerCase()}`) : '';
+  $('g-map-title').textContent = trendMode ? 'Breakdown trend by state' : heatK ? `${MAP_DIM[heatK]} by state` : 'Breakdowns by state';
   $('g-map-note').textContent = trendMode
     ? (cmpd ? `${cmpd.P.label} compared with ${cmpd.P.prev.label}. Click a state to filter; click again to remove it.` : 'No earlier period to compare with.')
+    : heatK ? (mapItem
+      ? `Breakdowns from ${mapItem}${pct ? ', as a share of each state\'s breakdowns' : ''}, in the selected period. Darker = ${pct ? 'higher share' : 'more'}.`
+      : `The ${MAP_DIM[heatK].toLowerCase()} with the most breakdowns in each state (listed under the map)${pct ? ', shaded by its share of that state\'s breakdowns' : ', shaded by its count'}.`)
     : 'In the selected period. Click a state to filter; click again to remove it.';
   const by = new Map(list.map((r) => [r.v, r]));
   const chg = (st) => { if (!cmpd) return null; const a = (by.get(st) || {}).n || 0, b = cmpd.prev.get(st) || 0; return b ? ((a - b) / b) * 100 : null; };
   const shapeOf = new Map();
   for (const [st, keys] of Object.entries(STATE_SHAPES)) keys.forEach((k, i) => shapeOf.set(k, { st, main: i === 0 }));
-  const max = Math.max(1, ...list.map((r) => r.n));
-  $('g-leg-max').textContent = fmt.format(max);
+  const max = Math.max(pct ? 1e-9 : 1, ...[...val.values()].map(metric));
+  const pctF = (v) => (v > 0 && v < 10 ? v.toFixed(1) : v.toFixed(0)) + '%';
+  const show = (o) => (pct ? pctF(o.pct) : compact.format(o.n));
+  $('g-leg-h').textContent = heatK ? (pct ? `Share of state's breakdowns` : `Breakdowns (${heatK && mapItem ? 'this item' : 'top item'})`) : 'Breakdowns';
+  $('g-leg-min').textContent = pct ? '0%' : 'Fewer';
+  $('g-leg-max').textContent = pct ? pctF(max) : fmt.format(max);
+  if (heatK && !mapItem) {
+    const ls = $('g-map-list'); ls.replaceChildren();
+    [...val].sort((a, b) => metric(b[1]) - metric(a[1])).forEach(([st, o]) => {
+      const li = mk('li'); li.append(mk('b', null, st), mk('span', null, `${o.item} · ${fmt.format(o.n)} (${o.pct.toFixed(0)}%)`)); ls.append(li);
+    });
+  }
   const k = Math.max(1, Math.min(1.8, ((GEO.w + 58) / Math.max(1, host.clientWidth)) * 0.9));
-  const svg = sv('svg', { viewBox: `-54 -16 ${GEO.w + 62} ${GEO.h + 22}`, role: 'img', 'aria-label': trendMode ? 'Map of Peninsular Malaysia shaded by change in breakdowns: ' + list.map((r) => `${r.v} ${chg(r.v) == null ? 'no comparison' : pctTxt(chg(r.v))}`).join(', ') : 'Map of Peninsular Malaysia shaded by breakdowns: ' + list.map((r) => `${r.v} ${r.n}`).join(', ') });
+  const aria = trendMode ? 'Map of Peninsular Malaysia shaded by change in breakdowns: ' + list.map((r) => `${r.v} ${chg(r.v) == null ? 'no comparison' : pctTxt(chg(r.v))}`).join(', ')
+    : heatK ? `Map of Peninsular Malaysia shaded by ${what}: ` + [...val].map(([st, o]) => `${st} ${o.item ? o.item + ' ' : ''}${show(o)}`).join(', ')
+    : 'Map of Peninsular Malaysia shaded by breakdowns: ' + list.map((r) => `${r.v} ${r.n}`).join(', ');
+  const svg = sv('svg', { viewBox: `-54 -16 ${GEO.w + 62} ${GEO.h + 22}`, role: 'img', 'aria-label': aria });
   const tip = tooltip(host);
   const labels = sv('g', { style: `font-size:${(13 * k).toFixed(1)}px` });
   for (const s of GEO.states) {
-    const g = shapeOf.get(s.key), r = g && by.get(g.st), n = r ? r.n : 0;
+    const g = shapeOf.get(s.key), r = g && by.get(g.st), n = r ? r.n : 0, o = g && val.get(g.st), m = metric(o);
     const sel = G.s;
     const p = sv('path', { d: s.d, class: 'st' + (n ? '' : ' zero') + (g && sel.size && !sel.has(g.st) ? ' dim' : '') + (g && sel.has(g.st) ? ' sel' : '') });
     const pc = g && trendMode ? chg(g.st) : null;
     p.style.fill = trendMode ? (pc == null ? 'var(--soft)' : `color-mix(in srgb, ${trendColor(pc)} 80%, var(--map0))`)
-      : n ? `color-mix(in srgb, var(--brick) ${Math.round(14 + (86 * n) / max)}%, var(--map0))` : 'var(--soft)';
+      : m ? `color-mix(in srgb, var(--brick) ${Math.round(14 + (86 * m) / max)}%, var(--map0))` : 'var(--soft)';
     const tipLines = trendMode && g && cmpd
       ? [g.st, pc == null ? `${fmt.format(n)} breakdowns · none in ${cmpd.P.prev.label}` : `${pctTxt(pc)} · ${fmt.format(n)} vs ${fmt.format(cmpd.prev.get(g.st))} (${cmpd.P.prev.label})`]
+      : heatK && g && o ? [g.st, `${o.item}: ${fmt.format(o.n)} of ${fmt.format(o.total)} breakdowns · ${o.pct.toFixed(1)}%`]
       : [g ? g.st : s.name, n ? `${fmt.format(n)} breakdowns · ${r.pct}%` : 'No breakdowns in view'];
     p.addEventListener('pointermove', (ev) => tip.show(ev, tipLines));
     p.addEventListener('pointerleave', () => tip.hide());
@@ -1273,7 +1335,8 @@ function drawMap(list) {
       const off = CALLOUT[s.key];
       let x = s.lx, y = s.ly;
       if (off) { x += off[0]; y += off[1]; labels.append(sv('line', { class: 'lead', x1: s.lx, y1: s.ly, x2: x + 4, y2: y - 4 })); }
-      labels.append(sv('text', { class: 'lab', x, y: y - 6 * k, 'text-anchor': off ? 'end' : 'middle' }, trendMode ? (pc == null ? '—' : pctTxt(pc)) : compact.format(n)));
+      const top = trendMode ? (pc == null ? '—' : pctTxt(pc)) : heatK ? (o ? show(o) : '—') : compact.format(n);
+      labels.append(sv('text', { class: 'lab', x, y: y - 6 * k, 'text-anchor': off ? 'end' : 'middle' }, top));
       labels.append(sv('text', { class: 'lab sm', x, y: y + 8 * k, 'text-anchor': off ? 'end' : 'middle' }, SHORT[g.st] || g.st));
     }
   }
@@ -1539,8 +1602,15 @@ window.startLgbnet = () => {
   $('g-reset').addEventListener('click', () => { FILTERS.forEach((k) => G[k].clear()); draw(); });
   $('g-st-back').addEventListener('click', () => { G.s.clear(); draw(); });
   document.querySelectorAll('#g-map-mode button').forEach((bt) => bt.addEventListener('click', () => {
+    if (mapMode !== bt.dataset.v) mapItem = '';
     mapMode = bt.dataset.v;
     document.querySelectorAll('#g-map-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
+    drawMap(counts(inP_s(), 's'));
+  }));
+  $('g-map-item').addEventListener('change', (e) => { mapItem = e.target.value; drawMap(counts(inP_s(), 's')); });
+  document.querySelectorAll('#g-map-unit button').forEach((bt) => bt.addEventListener('click', () => {
+    mapUnit = bt.dataset.v;
+    document.querySelectorAll('#g-map-unit button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
     drawMap(counts(inP_s(), 's'));
   }));
   $('g-sel-all').addEventListener('change', (e) => { GLATEST.forEach((r) => (e.target.checked ? GPICK.add(r.id) : GPICK.delete(r.id))); redrawRecords(); });
