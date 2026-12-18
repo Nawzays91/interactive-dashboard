@@ -302,6 +302,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
   <div class="in">
     <span class="fl">Filter</span>
     <div class="ms" id="f-state" data-label="State"></div>
+    <div class="ms" id="f-station" data-label="Station"></div>
     <div class="ms" id="f-cause" data-label="Cause"></div>
     <div class="ms" id="f-component" data-label="Component"></div>
     <button type="button" class="reset" id="reset" hidden>Clear all</button>
@@ -354,7 +355,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     </div>
 
     <div class="row">
-      <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Percent of all breakdowns in view.</p></div></div><div class="chart" id="c-station"></div></section>
+      <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Percent of all breakdowns in view. Click to filter.</p></div></div><div class="chart" id="c-station"></div></section>
       <section class="card"><div class="ch"><div><h2>Latest breakdowns</h2><p class="note">The five most recent dated records in view.</p></div></div><ul class="latest" id="latest"></ul></section>
     </div>
 
@@ -390,9 +391,9 @@ let DATA = __DATA__;
 const GEO = __GEO__;
 window.GEO_PATHS = GEO;
 const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8/gviz/tq?tqx=out:csv&sheet=Sheet1';
-const F = { state: new Set(), cause: new Set(), component: new Set() };  // empty set = all
-const COL = { state: 'State', cause: 'Cause', component: 'Component' };
-const ALL = { state: 'All states', cause: 'All causes', component: 'All components' };
+const F = { state: new Set(), station: new Set(), cause: new Set(), component: new Set() };  // empty set = all
+const COL = { state: 'State', station: 'Station', cause: 'Cause', component: 'Component' };
+const ALL = { state: 'All states', station: 'All stations', cause: 'All causes', component: 'All components' };
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en');
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -721,19 +722,35 @@ function selects() {
     const acts = mk('div', 'ms-acts');
     const allB = mk('button', null, 'Select all'), noneB = mk('button', null, 'Clear');
     allB.type = noneB.type = 'button';
-    allB.addEventListener('click', () => { vals.forEach((v) => F[k].add(v)); draw(); });
+    allB.addEventListener('click', () => { panel.querySelectorAll('.ms-opt:not([hidden]) input').forEach((cb) => F[k].add(cb.value)); draw(); });
     noneB.addEventListener('click', () => { F[k].clear(); draw(); });
     acts.append(allB, noneB); panel.append(acts);
+    if (k === 'station') {  // long list: add a search box
+      const find = mk('input', 'ms-find'); find.type = 'search'; find.placeholder = 'Search stations'; find.setAttribute('aria-label', 'Search stations');
+      find.addEventListener('input', syncStationList);
+      panel.append(find);
+    }
+    const stOf = new Map(DATA.map((r) => [r.Station, r.State]));
     vals.forEach((v) => {
       const lab = mk('label', 'ms-opt'), cb = mk('input');
       cb.type = 'checkbox'; cb.value = v;
       cb.addEventListener('change', () => { if (cb.checked) F[k].add(v); else F[k].delete(v); draw(); });
-      lab.append(cb, mk('span', null, k === 'state' ? title(v) : v), mk('span', 'ms-n'));
+      const name = mk('span', null, k === 'state' ? title(v) : v);
+      if (k === 'station') { name.append(mk('br'), mk('small', 'bs', title(stOf.get(v) || ''))); lab.dataset.state = stOf.get(v) || ''; }
+      lab.append(cb, name, mk('span', 'ms-n'));
       panel.append(lab);
     });
     btn.addEventListener('click', () => { const open = panel.hidden; closeMenus(box); panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
     box.replaceChildren(btn, panel);
   }
+}
+// Station menu: only stations in the picked states (ticked ones always stay), narrowed by the search box.
+function syncStationList() {
+  const box = $('f-station'), find = box.querySelector('.ms-find'), q = find ? find.value.trim().toLowerCase() : '';
+  box.querySelectorAll('.ms-opt').forEach((lab) => {
+    const on = F.station.has(lab.querySelector('input').value);
+    lab.hidden = !on && ((F.state.size && !F.state.has(lab.dataset.state)) || (q && !lab.textContent.toLowerCase().includes(q)));
+  });
 }
 function syncMenus() {
   for (const k of Object.keys(F)) {
@@ -750,6 +767,7 @@ function syncMenus() {
     btn.setAttribute('aria-label', `${box.dataset.label}: ${!vals.length ? ALL[k] : names.join(', ')}`);
     btn.classList.toggle('has', vals.length > 0);
   }
+  syncStationList();
 }
 document.addEventListener('click', (e) => { if (!e.target.closest('.ms')) closeMenus(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
@@ -832,7 +850,7 @@ async function loadLive() {
 function draw() {
   const rows = DATA.filter((r) => match(r));
   syncMenus();
-  const any = F.state.size || F.cause.size || F.component.size;
+  const any = Object.values(F).some((f) => f.size);
   $('reset').hidden = !any;
   $('showing').replaceChildren(mk('b', null, fmt.format(rows.length)), ` of ${fmt.format(DATA.length)} breakdowns`);
   const st = counts(rows, 'State');
@@ -860,9 +878,9 @@ function draw() {
   if (F.state.size) {  // a state is picked: show its stations instead of the state list
     const picked = [...F.state].map(title);
     $('c-state-title').textContent = `Stations in ${picked.length <= 2 ? picked.join(' & ') : picked.length + ' states'}`;
-    $('c-state-note').textContent = 'Breakdowns per station, with the other filters applied.';
+    $('c-state-note').textContent = 'Breakdowns per station, with the other filters applied. Click a station to filter.';
     const stOf = new Map(DATA.map((r) => [r.Station, r.State]));
-    bars($('c-state'), counts(rows, 'Station'), null, F.state.size > 1 ? (v) => stOf.get(v) : null);
+    bars($('c-state'), counts(DATA.filter((r) => match(r, 'station')), 'Station'), 'station', F.state.size > 1 ? (v) => stOf.get(v) : null);
   } else {
     $('c-state-title').textContent = 'Breakdowns by state';
     $('c-state-note').textContent = 'Click a state to see its stations.';
@@ -873,7 +891,7 @@ function draw() {
   bars($('c-component'), counts(DATA.filter((r) => match(r, 'component')), 'Component'), 'component');
   bars($('c-cause'), counts(DATA.filter((r) => match(r, 'cause')), 'Cause'), 'cause');
   const stateOf = new Map(DATA.map((r) => [r.Station, r.State]));
-  bars($('c-station'), counts(rows, 'Station').slice(0, 10), null, (v) => stateOf.get(v));
+  bars($('c-station'), counts(DATA.filter((r) => match(r, 'station')), 'Station').slice(0, 10), 'station', (v) => stateOf.get(v));
   latest(rows);
   table(rows);
 }
