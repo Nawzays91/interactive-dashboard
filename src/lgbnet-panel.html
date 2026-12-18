@@ -87,13 +87,23 @@
       <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Percent of breakdowns in view. Click to filter.</p></div></div><div class="chart" id="g-c-st"></div></section>
     </div>
 
+    <section class="card" id="g-rep-card">
+      <div class="rh"><div><h2>Repeated breakdowns by section</h2><p class="note" id="g-rep-note">—</p></div>
+        <input type="search" class="search" id="g-rep-q" placeholder="Search substation, feeder, station…" aria-label="Search sections"></div>
+      <div class="tw rep-tw"><table class="reptab">
+        <thead><tr><th></th><th>Section (substation → feeder)</th><th>Station</th><th class="r">Breakdowns</th><th>Latest</th><th class="r">Days between last two</th><th>Main failure cause</th><th>Main component</th></tr></thead>
+        <tbody id="g-rep-rows"></tbody>
+      </table></div>
+      <p class="note" id="g-rep-more"></p>
+    </section>
+
     <section class="card">
       <div class="rh"><div><h2>Latest records</h2><p class="note" id="g-count">—</p></div>
-        <div class="rtools"><input type="search" class="search" id="g-q" placeholder="Search station, equipment, component, cause…" aria-label="Search LGBNET records">
+        <div class="rtools"><input type="search" class="search" id="g-q" placeholder="Search station, substation, feeder, cause…" aria-label="Search LGBNET records">
           <button type="button" class="reset" id="g-sel-clear" hidden>Clear ticks</button>
           <button type="button" class="dl" id="g-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span id="g-dl-l">Download Excel</span></button></div></div>
       <div class="tw"><table>
-        <thead><tr><th class="ck"><input type="checkbox" id="g-sel-all" aria-label="Tick all records shown"></th><th>Date</th><th>Time</th><th>State</th><th>Station</th><th>kV</th><th>Installation</th><th>Equipment</th><th>Component</th><th>Failure mode</th><th>Failure cause</th><th>Customers</th><th>Interruption (min)</th></tr></thead>
+        <thead><tr><th class="ck"><input type="checkbox" id="g-sel-all" aria-label="Tick all records shown"></th><th>Date</th><th>Time</th><th>State</th><th>Station</th><th>kV</th><th>Installation</th><th>Insulation type</th><th>Substation</th><th>Feeder</th><th>Supply source</th><th>Supply feeder</th><th>Equipment</th><th>Component</th><th>Size</th><th>Manufacturer</th><th>Year manufactured</th><th>Failure mode</th><th>Failure cause</th><th>Customers</th><th>Interruption (min)</th></tr></thead>
         <tbody id="g-rows"></tbody>
       </table></div>
     </section>

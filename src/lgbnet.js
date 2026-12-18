@@ -1,7 +1,7 @@
 {
 // ===== LGBNET dashboard (second tab) =====
 const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8/gviz/tq?tqx=out:csv&sheet=LGBNET&tq='
-  + encodeURIComponent('select B,D,G,H,L,Y,Z,AD,AE,AI,AG,BW');
+  + encodeURIComponent('select B,D,G,H,L,Y,Z,AD,AE,AI,AG,BW,N,O,P,S,T,AA,AB,AC');
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en');
 const fmt1 = new Intl.NumberFormat('en', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -37,7 +37,8 @@ function decode(packed) {
     const d = String(r[0]), t = String(r[1]).padStart(4, '0');
     return { d: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`, t: `${t.slice(0, 2)}:${t.slice(2)}`, y: +d.slice(0, 4), m: +d.slice(4, 6),
       s: D.s[r[2]], st: D.st[r[3]], kv: D.kv[r[4]], i: D.i[r[5]], e: D.e[r[6]], co: D.co[r[7]], mo: D.mo[r[8]], c: D.c[r[9]],
-      cu: r[10], du: r[11], sa: r[12] };
+      it: D.it[r[10]], ss: D.ss[r[11]], fd: D.fd[r[12]], so: D.so[r[13]], sf: D.sf[r[14]], sz: D.sz[r[15]], mf: D.mf[r[16]], ym: D.ym[r[17]],
+      cu: r[18], du: r[19], sa: r[20] };
   });
 }
 function parseCSV(text) {
@@ -56,6 +57,7 @@ function parseCSV(text) {
 }
 // Same cleaning as scripts/build_lgbnet.py
 const NR = (v) => { v = String(v ?? '').trim(); return !v || v === '-' || v === 'NA' ? 'Not recorded' : v; };
+const TX = (v) => { v = String(v ?? '').split(/\s+/).filter(Boolean).join(' '); return v === '-' || v === 'NA' || v === 'None' ? '' : v; };  // detail text, as tx() in build_lgbnet.py
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
 function cleanG(raw) {
   const out = [];
@@ -64,7 +66,8 @@ function cleanG(raw) {
     if (!m) continue;
     out.push({ d: `${m[1]}-${m[2]}-${m[3]}`, t: `${m[4].padStart(2, '0')}:${m[5]}`, y: +m[1], m: +m[2],
       s: NR(x.State), st: NR(x.Station), kv: String(x.kV ?? '').trim() || 'Unknown', i: NR(x.Installation), e: NR(x.Equipment),
-      co: NR(x.Component), mo: NR(x.FailureMode), c: NR(x.FailureCause), cu: num(x.CustInt), du: num(x.IntDur), sa: Math.round(num(x.SaidiTNB) * 1e6) });
+      co: NR(x.Component), mo: NR(x.FailureMode), c: NR(x.FailureCause), cu: num(x.CustInt), du: num(x.IntDur), sa: Math.round(num(x.SaidiTNB) * 1e6),
+      it: TX(x.InsulationType), ss: TX(x.Substation), fd: TX(x.Feeder), so: TX(x.SupplySourceName), sf: TX(x.SupplyFeederName), sz: TX(x.Size), mf: TX(x.Manufacturer), ym: TX(x.YearManufacturer) });
   }
   return out;
 }
@@ -429,23 +432,81 @@ function stateTable(base) {
 // ---------- records ----------
 function records(rows) {
   const q = $('g-q').value.trim().toLowerCase();
-  const shown = q ? rows.filter((r) => [r.st, r.s, r.e, r.co, r.mo, r.c, r.i].some((v) => v.toLowerCase().includes(q))) : rows;
+  const shown = q ? rows.filter((r) => [r.st, r.s, r.e, r.co, r.mo, r.c, r.i, r.it, r.ss, r.fd, r.so, r.sf, r.sz, r.mf, r.ym].some((v) => v.toLowerCase().includes(q))) : rows;
   const latest = shown.slice().sort((a, b) => (a.d + a.t < b.d + b.t ? 1 : -1)).slice(0, 200);
   $('g-count').textContent = `${fmt.format(shown.length)} records${q ? ' match the search' : ' in view'}${shown.length > 200 ? '; showing the latest 200 (the download includes all of them)' : ''}.`;
   GSHOWN = shown; GLATEST = latest;
   const tb = $('g-rows'); tb.replaceChildren();
-  if (!latest.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 13; tr.append(td); tb.append(tr); gSyncPick(); return; }
+  if (!latest.length) { const tr = mk('tr'), td = mk('td', 'empty', 'No records match.'); td.colSpan = 21; tr.append(td); tb.append(tr); gSyncPick(); return; }
   for (const r of latest) {
     const tr = mk('tr', GPICK.has(r.id) ? 'picked' : '');
     const ck = mk('td', 'ck'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = GPICK.has(r.id); cb.setAttribute('aria-label', `Tick record ${dLong(r.d)} ${r.t} ${r.st}`);
     cb.addEventListener('change', () => { if (cb.checked) GPICK.add(r.id); else GPICK.delete(r.id); tr.classList.toggle('picked', cb.checked); gSyncPick(); });
     ck.append(cb); tr.append(ck);
+    const dash = (v) => v || '—';
     tr.append(mk('td', 'nw', dLong(r.d)), mk('td', 'num', r.t), mk('td', 'nw', r.s), mk('td', null, r.st), mk('td', 'num', r.kv),
-      mk('td', null, r.i), mk('td', null, r.e), mk('td', null, r.co), mk('td', null, r.mo), mk('td', null, r.c),
+      mk('td', null, r.i), mk('td', null, dash(r.it)), mk('td', 'wide', dash(r.ss)), mk('td', 'wide', dash(r.fd)), mk('td', 'wide', dash(r.so)), mk('td', 'wide', dash(r.sf)),
+      mk('td', null, r.e), mk('td', null, r.co), mk('td', null, dash(r.sz)), mk('td', null, dash(r.mf)), mk('td', 'num', dash(r.ym)), mk('td', null, r.mo), mk('td', null, r.c),
       mk('td', 'num r', fmt.format(r.cu)), mk('td', 'num r', fmt.format(r.du)));
     tb.append(tr);
   }
   gSyncPick();
+}
+
+// ---------- repeated breakdowns by section ----------
+// A section is the stretch between a substation and a feeder. Use Substation + Feeder where both are recorded,
+// else the supply source + supply feeder. Keyed with the station so names reused in two places stay apart.
+function sectionOf(r) {
+  if (r.ss && r.fd) return { from: r.ss, to: r.fd, key: `${r.st}|${r.ss}|${r.fd}` };
+  const sf = r.sf.replace(/\s*-\s*$/, '');
+  if (r.so && sf) return { from: r.so, to: sf, key: `${r.st}|${r.so}|${sf}` };
+  return null;
+}
+const REP_LIMIT = 150;
+let repOpen = '';
+function repeated(rows, P) {
+  const q = $('g-rep-q').value.trim().toLowerCase();
+  const by = new Map(); let none = 0;
+  for (const r of rows) {
+    const sc = sectionOf(r);
+    if (!sc) { none++; continue; }
+    if (!by.has(sc.key)) by.set(sc.key, { ...sc, st: r.st, s: r.s, list: [] });
+    by.get(sc.key).list.push(r);
+  }
+  const top = (list, k) => { const m = new Map(); for (const r of list) m.set(r[k], (m.get(r[k]) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1])[0]; };
+  let reps = [...by.values()].filter((o) => o.list.length >= 2);
+  const nRep = reps.length, nBd = reps.reduce((a, o) => a + o.list.length, 0);
+  if (q) reps = reps.filter((o) => [o.from, o.to, o.st, o.s].some((v) => v.toLowerCase().includes(q)));
+  for (const o of reps) o.list.sort((a, b) => (a.d + a.t < b.d + b.t ? 1 : -1));
+  reps.sort((a, b) => b.list.length - a.list.length || (a.list[0].d + a.list[0].t < b.list[0].d + b.list[0].t ? 1 : -1));
+  $('g-rep-note').textContent = `${fmt.format(nRep)} sections had 2 or more breakdowns in ${P.label === 'All years' ? 'all years' : P.label}, ${fmt.format(nBd)} breakdowns in all.`
+    + ` A section is substation → feeder (or supply source → supply feeder where those are blank). Click a row to see its breakdowns.`
+    + (none ? ` ${fmt.format(none)} breakdowns in view have neither recorded and are left out.` : '');
+  const tb = $('g-rep-rows'); tb.replaceChildren();
+  if (!reps.length) { const tr = mk('tr'), td = mk('td', 'empty', q ? 'No repeated section matches the search.' : 'No section had more than one breakdown with these filters.'); td.colSpan = 8; tr.append(td); tb.append(tr); $('g-rep-more').textContent = ''; return; }
+  for (const o of reps.slice(0, REP_LIMIT)) {
+    const L = o.list, open = repOpen === o.key;
+    const gap = Math.round((Date.parse(L[0].d) - Date.parse(L[1].d)) / 864e5);
+    const tr = mk('tr', 'sec'); tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-expanded', String(open));
+    const sec = mk('td', 'wide'); sec.append(mk('span', null, o.from + ' → ' + o.to));
+    const stc = mk('td', 'nw', o.st); stc.append(mk('span', 'sub', o.s));
+    const cnt = mk('td', 'r'); cnt.append(mk('span', 'cnt', fmt.format(L.length)));
+    const tc = top(L, 'c'), tco = top(L, 'co');
+    tr.append(mk('td', 'tg', open ? '▾' : '▸'), sec, stc, cnt, mk('td', 'nw', dLong(L[0].d)), mk('td', 'num r', gap === 0 ? 'Same day' : fmt.format(gap)),
+      mk('td', null, `${tc[0]}${tc[1] < L.length ? ` (${tc[1]} of ${L.length})` : ''}`), mk('td', null, `${tco[0]}${tco[1] < L.length ? ` (${tco[1]} of ${L.length})` : ''}`));
+    const flip = () => { repOpen = open ? '' : o.key; repeated(rows, P); };
+    tr.addEventListener('click', flip);
+    tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
+    tb.append(tr);
+    if (open) for (const r of L) {
+      const dt = mk('tr', 'det');
+      // columns line up with the headings: when · kV · customers · duration · — · cause · component
+      dt.append(mk('td'), mk('td', null, `${dLong(r.d)}, ${r.t} · ${r.e} · ${r.mo}`), mk('td', 'num', r.kv === 'Unknown' ? '' : `${r.kv} kV`),
+        mk('td', 'r', `${fmt.format(r.cu)} customers`), mk('td', 'nw', `${fmt.format(r.du)} min out`), mk('td'), mk('td', null, r.c), mk('td', null, r.co + (r.sz ? ` (${r.sz})` : '')));
+      tb.append(dt);
+    }
+  }
+  $('g-rep-more').textContent = reps.length > REP_LIMIT ? `Showing the top ${REP_LIMIT} of ${fmt.format(reps.length)}. Use the filters or search to narrow it down.` : '';
 }
 
 // ---------- ticks & Excel download ----------
@@ -464,9 +525,9 @@ function gDownload() {
   if (!recs.length) return;
   const btn = $('g-dl'); btn.disabled = true; $('g-dl-l').textContent = 'Preparing…';
   setTimeout(() => {  // let the label paint before the work
-    const head = ['Date', 'Time', 'State', 'Station', 'kV', 'Installation', 'Equipment', 'Component', 'Failure mode', 'Failure cause', 'Customers interrupted', 'Interruption (min)', 'SAIDI (min)'];
-    const body = recs.map((r) => [{ date: r.d }, r.t, r.s, r.st, r.kv === 'Unknown' ? 'Unknown' : +r.kv, r.i, r.e, r.co, r.mo, r.c, r.cu, r.du, r.sa / 1e6]);
-    window.saveXlsx(`lgbnet-${GPICK.size ? 'ticked' : 'records'}-${new Date().toISOString().slice(0, 10)}.xlsx`, 'LGBNET', head, body, [13, 7, 18, 22, 6, 14, 22, 22, 26, 30, 12, 12, 12])
+    const head = ['Date', 'Time', 'State', 'Station', 'kV', 'Installation', 'Insulation type', 'Substation', 'Feeder', 'Supply source', 'Supply feeder', 'Equipment', 'Component', 'Size', 'Manufacturer', 'Year manufactured', 'Failure mode', 'Failure cause', 'Customers interrupted', 'Interruption (min)', 'SAIDI (min)', 'Section'];
+    const body = recs.map((r) => { const sc = sectionOf(r); return [{ date: r.d }, r.t, r.s, r.st, r.kv === 'Unknown' ? 'Unknown' : +r.kv, r.i, r.it, r.ss, r.fd, r.so, r.sf, r.e, r.co, r.sz, r.mf, /^\d{4}$/.test(r.ym) ? +r.ym : r.ym, r.mo, r.c, r.cu, r.du, r.sa / 1e6, sc ? `${sc.from} → ${sc.to}` : '']; });
+    window.saveXlsx(`lgbnet-${GPICK.size ? 'ticked' : 'records'}-${new Date().toISOString().slice(0, 10)}.xlsx`, 'LGBNET', head, body, [13, 7, 18, 20, 6, 13, 11, 30, 28, 30, 28, 20, 20, 22, 16, 10, 24, 28, 12, 12, 12, 50])
       .finally(() => { btn.disabled = false; gSyncPick(); });
   }, 30);
 }
@@ -521,6 +582,7 @@ function draw() {
   bars($('g-c-kv'), counts(inP.filter((r) => match(r, 'kv')), 'kv').map((r) => ({ ...r, label: kvLabel(r.v) })), 'kv');
   const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
   bars($('g-c-st'), counts(inP.filter((r) => match(r, 'st')), 'st').slice(0, 10), 'st', (v) => stateOf.get(v));
+  repeated(rows, P);
   records(rows);
 }
 
@@ -570,6 +632,7 @@ window.startLgbnet = () => {
   $('g-sel-all').addEventListener('change', (e) => { GLATEST.forEach((r) => (e.target.checked ? GPICK.add(r.id) : GPICK.delete(r.id))); redrawRecords(); });
   $('g-sel-clear').addEventListener('click', () => { GPICK.clear(); redrawRecords(); });
   $('g-dl').addEventListener('click', gDownload);
+  $('g-rep-q').addEventListener('input', () => { const P = curPeriod(); repeated(ROWS.filter((r) => inRange(r, P) && match(r)), P); });
   $('g-q').addEventListener('input', () => records(((P) => ROWS.filter((r) => inRange(r, P) && match(r)))(curPeriod())));
   let lastW = 0;
   new ResizeObserver(() => {
