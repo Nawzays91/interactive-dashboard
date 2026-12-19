@@ -21,8 +21,8 @@ SHEET_ID = "1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8"
 EXPORT = ROOT / "data" / "lgbnet-export.csv"
 OUT = ROOT / "data" / "lgbnet.json"
 # State, Station, DateTimeStart, kV, Installation, Equipment, Component, FailureMode, FailureCause, CustInt, IntDur, SaidiTNB,
-# then InsulationType, Substation, Feeder, SupplySourceName, SupplyFeederName, Size, Manufacturer, YearManufacturer
-QUERY = "select B,D,G,H,L,Y,Z,AD,AE,AI,AG,BW,N,O,P,S,T,AA,AB,AC"
+# then InsulationType, Substation, Feeder, SupplySourceName, SupplyFeederName, Size, Manufacturer, YearManufacturer, ReportNo (TCS number)
+QUERY = "select B,D,G,H,L,Y,Z,AD,AE,AI,AG,BW,N,O,P,S,T,AA,AB,AC,F"
 URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet=LGBNET&tq=" + urllib.parse.quote(QUERY)
 DIMS = ["s", "st", "kv", "i", "e", "co", "mo", "c", "it", "ss", "fd", "so", "sf", "sz", "mf", "ym"]
 
@@ -61,8 +61,18 @@ def clean(x):
         "sa": math.floor(float(num(x.get("SaidiTNB"))) * 1e6 + 0.5),  # SAIDI x 1e6, rounded like JS Math.round
         "it": tx(x.get("InsulationType")), "ss": tx(x.get("Substation")), "fd": tx(x.get("Feeder")),
         "so": tx(x.get("SupplySourceName")), "sf": tx(x.get("SupplyFeederName")), "sz": tx(x.get("Size")),
-        "mf": tx(x.get("Manufacturer")), "ym": tx(x.get("YearManufacturer")),
+        "mf": tx(x.get("Manufacturer")), "ym": tx(x.get("YearManufacturer")), "tcs": (x.get("ReportNo") or "").strip(),
     }
+
+
+def dedupe(rows):
+    """A TCS number (ReportNo) entered more than once is one breakdown re-entered until it was right:
+    keep its last row in the sheet. Rows without a TCS number are all kept. Same as dedupeG() in src/lgbnet.js."""
+    last = {r["tcs"]: i for i, r in enumerate(rows) if r["tcs"]}
+    out = [r for i, r in enumerate(rows) if not r["tcs"] or last[r["tcs"]] == i]
+    if len(out) < len(rows):
+        print(f"LGBNET: {len(rows) - len(out)} earlier rows of a repeated TCS number left out")
+    return out
 
 
 def main():
@@ -72,6 +82,7 @@ def main():
     csv.field_size_limit(10**9)
     with EXPORT.open(newline="", encoding="utf-8") as f:
         rows = [r for r in map(clean, csv.DictReader(f)) if r]
+    rows = dedupe(rows)
     dims = {k: [] for k in DIMS}
     index = {k: {} for k in DIMS}
     packed = []

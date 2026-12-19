@@ -13,7 +13,7 @@ An interactive dashboard of 120 underground cable breakdown records (Sheet1 of t
 | `data/breakdowns.csv`, `data/breakdowns.json` | Cleaned records with a `Date` column (see below). |
 | `src/` | Templates that the build script fills with data. |
 | `scripts/build.py` | Rebuilds the data files and both pages. |
-| `scripts/build_lgbnet.py`, `data/lgbnet.json` | Packs the needed LGBNET columns into a compact file that is built into `index.html`. |
+| `scripts/build_lgbnet.py`, `data/lgbnet.json` | Packs the needed LGBNET columns into a compact file that is built into `index.html`. A TCS number (`ReportNo`) entered more than once counts once: its last row in the sheet is kept (the live loader does the same). |
 | `scripts/make_map.py`, `data/geo/` | Peninsular Malaysia state boundaries (Natural Earth, public domain) and the script that turns them into the map's SVG paths. |
 
 ## Dates

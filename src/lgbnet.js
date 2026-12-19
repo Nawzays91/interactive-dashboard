@@ -1,7 +1,7 @@
 {
 // ===== LGBNET dashboard (second tab) =====
 const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1wQREUZmY-9PaH9iTlQ8j991_eu8WbZ5bW2xe3vWK3X8/gviz/tq?tqx=out:csv&sheet=LGBNET&tq='
-  + encodeURIComponent('select B,D,G,H,L,Y,Z,AD,AE,AI,AG,BW,N,O,P,S,T,AA,AB,AC');
+  + encodeURIComponent('select B,D,G,H,L,Y,Z,AD,AE,AI,AG,BW,N,O,P,S,T,AA,AB,AC,F');  // F = ReportNo (TCS number), used only to drop re-entered rows
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en');
 const fmt1 = new Intl.NumberFormat('en', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -67,9 +67,17 @@ function cleanG(raw) {
     out.push({ d: `${m[1]}-${m[2]}-${m[3]}`, t: `${m[4].padStart(2, '0')}:${m[5]}`, y: +m[1], m: +m[2],
       s: NR(x.State), st: NR(x.Station), kv: String(x.kV ?? '').trim() || 'Unknown', i: NR(x.Installation), e: NR(x.Equipment),
       co: NR(x.Component), mo: NR(x.FailureMode), c: NR(x.FailureCause), cu: num(x.CustInt), du: num(x.IntDur), sa: Math.round(num(x.SaidiTNB) * 1e6),
-      it: TX(x.InsulationType), ss: TX(x.Substation), fd: TX(x.Feeder), so: TX(x.SupplySourceName), sf: TX(x.SupplyFeederName), sz: TX(x.Size), mf: TX(x.Manufacturer), ym: TX(x.YearManufacturer) });
+      it: TX(x.InsulationType), ss: TX(x.Substation), fd: TX(x.Feeder), so: TX(x.SupplySourceName), sf: TX(x.SupplyFeederName), sz: TX(x.Size), mf: TX(x.Manufacturer), ym: TX(x.YearManufacturer),
+      tcs: String(x.ReportNo ?? '').trim() });
   }
-  return out;
+  return dedupeG(out);
+}
+// A TCS number entered more than once is one breakdown re-entered until it was right: keep its last row in the sheet
+// (rows without a TCS number are all kept). Same as dedupe() in scripts/build_lgbnet.py.
+function dedupeG(rows) {
+  const last = new Map();
+  rows.forEach((r, i) => { if (r.tcs) last.set(r.tcs, i); });
+  return rows.filter((r, i) => !r.tcs || last.get(r.tcs) === i);
 }
 
 // ---------- periods ----------
