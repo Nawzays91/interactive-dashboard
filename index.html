@@ -1802,13 +1802,15 @@ function repeated(rows, P) {
     tr.addEventListener('click', flip);
     tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
     tb.append(tr);
-    if (open) for (const r of L) {
-      const dt = mk('tr', 'det');
-      // columns line up with the headings: when · kV · customers · duration · — · cause · component
-      dt.append(mk('td'), mk('td', null, `${dLong(r.d)}, ${r.t} · ${r.e} · ${r.mo}`), mk('td', 'num', r.kv === 'Unknown' ? '' : `${r.kv} kV`),
-        mk('td', 'r', `${fmt.format(r.cu)} customers`), mk('td', 'nw', `${fmt.format(r.du)} min out`), mk('td'), mk('td', null, r.c), mk('td', null, r.co + (r.sz ? ` (${r.sz})` : '')));
+    if (open) L.forEach((r, i) => {
+      const dt = mk('tr', 'det'), nx = L[i + 1];
+      const gapR = nx ? Math.round((Date.parse(r.d) - Date.parse(nx.d)) / 864e5) : null;
+      // columns line up with the headings: equipment · kV · — · date · days since the one before · cause · component
+      const when = mk('td', 'nw'); when.append(mk('b', null, dLong(r.d)), mk('span', 'sub', r.t));
+      dt.append(mk('td'), mk('td', null, `${r.e} · ${r.mo}`), mk('td', 'num', r.kv === 'Unknown' ? '' : `${r.kv} kV`), mk('td'),
+        when, mk('td', 'num r', gapR == null ? '' : gapR === 0 ? 'Same day' : `${fmt.format(gapR)} after`), mk('td', null, r.c), mk('td', null, r.co + (r.sz ? ` (${r.sz})` : '')));
       tb.append(dt);
-    }
+    });
   }
   $('g-rep-more').textContent = reps.length > REP_LIMIT ? `Showing the top ${REP_LIMIT} of ${fmt.format(reps.length)}. Use the filters or search to narrow it down.` : '';
 }
