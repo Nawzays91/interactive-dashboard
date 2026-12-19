@@ -2,10 +2,10 @@
 import json, os, re
 import numpy as np, soundfile as sf
 from scipy.signal import resample_poly, butter, sosfilt
-from script import SCENES
-import render, scenes as SC
+import render
+SCENES, SC = render.SCENES, render.SC
 
-HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, "build")
+HERE = os.path.dirname(os.path.abspath(__file__)); B = render.B
 SR = 48000
 rng = np.random.default_rng(7)
 

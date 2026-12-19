@@ -2,13 +2,15 @@ import json, os, sys, subprocess
 from multiprocessing import Pool
 from PIL import Image, ImageDraw
 from engine import *
-from script import SCENES
-import scenes as SC
+import importlib
+_S = os.environ.get("SCRIPT", "script")
+MOD = importlib.import_module(_S); SCENES = MOD.SCENES
+SC = importlib.import_module("scenes" if _S == "script" else "scenes" + _S[6:])
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-B = os.path.join(HERE, "build")
-LEAD, GAP, TAIL = 0.45, 0.3, 0.85
-CH_NAMES = {2: "PRINCIPLES OF PROTECTION SYSTEM", 3: "PROTECTION RELAYS"}
+B = os.path.join(HERE, "build" if _S == "script" else "build_" + _S)
+LEAD, GAP, TAIL = 0.4, 0.25, 0.8
+CH_NAMES = {2: "PRINCIPLES OF PROTECTION SYSTEM", 3: "PROTECTION RELAYS", **getattr(MOD, "CHAPTERS", {})}
 
 
 def timeline():
@@ -16,8 +18,8 @@ def timeline():
     tl, t = [], 0.0
     for si, sc in enumerate(SCENES):
         d = v["durs"][si]
-        lead = 1.2 if sc["type"] == "title" else (0.9 if sc["type"] == "chapter" else LEAD)
-        tail = 3.5 if sc["type"] == "end" else (1.3 if sc["type"] in ("title", "chapter") else TAIL)
+        lead = 1.2 if sc["type"].startswith("title") else (0.9 if sc["type"] == "chapter" else LEAD)
+        tail = 3.5 if sc["type"].startswith("end") else (1.3 if sc["type"].startswith("title") or sc["type"] == "chapter" else TAIL)
         S, x = [], lead
         for dd in d:
             S.append(x); x += dd + GAP
@@ -68,7 +70,7 @@ def render_frame(scenes, bgs, total, n):
     sc = SCENES[seg["i"]]
     fr = bgs[sc["ch"]].copy()
     ga = 1 - ease((lt - (seg["dur"] - 0.4)) / 0.4)
-    if sc["type"] == "end":
+    if sc["type"].startswith("end"):
         ga = 1.0
     for e in els:
         e.draw(fr, lt, ga)
@@ -85,7 +87,7 @@ def render_frame(scenes, bgs, total, n):
 def worker(args):
     k, a, b = args
     scenes, total = build_all()
-    bgs = {None: background(None), 2: background(2), 3: background(3)}
+    bgs = {c: background(c) for c in [None] + list(CH_NAMES)}
     path = os.path.join(B, f"part{k:02d}.mp4")
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
@@ -100,7 +102,7 @@ if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "stills":  # preview frames: list of global seconds
         scenes, total = build_all()
-        bgs = {None: background(None), 2: background(2), 3: background(3)}
+        bgs = {c: background(c) for c in [None] + list(CH_NAMES)}
         os.makedirs(os.path.join(B, "stills"), exist_ok=True)
         for ts in sys.argv[2:]:
             render_frame(scenes, bgs, total, int(float(ts) * FPS)).save(os.path.join(B, "stills", f"t{float(ts):06.1f}.png"))

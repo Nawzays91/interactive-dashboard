@@ -1,11 +1,13 @@
 import json, os, sys
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
-from script import SCENES, say
+import importlib
+MOD = importlib.import_module(os.environ.get("SCRIPT", "script")); SCENES, say = MOD.SCENES, MOD.say
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 M = os.path.join(HERE, "..", "tts")
-OUT = os.path.join(HERE, "build", "voice"); os.makedirs(OUT, exist_ok=True)
+BD = os.path.join(HERE, "build" if os.environ.get("SCRIPT", "script") == "script" else "build_" + os.environ["SCRIPT"])
+OUT = os.path.join(BD, "voice"); os.makedirs(OUT, exist_ok=True)
 VOICE = sys.argv[1] if len(sys.argv) > 1 else "af_heart"
 SPEED = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 
@@ -23,5 +25,5 @@ for si, sc in enumerate(SCENES):
         d.append(len(s) / sr)
     durs.append(d)
     print(si, sc["type"], [round(x, 1) for x in d], flush=True)
-json.dump(dict(sr=sr, durs=durs), open(os.path.join(HERE, "build", "voice.json"), "w"))
+json.dump(dict(sr=sr, durs=durs), open(os.path.join(BD, "voice.json"), "w"))
 print("total speech", round(sum(map(sum, durs)), 1))
