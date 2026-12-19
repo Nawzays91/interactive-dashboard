@@ -1,0 +1,472 @@
+1
+00:00:01,199 --> 00:00:04,436
+Welcome to the Distribution Protection Guidebook video series.
+
+2
+00:00:04,736 --> 00:00:08,783
+In this episode, we cover Chapter Two, Principles of Protection System,
+
+3
+00:00:09,083 --> 00:00:11,145
+and Chapter Three, Protection Relays.
+
+4
+00:00:13,345 --> 00:00:14,889
+Let's begin with Chapter Two.
+
+5
+00:00:16,639 --> 00:00:23,387
+A protection system is the branch of power engineering concerned with the design and operation of primary equipment.
+
+6
+00:00:23,687 --> 00:00:26,188
+It detects abnormal power system conditions,
+
+7
+00:00:26,488 --> 00:00:30,041
+rapidly removes and selectively isolates them from service,
+
+8
+00:00:30,341 --> 00:00:33,360
+and returns the affected system to its normal state.
+
+9
+00:00:34,660 --> 00:00:37,150
+A protection system has three main functions.
+
+10
+00:00:37,450 --> 00:00:41,965
+First, to safeguard the entire system and maintain continuity of supply.
+
+11
+00:00:42,265 --> 00:00:46,151
+Second, to minimize damage and repair costs where it senses a fault.
+
+12
+00:00:46,451 --> 00:00:48,851
+And third, to ensure the safety of personnel.
+
+13
+00:00:50,151 --> 00:00:54,125
+To achieve this, a protection system must satisfy six requirements.
+
+14
+00:00:54,425 --> 00:00:55,037
+Selective.
+
+15
+00:00:55,037 --> 00:00:59,569
+Disconnection is restricted to the minimum necessary to isolate the fault.
+
+16
+00:00:59,869 --> 00:01:04,198
+Sensitive. It must be sensitive enough to operate under minimum fault conditions.
+
+17
+00:01:04,498 --> 00:01:08,309
+Stable. It must remain inoperative under specified conditions,
+
+18
+00:01:08,309 --> 00:01:11,936
+such as transmission system disturbances or through faults.
+
+19
+00:01:12,236 --> 00:01:16,989
+Speed. It must operate fast to clear the fault, minimizing damage to components.
+
+20
+00:01:17,289 --> 00:01:21,819
+Simple. It should use minimal hardware and software logic to perform its function.
+
+21
+00:01:22,119 --> 00:01:23,004
+And economical.
+
+22
+00:01:23,004 --> 00:01:27,779
+Its cost should match the intended function and the power system risk assessment.
+
+23
+00:01:29,079 --> 00:01:32,436
+A fault isolation system is made up of four components.
+
+24
+00:01:32,736 --> 00:01:35,039
+The current transformer and voltage transformer,
+
+25
+00:01:35,039 --> 00:01:38,303
+which are part of the switchgear and feed measurements to the relay.
+
+26
+00:01:38,603 --> 00:01:39,741
+The protection relay.
+
+27
+00:01:40,041 --> 00:01:44,161
+The circuit breaker, the primary equipment that actually isolates the fault.
+
+28
+00:01:44,461 --> 00:01:45,674
+And the DC system.
+
+29
+00:01:45,974 --> 00:01:51,060
+Under fault conditions, the protection relay receives and analyses this information,
+
+30
+00:01:51,060 --> 00:01:52,513
+and closes its contacts.
+
+31
+00:01:52,813 --> 00:01:56,095
+This energizes the trip coil inside the circuit breaker,
+
+32
+00:01:56,095 --> 00:02:01,428
+which operates its opening mechanism and isolates the faulty circuit from the power system.
+
+33
+00:02:02,728 --> 00:02:03,870
+An important note.
+
+34
+00:02:04,170 --> 00:02:08,804
+A protection system requires an uninterrupted and independent power source.
+
+35
+00:02:09,104 --> 00:02:11,697
+DC supply is preferred over AC supply,
+
+36
+00:02:11,697 --> 00:02:16,542
+because of its reliability and its immunity to disturbances and surges.
+
+37
+00:02:16,842 --> 00:02:22,110
+The DC system powers up both the protection relays and the circuit breaker auxiliaries.
+
+38
+00:02:23,860 --> 00:02:26,261
+Now, Chapter Three. Protection Relays.
+
+39
+00:02:28,011 --> 00:02:32,578
+Protection relays detect and respond to faults, and initiate control actions,
+
+40
+00:02:32,578 --> 00:02:37,501
+so that power interruption is minimal and damage to primary equipment is minimized.
+
+41
+00:02:37,802 --> 00:02:42,784
+A relay monitors power system parameters, such as current, voltage, and frequency.
+
+42
+00:02:43,084 --> 00:02:47,732
+If a measured input goes outside its preset range, the relay triggers an alarm,
+
+43
+00:02:47,732 --> 00:02:50,673
+or initiates a trip signal to the circuit breaker.
+
+44
+00:02:50,973 --> 00:02:55,731
+Relays respond to abnormal conditions such as short circuit, open circuit,
+
+45
+00:02:55,731 --> 00:02:58,046
+overloading, and reverse power flow.
+
+46
+00:02:59,346 --> 00:03:01,524
+On its own, a relay is not enough.
+
+47
+00:03:01,524 --> 00:03:06,072
+It is connected to current and voltage transformers, time delay relays,
+
+48
+00:03:06,072 --> 00:03:11,262
+auxiliary relays, DC secondary circuits, trip circuits, auxiliary wiring, fascia,
+
+49
+00:03:11,262 --> 00:03:15,426
+and tripping relays. Together, these make up a protection scheme.
+
+50
+00:03:16,726 --> 00:03:20,716
+Four types of relays are used in the TNB distribution system.
+
+51
+00:03:21,016 --> 00:03:22,733
+Electromechanical relays.
+
+52
+00:03:23,033 --> 00:03:24,823
+Electronic, or static relays.
+
+53
+00:03:25,123 --> 00:03:26,326
+Numerical relays.
+
+54
+00:03:26,626 --> 00:03:29,650
+And Intelligent Electronic Devices, or IEDs,
+
+55
+00:03:29,650 --> 00:03:32,879
+which combine protection and control functions.
+
+56
+00:03:34,179 --> 00:03:38,553
+Each relay type places a different burden on its supply. Typical values are:
+
+57
+00:03:38,853 --> 00:03:41,405
+five VA for electromechanical relays,
+
+58
+00:03:41,705 --> 00:03:43,387
+two VA for static relays,
+
+59
+00:03:43,687 --> 00:03:46,997
+and only zero point five VA for numerical relays.
+
+60
+00:03:48,297 --> 00:03:52,235
+Take note: how burden affects settings depends on relay technology.
+
+61
+00:03:52,535 --> 00:03:54,381
+For electromechanical relays,
+
+62
+00:03:54,381 --> 00:03:58,647
+the earth fault element is generally similar to the phase elements,
+
+63
+00:03:58,647 --> 00:04:03,295
+with similar VA consumption at setting. But because of its lower setting,
+
+64
+00:04:03,295 --> 00:04:07,179
+it imposes a far higher burden at nominal, or rated, current.
+
+65
+00:04:07,479 --> 00:04:10,051
+For static, digital, or numerical relays,
+
+66
+00:04:10,051 --> 00:04:14,819
+check that the variation of input burden with current is sufficiently small.
+
+67
+00:04:14,819 --> 00:04:17,328
+Otherwise, substantial errors may occur,
+
+68
+00:04:17,328 --> 00:04:21,782
+and the setting procedure must follow that of electromechanical relays.
+
+69
+00:04:23,082 --> 00:04:27,191
+Electromechanical relays are constructed with electrical, magnetic,
+
+70
+00:04:27,191 --> 00:04:31,545
+and mechanical components, with an operating coil and various contacts.
+
+71
+00:04:31,845 --> 00:04:33,781
+They are very robust and reliable.
+
+72
+00:04:34,081 --> 00:04:38,547
+But they have limitations. First, demagnetizing problems due to aging.
+
+73
+00:04:38,847 --> 00:04:42,523
+Second, limited functionality compared to numerical relays.
+
+74
+00:04:42,823 --> 00:04:46,439
+Shown here are two examples in TNB Distribution Division:
+
+75
+00:04:46,439 --> 00:04:50,880
+an overcurrent and earth fault relay, and a standby earth fault relay.
+
+76
+00:04:52,180 --> 00:04:53,837
+Let's look at the main components.
+
+77
+00:04:54,137 --> 00:04:59,357
+Current flowing through the coils on the upper and lower poles produces torque on the metal disk.
+
+78
+00:04:59,657 --> 00:05:02,022
+A spring provides the restraining force,
+
+79
+00:05:02,022 --> 00:05:05,571
+normally holding the disk at rest against a mechanical stop.
+
+80
+00:05:05,870 --> 00:05:09,095
+The pickup point is adjusted by selecting the current tap.
+
+81
+00:05:09,395 --> 00:05:12,317
+And the time dial sets the stop position of the disk,
+
+82
+00:05:12,317 --> 00:05:16,288
+and therefore the travel distance between the moving and fixed contacts.
+
+83
+00:05:17,588 --> 00:05:20,136
+Static relays, with no or few moving parts,
+
+84
+00:05:20,136 --> 00:05:23,513
+became practical with the introduction of the transistor.
+
+85
+00:05:23,813 --> 00:05:27,325
+They offer higher sensitivity than electromechanical relays,
+
+86
+00:05:27,325 --> 00:05:31,890
+because the power to operate the output contacts comes from a separate supply,
+
+87
+00:05:31,890 --> 00:05:33,587
+not from the signal circuits.
+
+88
+00:05:33,887 --> 00:05:36,220
+They eliminate or reduce contact bounce.
+
+89
+00:05:36,520 --> 00:05:39,225
+They provide fast operation, and low maintenance.
+
+90
+00:05:39,525 --> 00:05:42,832
+And they can provide multifunctional protection characteristics.
+
+91
+00:05:44,132 --> 00:05:49,073
+Numerical relays are microprocessor based, and are the latest relays on the market.
+
+92
+00:05:49,073 --> 00:05:50,858
+They offer many more features.
+
+93
+00:05:51,158 --> 00:05:55,078
+Multiple protection functions, such as overcurrent and earth fault,
+
+94
+00:05:55,078 --> 00:05:57,301
+standby earth fault, and auto reclose.
+
+95
+00:05:57,601 --> 00:06:00,773
+Local and remote relay setting and configuration.
+
+96
+00:06:01,073 --> 00:06:03,858
+Event recording, stored in non-volatile memory.
+
+97
+00:06:04,158 --> 00:06:09,058
+Protection group settings, with password protection to prevent unauthorized access.
+
+98
+00:06:09,358 --> 00:06:13,674
+Fault disturbance waveforms, or oscillographs, for easier fault analysis.
+
+99
+00:06:13,974 --> 00:06:17,897
+Trip circuit supervision, for early detection of a faulty trip circuit.
+
+100
+00:06:18,197 --> 00:06:22,983
+Self supervision, or internal relay fail, for early detection of relay failure.
+
+101
+00:06:23,283 --> 00:06:27,215
+Circuit breaker failure, to raise an alarm or trip the upstream breaker.
+
+102
+00:06:27,515 --> 00:06:30,099
+And auto reclose, for overhead line feeders.
+
+103
+00:06:31,399 --> 00:06:37,348
+Examples used in TNB Distribution Division include a transformer bias differential relay,
+
+104
+00:06:37,648 --> 00:06:39,450
+and an overcurrent earth fault relay.
+
+105
+00:06:40,750 --> 00:06:45,684
+Finally, the relay interrogation tool is used to configure numerical relays,
+
+106
+00:06:45,684 --> 00:06:47,826
+and to extract data for analysis.
+
+107
+00:06:48,126 --> 00:06:51,060
+It consists of software, and a communication cable.
+
+108
+00:06:51,360 --> 00:06:56,260
+Examples of relay software are DIGSI for Siemens, Studio for Schneider,
+
+109
+00:06:56,260 --> 00:06:59,917
+ReyDisp for Reyrolle, and AcSELerator for SEL relays.
+
+110
+00:07:01,217 --> 00:07:02,107
+Let's recap.
+
+111
+00:07:02,407 --> 00:07:07,587
+A protection system safeguards supply, minimizes damage, and keeps personnel safe.
+
+112
+00:07:07,887 --> 00:07:12,224
+It must be selective, sensitive, stable, fast, simple, and economical.
+
+113
+00:07:12,524 --> 00:07:18,211
+The fault isolation system combines the relay, CTs and VTs, the circuit breaker,
+
+114
+00:07:18,211 --> 00:07:19,987
+and a reliable DC supply.
+
+115
+00:07:20,287 --> 00:07:25,874
+Relays have evolved from electromechanical, to static, to numerical relays and IEDs,
+
+116
+00:07:25,874 --> 00:07:28,534
+with lower burden and far more features.
+
+117
+00:07:29,834 --> 00:07:33,769
+In the next episode, we'll look at Chapter Four, Instrument Transformers.
+
+118
+00:07:33,769 --> 00:07:35,008
+Thank you for watching.
+
