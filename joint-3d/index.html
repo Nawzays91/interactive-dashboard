@@ -19,6 +19,8 @@
   .models a:hover { background: #f7f9fb; }
   .models a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   @media (max-width: 560px) { .models a { padding: 6px 6px; font-size: 12px; } header { gap: 4px !important; padding: 0 6px !important; } header .btn { padding: 6px 7px !important; } }
+  .models-sel { display: none; flex: 0 1 auto; min-width: 0; max-width: 260px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-color: #9cc0ff; }
+  @media (max-width: 900px) { .models { display: none; } .models-sel { display: block; } }
   header .grow { flex: 1; }
   .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
   .btn:hover { border-color: #b9c3cf; background: #f7f9fb; }
@@ -104,10 +106,15 @@
 <header>
   <button class="btn mobtog" id="tgLeft">☰<span class="bt"> Steps</span></button>
   <nav class="models" aria-label="Choose a model">
-    <a href="../connector-3d/#connector" data-m="connector" title="Screened separable (plug-on) connector">Connector</a>
-    <a href="../connector-3d/#joint" data-m="joint" class="on" title="Straight-through joint">Joint</a>
-    <a href="../connector-3d/#gis" data-m="gis" title="GIS plug-in termination (inner cone)">GIS plug</a>
+    <a href="../connector-3d/#connector" data-m="connector" title="Screened separable (plug-on) connector, 11 kV 3-core">Screen separable connector 11kV 3C</a>
+    <a href="../connector-3d/#joint" data-m="joint" class="on" title="Straight-through joint, 11 kV 1-core">Straight through Joint 11kV 1C</a>
+    <a href="../connector-3d/#gis" data-m="gis" title="GIS plug-in termination (inner cone), 33 kV 1-core">Plug-In Termination 33kV 1C</a>
   </nav>
+  <select class="btn models-sel" aria-label="Choose a model">
+    <option value="connector">Screen separable connector 11kV 3C</option>
+    <option value="joint" selected>Straight through Joint 11kV 1C</option>
+    <option value="gis">Plug-In Termination 33kV 1C</option>
+  </select>
   <div style="min-width:0" class="ttl">
     <h1>Straight-through joint · 11 kV 1-core XLPE · cold shrink + resin</h1>
     <div class="sub">3M QS1000 92-AG6x2-1 RPM quick splice · IEC 60502-4 · 12 kV U<sub>max</sub> · BIL 95 kV · from the instruction sheet</div>
@@ -940,6 +947,13 @@ document.querySelectorAll('.models a').forEach(a => a.addEventListener('click', 
   if (window.parent === window || a.classList.contains('on')) { if (a.classList.contains('on')) e.preventDefault(); return; }
   e.preventDefault(); window.parent.postMessage({ model: a.dataset.m }, '*');
 }));
+// on narrow screens the same choice is a drop-down
+const msel = document.querySelector('.models-sel');
+msel.onchange = () => {
+  const a = document.querySelector(`.models a[data-m="${msel.value}"]`);
+  if (window.parent === window) location.href = a.href; else window.parent.postMessage({ model: msel.value }, '*');
+  msel.value = document.querySelector('.models a.on').dataset.m;
+};
 </script>
 </body>
 </html>
