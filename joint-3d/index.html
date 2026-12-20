@@ -84,7 +84,7 @@
   .mobtog { display: none; }
   /* tab on the step card's top edge: slide the card down out of the way */
   #stepcard { transition: transform .2s; }
-  #cardTab { position: absolute; top: -23px; right: 40px; width: 56px; height: 23px; padding: 0; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: #fff; color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
+  #cardTab { position: absolute; top: -25px; right: 100px; height: 25px; padding: 0 12px; font-weight: 600; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: #fff; color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
   #cardTab:hover { color: var(--accent); border-color: #9cc0ff; }
   body.nocard #stepcard { transform: translateY(calc(100% + 12px)); }
   /* tabs on the panel edges that hide / show the side panels (desktop) */
@@ -212,7 +212,7 @@
 
 <div id="slicebar"><b style="color:#0b4fc2">◎ Cross section</b><input type="range" id="slicePos" min="0" max="1" step="0.002" aria-label="Cross section position"><span id="slv"></span><button class="btn" id="sliceOff" title="Turn the cross section off">✕</button></div>
 <div id="stepcard">
-  <button id="cardTab" title="Hide the step card">▾</button>
+  <button id="cardTab" title="Hide the step card">▾ Hide</button>
   <div class="body"><div class="t" id="scTitle"></div><ul id="scText"></ul></div>
   <div class="nav">
     <button class="btn primary" id="next">Next ›</button>
@@ -859,7 +859,7 @@ $('tgRight').onclick = () => setInfo(!ui.info);
 setInfo(ui.info);
 
 // tab on the step card: hide / show it
-$('cardTab').onclick = () => { const off = document.body.classList.toggle('nocard'); $('cardTab').textContent = off ? '▴' : '▾'; $('cardTab').title = off ? 'Show the step card' : 'Hide the step card'; };
+$('cardTab').onclick = () => { const off = document.body.classList.toggle('nocard'); $('cardTab').textContent = off ? '▴ Show steps' : '▾ Hide'; $('cardTab').title = off ? 'Show the step card' : 'Hide the step card'; };
 // edge tabs: hide / show the left and right panels
 function setLeftPanel(on) {
   document.body.classList.toggle('noleft', !on);
