@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>11 kV cable accessories · 3D models</title>
+<title>Cable accessories · 3D models</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #e6eaef; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -11,13 +11,14 @@
 </style>
 </head>
 <body>
-<!-- One page, two models: the connector and the joint each run in their own frame.
-     Only the frame on show draws; the other is paused, and the joint loads the first time it is opened. -->
+<!-- One page, three models, each in its own frame.
+     Only the frame on show draws; the others are paused, and each loads the first time it is opened. -->
 <iframe id="connector" title="Screened separable connector, 3D model" class="off"></iframe>
 <iframe id="joint" title="Straight-through joint, 3D model" class="off"></iframe>
+<iframe id="gis" title="GIS plug-in termination, 3D model" class="off"></iframe>
 <script>
-const SRC = { connector: 'connector.html', joint: '../joint-3d/index.html' };
-const TITLE = { connector: 'Screened separable connector · 3D model', joint: 'Straight-through joint · 3D model' };
+const SRC = { connector: 'connector.html', joint: '../joint-3d/index.html', gis: '../gis-3d/index.html' };
+const TITLE = { connector: 'Screened separable connector · 3D model', joint: 'Straight-through joint · 3D model', gis: 'GIS plug-in termination · 3D model' };
 let cur = null;
 function show(m) {
   if (!SRC[m]) m = 'connector';

@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33 kV GIS plug-in termination (inner cone, size 3) – 3D model</title>
+<style>
+  :root { --bg: #eef1f4; --ink: #1d2430; --muted: #5d6878; --line: #dde2e8; --accent: #1f6feb; --accent-soft: #e5efff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  #stage { position: fixed; inset: 0; background: radial-gradient(ellipse at 60% 35%, #ffffff 0%, #e6eaef 55%, #d3d9e0 100%); }
+  #stage canvas { display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); z-index: 20; backdrop-filter: blur(6px); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .models { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .models a { padding: 6px 10px; font-size: 13px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .models a + a { border-left: 1px solid var(--line); }
+  .models a:hover { background: #f7f9fb; }
+  .models a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  @media (max-width: 560px) { .models a { padding: 6px 6px; font-size: 12px; } header { gap: 4px !important; padding: 0 6px !important; } header .btn { padding: 6px 7px !important; } }
+  header .grow { flex: 1; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #b9c3cf; background: #f7f9fb; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.on { background: var(--accent-soft); border-color: #9cc0ff; color: #0b4fc2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  select.btn { padding: 5px 8px; }
+  aside { position: fixed; top: 52px; bottom: 0; width: 320px; background: rgba(255,255,255,.95); z-index: 10; overflow-y: auto; border-right: 1px solid var(--line); }
+  #left { left: 0; }
+  #right { right: 0; border-right: 0; border-left: 1px solid var(--line); width: 330px; transition: transform .2s; }
+  #right.closed { transform: translateX(100%); }
+  body.noinfo #stepcard { right: 14px; }
+  .sec { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .sec h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 650; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .row + .row { margin-top: 6px; }
+  label.sl { display: flex; align-items: center; gap: 8px; font-size: 13px; width: 100%; }
+  label.sl input[type=range] { flex: 1; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; align-items: flex-start; }
+  .steps li:hover { background: #f3f6f9; }
+  .steps li.cur { background: var(--accent-soft); color: #0b3f99; font-weight: 600; }
+  .steps li.done .n { background: #d5e6d6; color: #24622a; }
+  .steps .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e8ecf0; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .steps li.cur .n { background: var(--accent); color: #fff; }
+  .parts { list-style: none; margin: 0; padding: 0; }
+  .parts li { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .parts li:hover { background: #f3f6f9; }
+  .parts li.sel { background: var(--accent-soft); }
+  .parts li.absent { color: #a0a8b3; }
+  .parts .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.2); }
+  .parts .nm { flex: 1; }
+  .parts input { margin: 0; }
+  .grp { font-size: 11px; color: var(--muted); margin: 8px 0 2px 6px; text-transform: uppercase; letter-spacing: .05em; }
+  #stepcard { position: fixed; left: 336px; right: 346px; bottom: 14px; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; z-index: 15; box-shadow: 0 6px 24px rgba(20,30,50,.12); display: flex; gap: 12px; align-items: flex-start; }
+  #stepcard .body { flex: 1; min-width: 0; }
+  #stepcard .t { font-weight: 650; font-size: 14px; margin-bottom: 4px; }
+  #stepcard .t .pg { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 6px; }
+  #stepcard ul { margin: 0; padding-left: 18px; font-size: 13px; color: #2d3542; }
+  #stepcard .nav { display: flex; flex-direction: column; gap: 6px; }
+  .dstage { display: inline-block; font-size: 11px; font-weight: 600; color: #0b4fc2; background: var(--accent-soft); border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
+  .info h3 { margin: 0 0 2px; font-size: 16px; }
+  .info .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .info p { margin: 6px 0; font-size: 13px; }
+  .info dl { margin: 8px 0; display: grid; grid-template-columns: 92px 1fr; gap: 4px 8px; font-size: 12.5px; }
+  .info dt { color: var(--muted); }
+  .info dd { margin: 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef2f6; color: var(--muted); margin-right: 4px; }
+  .note { font-size: 12px; color: var(--muted); }
+  .kv { font-size: 12.5px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .kv b { font-weight: 600; }
+  #tip { position: fixed; pointer-events: none; background: rgba(20,26,36,.9); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 30; display: none; white-space: nowrap; }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .lbl { position: absolute; transform: translate(0, -50%); display: flex; align-items: center; font-size: 11.5px; white-space: nowrap; }
+  .lbl span { background: rgba(255,255,255,.9); border: 1px solid #cfd6de; padding: 1px 6px; border-radius: 5px; color: #1d2430; }
+  .dim { position: absolute; transform: translate(-50%, -50%); background: #fff7e6; border: 1px solid #f0b75a; color: #7a4a00; font-size: 11.5px; font-weight: 650; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .mobtog { display: none; }
+  @media (max-width: 1100px) {
+    #left, #right { width: 300px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.15); }
+    #right { transform: translateX(100%); }
+    #left.open, #right.open { transform: none; }
+    #right.closed { transform: translateX(100%); }
+    #stepcard { left: 10px; right: 10px; bottom: 10px; }
+    .mobtog { display: inline-block; }
+    header { gap: 6px; padding: 0 8px; }
+    header .btn { padding: 6px 9px; }
+    header .ttl { display: none; }
+  }
+  @media (max-width: 560px) { header .bt { display: none; } }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; background: var(--bg); color: var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../connector-3d/vendor/three.module.min.js", "three/addons/": "../connector-3d/vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="loading">Loading 3D model…</div>
+<div id="stage"></div>
+<svg id="leaders" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></svg>
+<div id="labels"></div>
+<div id="tip"></div>
+
+<header>
+  <button class="btn mobtog" id="tgLeft">☰<span class="bt"> Steps</span></button>
+  <nav class="models" aria-label="Choose a model">
+    <a href="../connector-3d/#connector" data-m="connector" title="Screened separable (plug-on) connector">Connector</a>
+    <a href="../connector-3d/#joint" data-m="joint" title="Straight-through joint">Joint</a>
+    <a href="../connector-3d/#gis" data-m="gis" class="on" title="GIS plug-in termination (inner cone)">GIS plug</a>
+  </nav>
+  <div style="min-width:0" class="ttl">
+    <h1>GIS plug-in termination · 19/33 (36) kV 1-core XLPE 630 mm² · copper wire screen</h1>
+    <div class="sub">JUYI JY3#NZ35.630.36.CWS · inner-cone plug, size #3 · screen plug-in connector · from the installation instruction</div>
+  </div>
+  <div class="grow"></div>
+  <button class="btn" id="btnDetach" title="Unplug and take off the next part (press again to go further)">⇤ Take apart</button>
+  <button class="btn primary" id="btnAttach" title="Put back the last part taken off">Put back ⇥</button>
+  <button class="btn on" id="hdrLabels" title="Show or hide the part labels">🏷<span class="bt"> Labels</span></button>
+  <button class="btn on" id="tgRight" title="Show or hide the info panel">ⓘ<span class="bt"> Info</span></button>
+</header>
+
+<aside id="left">
+  <div class="sec">
+    <h2>Cable</h2>
+    <p class="note" style="margin:0">1 core · 630 mm² copper · XLPE · copper wire screen (CWS) · U<sub>o</sub>/U (U<sub>m</sub>) = 19/33 (36) kV · into a size-3 inner-cone GIS bushing</p>
+  </div>
+  <div class="sec">
+    <h2>Installation steps (manual)</h2>
+    <ul class="steps" id="steps"></ul>
+  </div>
+  <div class="sec">
+    <h2>View</h2>
+    <label class="sl">Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0"> <span id="exv">0%</span></label>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="tgSection" title="Cut the termination in half to see inside">✂ Cut-away</button>
+      <button class="btn" id="tgXray" title="Make the outer layers see-through">◌ X-ray</button>
+      <button class="btn on" id="tgLabels">Labels</button>
+      <button class="btn on" id="tgDims">Dimensions</button>
+      <button class="btn on" id="tgAutoCam" title="Move the camera to suit each step">Auto camera</button>
+    </div>
+    <div class="row">
+      <span class="note" style="width:100%">Camera</span>
+      <button class="btn" data-cam="overview">Overview</button>
+      <button class="btn" data-cam="top">Plug-in end</button>
+      <button class="btn" data-cam="cable">Cable prep</button>
+      <button class="btn" data-cam="mid">Screen area</button>
+      <button class="btn" data-cam="earth">Earth lead</button>
+    </div>
+    <div class="row">
+      <span class="note" style="width:100%">Show the path of…</span>
+      <button class="btn" id="hlCurrent">⚡ Current</button>
+      <button class="btn" id="hlEarth">⏚ Screen / earth</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">Drag to rotate · right-drag or two fingers to pan · scroll or pinch to zoom · click a part for details.</p>
+  </div>
+  <div class="sec">
+    <h2>Parts <span style="text-transform:none;letter-spacing:0;font-weight:400">(tick to show / hide)</span></h2>
+    <div id="partlist"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="showAll">Show all</button></div>
+  </div>
+</aside>
+
+<aside id="right">
+  <div class="sec info" id="info"></div>
+  <div class="sec">
+    <h2>Key figures from the manual</h2>
+    <div class="kv" id="figs"></div>
+  </div>
+  <div class="sec note">
+    Cut-back lengths (85, 115, 200, 500, B = 260, 40, 50, 5 mm) and torques follow the manual. Cable layer thicknesses and the shapes of the bushing, housing and adapter are approximate. For learning only: always follow the printed instructions and your safety rules when working on real cables.
+  </div>
+</aside>
+
+<div id="stepcard">
+  <div class="body"><div class="t" id="scTitle"></div><ul id="scText"></ul></div>
+  <div class="nav">
+    <button class="btn primary" id="next">Next ›</button>
+    <button class="btn" id="prev">‹ Back</button>
+    <button class="btn" id="play" title="Play every step in turn">▶ Play all</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const $ = id => document.getElementById(id);
+
+/* ---------------------------------------------------------------- parts (manual JY3#NZ35.630.36.CWS) */
+const PARTS = {
+  contactring: { name: 'Contact ring', group: 'kit', color: '#c9cdd2', mat: 'Tinned copper alloy with spring contact bands',
+    desc: 'Clamped onto the conductor end by two Allen-key screws. Its spring contact bands slide into the bushing contact and carry the full load current into the switchgear.',
+    tip: 'Fit with the 2 Allen-key screws facing up. Tighten starting from the top screw, 20 Nm. Do not use an impact driver.', page: 'p.5 (7.0–7.1)' },
+  supportring: { name: 'Support ring', group: 'kit', color: '#aeb5bd', mat: 'Metal ring',
+    desc: 'Sits on the end of the insulation under the contact ring. It centres the contact ring on the cable and backs up the top of the stress adapter.',
+    tip: 'Rounded edge facing the bottom. Check its bore suits the conductor diameter before starting.', page: 'p.5 (7.0)' },
+  adapter: { name: 'Stress adapter', group: 'kit', color: '#c4c9ce', mat: 'Pre-moulded silicone rubber with a black semi-conductive deflector',
+    desc: 'The part that does the electrical work. Its outer cone matches the inner cone of the GIS bushing, so with grease the two make a void-free insulating interface. The black deflector moulded into its base controls the electric field where the cable’s semi-conductive screen ends (use Cut-away to see it).',
+    tip: 'Clean the insulation, grease the insulation and the bore of the adapter, then push it on until its top is 5 mm below the end of the insulation.', page: 'p.5 (6.0–6.2)' },
+  housing: { name: 'Bell housing', group: 'kit', color: '#b9c0c8', mat: 'Aluminium casting',
+    desc: 'Holds the stress adapter pressed into the bushing cone and bolts to the bushing flange. Being metal and bolted to the earthed switchgear, it keeps the outside of the termination at earth potential.',
+    tip: 'Slide it onto the cable to its lowest position before the stress adapter goes on (5.4). Bolt it to the bushing at 15 Nm: too much torque can damage the bushing.', page: 'p.4–6 (5.4, 8.2)' },
+  cover: { name: 'Silicone bell end cover', group: 'kit', color: '#e07a1c', mat: 'Silicone rubber',
+    desc: 'Seals the gap between the silicone tubing and the bottom of the bell housing, so water cannot get into the termination.',
+    tip: 'Fit on the top of the tubing with a little grease (a temporary layer of PVC tape helps it slide on). After bolting, pull it up over the aluminium bell housing (8.3).', page: 'p.4, 6 (5.1–5.3, 8.3)' },
+  tubing: { name: 'Silicone tubing', group: 'kit', color: '#9aa1a8', mat: 'Silicone rubber tube',
+    desc: 'Covers and seals the screen area: the copper mesh, the tapes, the spring and the folded-back copper wires, keeping moisture away from the screen connection.',
+    tip: 'Install to the dimensions on the sheet (230 mm and 80 mm).', page: 'p.4 (5.0)' },
+  semitape: { name: 'Semi-conductive tape', group: 'kit', color: '#232325', mat: 'Semi-conductive tape',
+    desc: 'Two half-lapped layers over the top edge of the copper mesh, 50 mm long. They build up the insulation screen and give the mesh edge a smooth, screened finish below the stress adapter.',
+    tip: '2 layers, 50 % overlap, 50 mm from the edge of the copper mesh.', page: 'p.4 (4.0)' },
+  blackpvc: { name: 'Black PVC tape', group: 'kit', color: '#1b1b1c', mat: 'PVC tape',
+    desc: 'Three layers over the copper mesh, the mastic band and the spring. They hold everything down and give a smooth surface for the silicone tubing.',
+    tip: '3 layers, starting 40 mm from the top edge of the copper mesh.', page: 'p.3 (3.0)' },
+  mesh: { name: 'Copper mesh', group: 'kit', color: '#c98a4a', mat: 'Tinned copper mesh tape',
+    desc: 'Connects the cable’s semi-conductive screen to the folded-back copper wire screen, so the screen is earthed right up to the stress adapter.',
+    tip: 'Start at B = 260 mm from the cable end and wrap 1 layer, 50 % overlap, down towards the outer sheath.', page: 'p.3 (2.0)' },
+  cfspring: { name: 'Constant force spring', group: 'kit', color: '#d4d8dc', mat: 'Stainless spring steel',
+    desc: 'Clamps the copper mesh onto the folded-back copper wires and keeps the pressure on as the cable heats and cools.',
+    tip: 'Over the mesh, on the folded wires, near the bottom of the mesh.', page: 'p.3 (2.0)' },
+  wmastic: { name: 'Water-tightness mastic', group: 'kit', color: '#2d2d2f', mat: 'Sealing mastic',
+    desc: 'One layer on the outer sheath under the folded-back wires, and a 50 mm band over the mesh above the spring. It stops water from travelling along the screen wires into the termination.',
+    tip: '1 layer on the sheath before folding the wires (1.3), and 1 layer, 50 mm, over the mesh (2.0).', page: 'p.2–3 (1.3, 2.0)' },
+  ptape: { name: 'PVC tape (temporary)', group: 'kit', color: '#3b6fd1', mat: 'PVC tape',
+    desc: 'Two layers round the end of the conductor so the strands do not spread while the other parts are fitted.', tip: 'Remove it before fitting the contact ring (7.0).', page: 'p.2, 5 (1.5, 7.0)' },
+  lug: { name: 'Earth lug 300 mm²', group: 'kit', color: '#d08a52', mat: 'Copper compression lug',
+    desc: 'Compressed onto the gathered copper wires (the earth lead) and bolted to the switchgear earth bar.', tip: 'Arrange and compress the grounding wires, then fit a 300 mm² copper lug or link.', page: 'p.6 (9.0)' },
+  eprtape: { name: 'EPR tape', group: 'kit', color: '#7a3a2a', mat: 'EPR insulating tape',
+    desc: 'Insulates the exposed copper earth lead.', tip: '2 layers, 50 % overlap.', page: 'p.6 (9.1)' },
+  pvcearth: { name: 'Black PVC tape (earth lead)', group: 'kit', color: '#1b1b1c', mat: 'PVC tape',
+    desc: 'Protects the EPR tape on the earth lead.', tip: '2 layers, 50 % overlap, over the EPR tape.', page: 'p.6 (9.1)' },
+  conductor: { name: 'Conductor 630 mm²', group: 'cable', color: '#c8773a', mat: 'Stranded copper',
+    desc: 'Carries the load current. 85 mm is left bare at the top for the contact ring.', page: 'p.2' },
+  insulation: { name: 'XLPE insulation', group: 'cable', color: '#f0ede2', mat: 'Cross-linked polyethylene',
+    desc: '115 mm of bare insulation between the conductor and the semi-conductive screen, chamfered 4 × 45° at the top. The stress adapter grips it, so it must be clean, smooth and the right diameter for the adapter.', page: 'p.2 (1.1, 6.0)' },
+  semicon: { name: 'Semi-conductive screen', group: 'cable', color: '#1b1b1c', mat: 'Semi-conductive polymer layer',
+    desc: 'Removed down to 200 mm from the cable end. Its edge must be straight and smooth, chamfered into the insulation, because the stress adapter’s deflector sits over it.', page: 'p.2 (1.4)' },
+  wires: { name: 'Copper wire screen / earth lead', group: 'cable', color: '#d48a50', mat: 'Copper wires',
+    desc: 'The cable’s metallic screen. After the sheath is cut back, the wires are bent back one by one over the sheath, laid neatly side by side, then gathered into the earth lead.', page: 'p.2, 6 (1.3, 9.0)' },
+  sheath: { name: 'Outer sheath', group: 'cable', color: '#1d1e20', mat: 'PVC/PE jacket',
+    desc: 'Cut back to 500 mm from the cable end and chamfered 4 × 45°. If its outer coating is conductive, sand it off for 300 mm with #80 grit paper (9.2).', page: 'p.2, 6 (1.2, 9.2)' },
+  bushing: { name: 'GIS inner-cone bushing (size 3)', group: 'equip', color: '#b69a6a', mat: 'Cast epoxy resin',
+    desc: 'Part of the switchgear. Its inside is a cone (an “inner cone”) that the stress adapter plugs into. The cable plugs in from below, so no live parts are exposed.', tip: 'Clean the cone and grease it before plugging in (8.0).', page: 'p.1, 6 (8.0–8.2)' },
+  bcontact: { name: 'Bushing contact', group: 'equip', color: '#c38b55', mat: 'Copper',
+    desc: 'The socket at the top of the cone that the contact ring slides into. It connects the cable conductor to the switchgear busbar.', page: 'p.1, 6' },
+  gis: { name: 'GIS enclosure', group: 'equip', color: '#9aa3ad', mat: 'Metal enclosure (earthed)',
+    desc: 'The earthed metal wall of the gas-insulated switchgear that holds the bushing.', page: 'p.6' },
+  offcut: { name: 'Removed during preparation', group: 'off', color: '#e0a070', mat: '—', desc: 'Cable layers cut away to 85 / 200 / 500 mm.', page: 'p.2 (1.1)' },
+};
+const GROUPS = { kit: 'Kit parts', cable: 'Cable', equip: 'Switchgear (GIS)', off: 'Removed in preparation' };
+
+/* ---------------------------------------------------------------- steps */
+const STEPS = [
+  { t: 'Finished termination', pg: 'p.1, 6', cam: 'overview', text: [
+    'A plug-in termination for 19/33 kV 1-core 630 mm² XLPE cable with a copper wire screen, plugged into a size-3 inner-cone GIS bushing.',
+    'Press Next to build it step by step, or Take apart to unplug it and take it apart one part at a time.',
+    'Turn on Cut-away to see inside, or drag Explode to lay the parts out along the cable.'] },
+  { t: 'Straighten and cut the cable', pg: 'p.2 (1.1)', cam: 'cable', text: [
+    'Before starting, check the conductor diameter suits the support ring and the insulation diameter suits the stress adapter.',
+    'Straighten the cable and saw it square.'] },
+  { t: 'Strip the cable', pg: 'p.2 (1.1, 1.2, 1.4)', cam: 'cable', dims: ['d85', 'd115', 'd200', 'd500'], text: [
+    'Cut the outer sheath at 500 mm from the end and chamfer it 4 × 45°.',
+    'Remove the semi-conductive screen down to 200 mm; keep the edge straight and smooth and chamfer it into the insulation without scratching it.',
+    'Remove the insulation for 85 mm and chamfer its end 4 × 45°.'] },
+  { t: 'Mastic and fold back the copper wires', pg: 'p.2 (1.3)', cam: 'mid', text: [
+    'Wrap 1 layer of water-tightness mastic on the outer sheath.',
+    'Bend the copper screen wires back one by one over the sheath and lay them neatly side by side. Gather them below into the earth lead.'] },
+  { t: 'PVC tape on the conductor end', pg: 'p.2 (1.5)', cam: 'top', text: [
+    'Wrap 2 layers of PVC tape round the end of the conductor so the strands do not spread.'] },
+  { t: 'Copper mesh and constant force spring', pg: 'p.3 (2.0)', cam: 'cable', dims: ['dB'], text: [
+    'Starting at B = 260 mm from the cable end, wrap 1 layer of copper mesh, 50 % overlap, down towards the outer sheath.',
+    'Secure it on the folded-back wires with the constant force spring.'] },
+  { t: 'Water-tightness mastic band', pg: 'p.3 (2.0)', cam: 'mid', dims: ['d50m'], text: [
+    'Wrap 1 layer of water-tightness mastic, 50 mm wide, over the mesh above the spring.'] },
+  { t: 'Black PVC tape', pg: 'p.3 (3.0)', cam: 'cable', dims: ['d40'], text: [
+    'Starting 40 mm from the top edge of the copper mesh, wrap 3 layers of black PVC tape over the mesh, the mastic and the spring.'] },
+  { t: 'Semi-conductive tape', pg: 'p.4 (4.0)', cam: 'cable', dims: ['d50t'], text: [
+    'Wrap 2 layers of semi-conductive tape, 50 % overlap, over the edge of the copper mesh for 50 mm, to build up the insulation screen.'] },
+  { t: 'Silicone tubing', pg: 'p.4 (5.0)', cam: 'cable', text: [
+    'Slide the silicone tubing over the cable and install it to the dimensions on the sheet.'] },
+  { t: 'Bell end cover', pg: 'p.4 (5.1–5.3)', cam: 'mid', text: [
+    'Wrap 1 temporary layer of PVC tape on the top of the tubing so the cover slides on easily.',
+    'Smear a little grease on the end of the bell end cover and fit it onto the tubing. Then remove the temporary PVC tape.'] },
+  { t: 'Bell housing to its lowest position', pg: 'p.4 (5.4)', cam: 'cable', text: [
+    'Slide the aluminium bell housing down over the cable to its lowest position, out of the way of the stress adapter.'] },
+  { t: 'Stress adapter', pg: 'p.5 (6.0–6.2)', cam: 'top', dims: ['d5'], text: [
+    'Clean the XLPE insulation with a cleaning tissue.',
+    'Grease the insulation and the inside of the stress adapter.',
+    'Push the adapter on until its top is 5 mm below the end of the insulation.'] },
+  { t: 'Support ring and contact ring', pg: 'p.5 (7.0–7.1)', cam: 'top', text: [
+    'Remove the PVC tape from the conductor end.',
+    'Fit the support ring (rounded edge down), then the contact ring with its 2 Allen-key screws facing up.',
+    'Tighten the screws starting from the top, 20 Nm. No impact driver.'] },
+  { t: 'Plug into the bushing', pg: 'p.6 (8.0–8.2)', cam: 'overview', text: [
+    'Clean the bushing cone and the stress adapter and grease both.',
+    'Line up and push the assembly into the switchgear bushing.',
+    'Bolt the bell housing to the bushing at 15 Nm. Too much torque can damage the bushing.'] },
+  { t: 'Pull up the bell end cover', pg: 'p.6 (8.3)', cam: 'mid', text: [
+    'Pull the bell end cover up and over the bottom of the aluminium bell housing.'] },
+  { t: 'Earth lead', pg: 'p.6 (9.0–9.2)', cam: 'earth', text: [
+    'Arrange and compress the grounding wires and fit a 300 mm² copper lug or link.',
+    'Wrap 2 layers of EPR tape (50 % overlap) over the exposed copper earth lead, then 2 layers of black PVC tape over the EPR.',
+    'If the cable’s outer coating is conductive, remove it for 300 mm with #80 grit sandpaper. Termination complete.'] },
+];
+const LAST = STEPS.length - 1;
+
+// take-apart stages (from the switchgear side inwards)
+const DSTAGES = [
+  { t: 'Termination complete', text: ['Press Take apart to unplug the termination and take it apart one part at a time.'] },
+  { t: 'Earth lead tapes and lug off', text: ['The EPR and black PVC tapes and the 300 mm² lug come off the earth lead.'] },
+  { t: 'Bell end cover off', text: ['The silicone cover is rolled off the bell housing and tubing.'] },
+  { t: 'Unplugged from the bushing', text: ['The 15 Nm bolts are undone and the termination is pulled out of the GIS bushing.'] },
+  { t: 'Contact ring off', text: ['The two Allen-key screws are loosened and the contact ring comes off the conductor.'] },
+  { t: 'Support ring off', text: ['The ring that centred the contact ring and backed up the adapter.'] },
+  { t: 'Stress adapter off', text: ['The silicone cone and its deflector. The cable insulation and screen end can now be seen.'] },
+  { t: 'Bell housing off', text: ['The aluminium housing that held the adapter in the cone.'] },
+  { t: 'Silicone tubing off', text: ['The tube that sealed the screen area.'] },
+  { t: 'Semi-conductive tape off', text: ['The tape that built up the screen over the mesh edge.'] },
+  { t: 'Black PVC tape off', text: ['The 3 layers over the mesh, mastic and spring.'] },
+  { t: 'Mesh, spring and mastic band off', text: ['Only the prepared cable with its folded-back wires is left. To build it again, follow the steps from 5.'] },
+];
+const DMAX = DSTAGES.length - 1;
+const STAGE_OF = { eprtape: 1, pvcearth: 1, lug: 1, cover: 2, bushing: 3, bcontact: 3, gis: 3, contactring: 4, supportring: 5, adapter: 6, housing: 7, tubing: 8, semitape: 9, blackpvc: 10, mesh: 11, cfspring: 11, band: 11 };
+const PEEL = { 1: [170, 0], 2: [-170, -40], 3: [0, 470], 4: [0, 270], 5: [0, 190], 6: [-210, 0], 7: [-400, 0], 8: [230, 0], 9: [330, 0], 10: [-570, 0], 11: [430, 0] };
+
+/* ---------------------------------------------------------------- renderer */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+$('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(600, 1200, 1500); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); fill.position.set(-600, -300, 800); scene.add(fill);
+const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 2, 20000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = true;
+controls.minDistance = 60; controls.maxDistance = 5000;
+const grid = new THREE.GridHelper(4000, 40, 0xaab3bd, 0xcdd3da); grid.position.y = -160; scene.add(grid);
+
+/* ---------------------------------------------------------------- textures */
+function canvasTex(draw, w = 256, h = 256) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function diag(ctx, w, h, n, style, lw, flip) {
+  ctx.save(); if (flip) { ctx.scale(-1, 1); ctx.translate(-w, 0); }
+  ctx.strokeStyle = style; ctx.lineWidth = lw;
+  for (let i = -n; i < 2 * n; i++) { const x = i * w / n; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w, h); ctx.stroke(); }
+  ctx.restore();
+}
+const TEX = {
+  copper: canvasTex((c, w, h) => { c.fillStyle = '#dc9861'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(110,50,15,.55)', 10); diag(c, w, h, 1, 'rgba(255,220,180,.35)', 3); }),
+  strands: canvasTex((c, w, h) => { c.fillStyle = '#c97a3e'; c.fillRect(0, 0, w, h); diag(c, w, h, 4, 'rgba(90,40,10,.6)', 6); diag(c, w, h, 4, 'rgba(255,210,160,.35)', 2); }),
+  vinyl: canvasTex((c, w, h) => { c.fillStyle = '#9a9a9a'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(0,0,0,.7)', 5); }),
+  mesh: canvasTex((c, w, h) => { c.fillStyle = '#f3f3ee'; c.fillRect(0, 0, w, h); diag(c, w, h, 6, 'rgba(120,120,110,.55)', 5); diag(c, w, h, 6, 'rgba(120,120,110,.55)', 5, true); }),
+  sleeve: canvasTex((c, w, h) => { c.fillStyle = '#e2c464'; c.fillRect(0, 0, w, h); diag(c, w, h, 8, 'rgba(120,90,20,.6)', 4); diag(c, w, h, 8, 'rgba(120,90,20,.6)', 4, true); }),
+  envelope: canvasTex((c, w, h) => { c.fillStyle = '#e4e8eb'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(90,100,110,.35)', 4); }),
+  restrict: canvasTex((c, w, h) => { c.fillStyle = '#f6f6f3'; c.fillRect(0, 0, w, h); diag(c, w, h, 2, 'rgba(30,30,30,.85)', 6); diag(c, w, h, 2, 'rgba(30,30,30,.4)', 2); }),
+  wires: canvasTex((c, w, h) => { c.fillStyle = '#c47a40'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(90,40,10,.7)'; c.lineWidth = 6; for (let i = 0; i < 4; i++) { const x = (i + 0.5) * w / 4; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } c.strokeStyle = 'rgba(255,215,170,.45)'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { const x = (i + 0.3) * w / 4; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } }),
+  cmesh: canvasTex((c, w, h) => { c.fillStyle = '#c98a4a'; c.fillRect(0, 0, w, h); diag(c, w, h, 8, 'rgba(90,45,15,.6)', 4); diag(c, w, h, 8, 'rgba(90,45,15,.6)', 4, true); }),
+  semitape: canvasTex((c, w, h) => { c.fillStyle = '#2a2a2c'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(120,120,125,.55)', 5); }),
+  ptape: canvasTex((c, w, h) => { c.fillStyle = '#3b6fd1'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(255,255,255,.7)', 8); }),
+  abraded: canvasTex((c, w, h) => { c.fillStyle = '#55595e'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(200,205,210,.35)'; c.lineWidth = 1; for (let i = 0; i < 160; i++) { const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 18, y + 6); c.stroke(); } }),
+};
+
+/* ---------------------------------------------------------------- materials */
+const secU = { value: 0 };
+const MATS = {
+  conductor: { color: 0xffffff, metal: 0.85, rough: 0.38, cap: '#c27a44', map: 'strands' },
+  xlpe: { color: 0xf0ede2, rough: 0.42, cap: '#ebe5d2' },
+  semi: { color: 0x1b1b1c, rough: 0.6, cap: '#333336' },
+  copper: { color: 0xffffff, metal: 0.65, rough: 0.4, cap: '#cf8a52', map: 'copper' },
+  inner: { color: 0x4a4f56, rough: 0.6, cap: '#5d636b' },
+  sheath: { color: 0x1d1e20, rough: 0.62, cap: '#3a3c40' },
+  abraded: { color: 0xffffff, rough: 0.9, cap: '#3a3c40', map: 'abraded' },
+  connector: { color: 0xc5c9ce, metal: 0.85, rough: 0.33, cap: '#b9bec4' },
+  altape: { color: 0xdfe3e8, metal: 0.95, rough: 0.22, cap: '#c9ced4' },
+  marker: { color: 0xf2c230, rough: 0.5, cap: '#e0b020' },
+  lube: { color: 0xc8202a, rough: 0.2, cap: '#c8202a' },
+  body: { color: 0x26282b, rough: 0.7, cap: '#1c1e21' },
+  bodyIns: { color: 0x5b6670, rough: 0.7, cap: '#7d8995' },
+  electrode: { color: 0x111214, rough: 0.7, cap: '#0d0e10' },
+  hik: { color: 0x8a4a28, rough: 0.7, cap: '#b0643a' },
+  mastic: { color: 0x2a2a2c, rough: 0.95, cap: '#2f2f31' },
+  sleeve: { color: 0xffffff, metal: 0.55, rough: 0.45, cap: '#d6b24a', map: 'sleeve' },
+  spring: { color: 0xd4d8dc, metal: 0.9, rough: 0.22, cap: '#c9cdd2' },
+  vinyl: { color: 0x2a2a2a, rough: 0.5, cap: '#2a2a2a', map: 'vinyl' },
+  spacer: { color: 0xffffff, rough: 0.9, cap: '#d8d8d0', map: 'mesh' },
+  resin: { color: 0xc98d3a, rough: 0.35, cap: '#c98d3a' },
+  envelope: { color: 0xffffff, rough: 0.4, cap: '#c4cbd1', map: 'envelope' },
+  restrict: { color: 0xffffff, rough: 0.55, cap: '#e8e8e4', map: 'restrict' },
+  valve: { color: 0x7d848c, rough: 0.45, cap: '#7d848c' },
+  spiral: { color: 0xf5f5f2, rough: 0.5, cap: '#f0f0ea' },
+  wires: { color: 0xffffff, metal: 0.6, rough: 0.4, cap: '#cf8a52', map: 'wires' },
+  mesh: { color: 0xffffff, metal: 0.55, rough: 0.45, cap: '#c98a4a', map: 'cmesh' },
+  semitape: { color: 0xffffff, rough: 0.7, cap: '#2a2a2c', map: 'semitape' },
+  ptape: { color: 0xffffff, rough: 0.5, cap: '#3b6fd1', map: 'ptape' },
+  tubing: { color: 0x9aa1a8, rough: 0.75, cap: '#8d949b' },
+  cover: { color: 0xe07a1c, rough: 0.6, cap: '#d06a10' },
+  alu: { color: 0xb9c0c8, metal: 0.8, rough: 0.35, cap: '#aab2bb' },
+  steel: { color: 0xa9afb6, metal: 0.9, rough: 0.3, cap: '#9aa0a8' },
+  contact: { color: 0xd3d6da, metal: 0.95, rough: 0.2, cap: '#c4c8cd' },
+  adapter: { color: 0x9ea6ae, rough: 0.65, cap: '#a3abb3' },
+  deflector: { color: 0x151517, rough: 0.7, cap: '#121214' },
+  epoxy: { color: 0xb69a6a, rough: 0.45, cap: '#c8ad7c' },
+  bcontact: { color: 0xc38b55, metal: 0.85, rough: 0.35, cap: '#c38b55' },
+  gis: { color: 0x9aa3ad, metal: 0.6, rough: 0.45, cap: '#8f98a2' },
+  epr: { color: 0x7a3a2a, rough: 0.6, cap: '#7a3a2a' },
+  lug: { color: 0xd08a52, metal: 0.85, rough: 0.35, cap: '#d08a52' },
+};
+const hexToVec = h => { if (h.length === 4) h = '#' + [...h.slice(1)].map(c => c + c).join(''); const n = parseInt(h.slice(1), 16); return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+function makeMat(key) {
+  const d = MATS[key];
+  const m = new THREE.MeshStandardMaterial({ color: d.color, metalness: d.metal ?? 0, roughness: d.rough ?? 0.6, side: THREE.DoubleSide });
+  if (d.map) m.map = TEX[d.map];
+  const cap = hexToVec(d.cap);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSection = secU; sh.uniforms.uCap = { value: cap };
+    sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position;');
+    sh.fragmentShader = 'varying vec3 vObj; uniform float uSection; uniform vec3 uCap;\n' + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uSection > 0.5 && vObj.z > 0.0) discard;\n')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing && uSection > 0.5) { float hh = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.4 ? 0.8 : 1.0; gl_FragColor = vec4(uCap * hh, gl_FragColor.a); }');
+  };
+  m.customProgramCacheKey = () => 'g-' + key;
+  return m;
+}
+
+/* ---------------------------------------------------------------- geometry helpers */
+// Solid of revolution about the Y axis (the cable stands upright). poly: counter-clockwise [r, y] points; a 3rd value true = smooth point.
+function revolve(poly, { seg = 64, period = 0 } = {}) {
+  const pts = poly.map(p => ({ r: p[0], y: p[1], s: !!p[2] }));
+  const n = pts.length, strips = [];
+  let start = pts.findIndex(p => !p.s); if (start < 0) start = 0;
+  let cur = [pts[start]];
+  for (let k = 1; k <= n; k++) { const p = pts[(start + k) % n]; cur.push(p); if (!p.s || k === n) { strips.push(cur); cur = [p]; } }
+  const geos = strips.filter(s => s.length > 1).map(s => {
+    const g = new THREE.LatheGeometry(s.map(p => new THREE.Vector2(p.r, p.y)), seg);
+    if (period) {
+      let len = 0, rmax = 0;
+      for (let i = 1; i < s.length; i++) len += Math.hypot(s[i].r - s[i - 1].r, s[i].y - s[i - 1].y);
+      s.forEach(p => rmax = Math.max(rmax, p.r));
+      const uRep = Math.max(1, Math.round(2 * Math.PI * rmax / period)), vRep = len / period;
+      const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uRep, uv.getY(i) * vRep);
+    }
+    return g;
+  });
+  const g = mergeGeometries(geos); geos.forEach(x => x.dispose());
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+const ringX = (r0, r1, x0, x1) => [[r0, x0], [r1, x0], [r1, x1], [r0, x1]];
+// shell between inner(x) and outer(x), x0 < x1
+function shell(x0, x1, inner, outer, step = 2, opts) {
+  const raw = []; for (let x = x0; x < x1; x += step) raw.push(x); raw.push(x1);
+  // drop samples that lie on a straight line between their neighbours (long plain cable runs need only their ends)
+  const xs = [raw[0]], tol = 0.04;
+  const off = (a, b, x) => { const t = (x - a) / (b - a); return Math.max(Math.abs(inner(x) - (inner(a) + (inner(b) - inner(a)) * t)), Math.abs(outer(x) - (outer(a) + (outer(b) - outer(a)) * t))); };
+  for (let i = 1; i < raw.length - 1; i++) {
+    const a = xs[xs.length - 1], b = raw[i + 1];
+    let need = false; for (let j = raw.indexOf(a) + 1; j <= i && !need; j++) need = off(a, b, raw[j]) > tol;
+    if (need) xs.push(raw[i]);
+  }
+  xs.push(raw[raw.length - 1]);
+  const n = xs.length, poly = [[inner(xs[0]), xs[0]], [outer(xs[0]), xs[0]]];
+  for (let i = 1; i < n - 1; i++) poly.push([outer(xs[i]), xs[i], true]);
+  poly.push([outer(xs[n - 1]), xs[n - 1]], [inner(xs[n - 1]), xs[n - 1]]);
+  for (let i = n - 2; i >= 1; i--) poly.push([inner(xs[i]), xs[i], true]);
+  return revolve(poly, opts);
+}
+const lookup = arr => a => { a = Math.abs(a); const i = Math.floor(a), f = a - i; const g = k => arr[Math.min(arr.length - 1, k)]; return g(i) * (1 - f) + g(i + 1) * f; };
+const at = (arr, i) => arr[Math.min(arr.length - 1, Math.abs(i))];
+const maxF = (arr, w) => arr.map((_, i) => { let m = -1e9; for (let k = -w; k <= w; k++) m = Math.max(m, at(arr, i + k)); return m; });
+const blur = (arr, w) => arr.map((_, i) => { let s = 0; for (let k = -w; k <= w; k++) s += at(arr, i + k); return s / (2 * w + 1); });
+
+/* ---------------------------------------------------------------- scene */
+const root = new THREE.Group(); scene.add(root);
+const PATHS = { current: new Set(['conductor', 'contactring', 'bcontact']), earth: new Set(['semicon', 'semitape', 'mesh', 'cfspring', 'wires', 'lug', 'housing', 'gis']) };
+const XRAY_HIDE = new Set(['bodyIns']);
+const XRAY = new Set(['bushing', 'gis', 'housing', 'cover', 'tubing', 'adapter', 'blackpvc', 'semitape', 'mesh', 'wmastic', 'cfspring', 'eprtape', 'pvcearth', 'supportring']);
+let pieces = [], DIMS = {}, G = {};
+
+function add(geo, matKey, part, o = {}) {
+  const mesh = new THREE.Mesh(geo, makeMat(matKey));
+  if (o.pos) mesh.position.copy(o.pos);
+  root.add(mesh);
+  const pc = { mesh, part, stagePart: o.stagePart || part, inAt: o.inAt ?? 1, outAt: o.outAt ?? 99, onlyAt: o.onlyAt,
+    entry: o.entry || V3(), exit: o.exit || null, explode: V3(0, o.ex || 0, 0), dIn: o.dIn || 0, dOut: o.dOut || 0, moves: o.moves || null,
+    base: mesh.position.clone(), off: V3(), op: 1, shown: true, anchor: o.anchor || null,
+    xray: XRAY_HIDE.has(matKey) ? 0 : (XRAY.has(part) || (part === 'wmastic')) ? 0.15 : 1,
+    paths: new Set(Object.keys(PATHS).filter(k => PATHS[k].has(part))) };
+  mesh.userData.piece = pc; pieces.push(pc); return pc;
+}
+
+function build() {
+  // y is up; y = 0 is the cut end of the cable, d = depth below it
+  const D = 1050;
+  const rc = 15, ri = 25, rs = 26.2, rw = 27.4, ro = 31;
+  const arr = f => Array.from({ length: D + 11 }, (_, d) => f(d));
+  const base = arr(d => d < 85 ? rc : d < 200 ? ri : d < 500 ? rs : ro);
+  const wiresI = arr(d => d >= 500 && d <= 760 ? (d >= 503 && d <= 542 ? ro + 1.5 : ro) : 0);
+  const wiresO = wiresI.map(v => v ? v + 1.6 : 0);
+  const mb = arr(d => Math.max(base[d], wiresO[d]));
+  const meshI = blur(mb, 4).map((v, d) => Math.max(v, mb[d]) + 0.1), meshO = meshI.map(v => v + 1.2);
+  const springO = arr(d => d >= 580 && d <= 596 ? meshO[d] + 1.6 : 0);
+  const bandO = arr(d => d >= 530 && d <= 575 ? meshO[d] + 3 : 0);
+  const pb = arr(d => Math.max(meshO[d], springO[d], bandO[d]));
+  const pvcI = blur(maxF(pb, 4), 6).map((v, d) => Math.max(v, pb[d]) + 0.1), pvcO = pvcI.map(v => v + 1.5);
+  const stI = arr(d => d < 260 ? rs + 0.05 : d < 300 ? meshO[d] + 0.05 : pvcO[d] + 0.05);
+  const stO = blur(maxF(stI, 3), 3).map((v, d) => Math.max(v, stI[d]) + 1.8);
+  const tb = arr(d => d <= 600 ? pvcO[d] : Math.max(base[d], wiresO[d]));
+  const tubI = blur(maxF(tb, 8), 10).map((v, d) => Math.max(v, tb[d]) + 0.1), tubO = tubI.map(v => v + 4);
+  const L = { wiresI: lookup(wiresI), wiresO: lookup(wiresO), meshI: lookup(meshI), meshO: lookup(meshO), springO: lookup(springO), bandO: lookup(bandO),
+    pvcI: lookup(pvcI), pvcO: lookup(pvcO), stI: lookup(stI), stO: lookup(stO), tubI: lookup(tubI), tubO: lookup(tubO), base: lookup(base) };
+  G = { rc, ri, rs, ro, L };
+
+  // ---- cable
+  add(revolve(ringX(0, rc, -D, 0), { period: 6 }), 'conductor', 'conductor', { anchor: V3(rc, -40, 0) });
+  add(revolve([[rc, -D], [ri, -D], [ri, -89], [ri - 4, -85], [rc, -85]]), 'xlpe', 'insulation', { anchor: V3(ri, -150, 0) });
+  add(revolve([[ri, -D], [rs, -D], [rs, -206], [ri, -200]]), 'semi', 'semicon', { anchor: V3(rs, -230, 0) });
+  add(revolve(ringX(rs, rw, -D, -500), { period: 4 }), 'wires', 'wires');
+  add(revolve([[rw, -D], [ro, -D], [ro, -503.6], [rw, -500]]), 'sheath', 'sheath', { anchor: V3(ro, -880, 0) });
+  // offcuts (removed at step 2, outer first) and the wires standing up before they are folded back
+  const offc = (poly, mat, k, o = {}) => add(revolve(poly, o), mat, 'offcut', { outAt: 2, entry: V3(0, 260 + k * 60, 0), dOut: k * 0.3 });
+  offc(ringX(rw, ro, -500, 0), 'sheath', 0); offc(ringX(rs, rw, -240, 0), 'wires', 1, { period: 4 }); offc(ringX(ri, rs, -200, 0), 'semi', 2); offc(ringX(rc, ri, -85, 0), 'xlpe', 3);
+  add(revolve(ringX(rs, rw, -500, -240), { period: 4 }), 'wires', 'wires', { outAt: 3, dOut: 0.3 });
+  // water-tightness mastic on the sheath, folded-back wires and the earth lead
+  add(revolve(ringX(ro, ro + 1.5, -542, -503)), 'mastic', 'wmastic', { inAt: 3, anchor: V3(ro + 1.5, -520, 0) });
+  add(shell(-760, -500, y => L.wiresI(y), y => L.wiresO(y), 2, { period: 4 }), 'wires', 'wires', { inAt: 3, dIn: 0.5, anchor: V3(L.wiresO(700), -700, 0) });
+  add(revolve([[rs, -503], [rw, -499], [ro + 1.6, -499], [ro + 1.6, -501], [rw + 0.5, -503]]), 'wires', 'wires', { inAt: 3, dIn: 0.5 });
+  const leadC = new THREE.CatmullRomCurve3([V3(ro + 0.8, -755, 0), V3(ro + 4, -790, 0), V3(70, -830, 0), V3(140, -870, 0), V3(160, -930, 0), V3(160, -1000, 0)]);
+  add(new THREE.TubeGeometry(leadC, 60, 8, 14), 'wires', 'wires', { inAt: 3, dIn: 0.7 });
+  const subC = new THREE.CatmullRomCurve3(leadC.getSpacedPoints(60).slice(14, 52));
+  add(new THREE.TubeGeometry(subC, 50, 9.4, 14), 'epr', 'eprtape', { inAt: 16, anchor: V3(115, -850, 0) });
+  const subC2 = new THREE.CatmullRomCurve3(leadC.getSpacedPoints(60).slice(16, 50));
+  add(new THREE.TubeGeometry(subC2, 50, 10.6, 14), 'vinyl', 'pvcearth', { inAt: 16, dIn: 0.6, anchor: V3(165, -950, 0) });
+  const lugG = mergeGeometries([new THREE.CylinderGeometry(11, 11, 50, 20).translate(160, -1020, 0), new THREE.BoxGeometry(34, 60, 7).translate(160, -1072, 0)]);
+  add(lugG, 'lug', 'lug', { inAt: 16, entry: V3(0, -120, 0), anchor: V3(177, -1070, 0) });
+  // temporary PVC tape on the conductor end
+  add(revolve(ringX(rc, rc + 1, -16, -1), { period: 5 }), 'ptape', 'ptape', { inAt: 4, outAt: 13, anchor: V3(rc + 1, -8, 0) });
+
+  // ---- screen area: mesh, spring, mastic band, black PVC, semi-conductive tape, tubing
+  add(shell(-600, -260, y => L.meshI(y), y => L.meshO(y), 2, { period: 7 }), 'mesh', 'mesh', { inAt: 5, anchor: V3(L.meshO(400), -400, 0) });
+  add(shell(-596, -580, y => L.meshO(y), y => L.springO(y), 1), 'spring', 'cfspring', { inAt: 5, dIn: 0.8, entry: V3(0, 0, 80), anchor: V3(L.springO(588), -588, 0) });
+  add(shell(-575, -530, y => L.meshO(y), y => L.bandO(y), 1), 'mastic', 'wmastic', { stagePart: 'band', inAt: 6 });
+  add(shell(-600, -300, y => L.pvcI(y), y => L.pvcO(y), 2, { period: 14 }), 'vinyl', 'blackpvc', { inAt: 7, anchor: V3(L.pvcO(450), -450, 0) });
+  add(shell(-305, -255, y => L.stI(y), y => L.stO(y), 1, { period: 10 }), 'semitape', 'semitape', { inAt: 8, anchor: V3(L.stO(280), -280, 0) });
+  add(shell(-700, -360, y => L.tubI(y), y => L.tubO(y), 2), 'tubing', 'tubing', { inAt: 9, entry: V3(0, 300, 0), anchor: V3(L.tubO(560), -560, 0) });
+
+  // ---- bell end cover: on the tubing (steps 10–14), pulled up over the housing at step 15
+  const ci = L.tubO(390) + 0.1;
+  add(revolve([[ci, -412], [46, -412], [47, -406, true], [47, -351, true], [46, -345], [42.3, -345], [42.3, -368], [ci, -370]]), 'cover', 'cover',
+    { inAt: 10, entry: V3(0, 300, 0), moves: [[10, V3(0, -70, 0)], [15, V3()]], anchor: V3(47, -380, 0), ex: -30 });
+
+  // ---- bell housing (parked low at steps 11–13, then bolted to the bushing)
+  const hMoves = [[11, V3(0, -50, 0)], [14, V3()]];
+  add(revolve([[37, -362], [42, -362], [42, -302], [58, -282, true], [58, -192], [80, -190], [80, -175], [48, -175], [48, -186], [37, -188]]), 'alu', 'housing',
+    { inAt: 11, entry: V3(0, 380, 0), moves: hMoves, anchor: V3(58, -240, 0), ex: 70 });
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(a) * 68, z = Math.sin(a) * 68;
+    const g = mergeGeometries([new THREE.CylinderGeometry(4, 4, 50, 10).translate(x, -175, z), new THREE.CylinderGeometry(7.5, 7.5, 7, 6).translate(x, -194, z)]);
+    add(g, 'steel', 'housing', { inAt: 11, entry: V3(0, 380, 0), moves: hMoves, ex: 70 });
+  }
+
+  // ---- stress adapter with its moulded deflector
+  add(revolve([[rs + 0.2, -255], [33, -255], [36, -251, true], [36, -181], [47, -177], [31, -90], [ri + 0.2, -90], [ri + 0.2, -199], [rs + 0.2, -201]]), 'adapter', 'adapter',
+    { inAt: 12, entry: V3(0, 260, 0), anchor: V3(40, -140, 0), ex: 170 });
+  add(shell(-254, -168, y => L.base(y) + 0.35, y => { const d = -y; return d < 186 ? L.base(y) + 0.35 + 4.5 * Math.sin(Math.min(1, (d - 168) / 18) * Math.PI / 2) : Math.min(33.5, rs + 5); }, 1), 'deflector', 'adapter',
+    { inAt: 12, entry: V3(0, 260, 0), ex: 170 });
+
+  // ---- support ring and contact ring
+  add(revolve([[rc + 0.3, -86], [27, -86], [30, -83, true], [30, -78], [rc + 0.3, -78]]), 'steel', 'supportring', { inAt: 13, entry: V3(0, 160, 0), anchor: V3(30, -81, 0), ex: 250 });
+  const cr = [revolve(ringX(rc + 0.2, 22.5, -76, -6))];
+  [-20, -58].forEach(y => cr.push(revolve(ringX(22.4, 24, y - 4, y + 4), { seg: 48 })));
+  [-32, -46].forEach(y => cr.push(new THREE.CylinderGeometry(3.2, 3.2, 5, 8).rotateZ(Math.PI / 2).translate(23.5, y, 0)));
+  add(mergeGeometries(cr.map(g => g.index ? g.toNonIndexed() : g)), 'contact', 'contactring', { inAt: 13, dIn: 0.4, entry: V3(0, 160, 0), anchor: V3(24, -40, 0), ex: 330 });
+
+  // ---- switchgear: enclosure wall, inner-cone bushing, bushing contact (waits above until step 14)
+  const bMoves = [[1, V3(0, 460, 0)], [14, V3()]], bo = { inAt: 1, entry: V3(0, 800, 0), moves: bMoves, ex: 520 };
+  add(revolve([[47.5, -175], [96, -175], [96, -161], [86, -155], [72, 60, true], [66, 72], [28, 72], [28, -95], [31.5, -95]]), 'epoxy', 'bushing', { ...bo, anchor: V3(84, -60, 0) });
+  add(revolve(ringX(23, 28, -95, 72)), 'bcontact', 'bcontact', { ...bo, anchor: V3(28, 30, 0) });
+  add(revolve([[0, 64], [23, 64], [23, 72], [14, 72], [14, 150], [0, 150]]), 'bcontact', 'bcontact', bo);
+  const plate = new THREE.Shape(); plate.moveTo(-200, -150); plate.lineTo(200, -150); plate.lineTo(200, 150); plate.lineTo(-200, 150); plate.lineTo(-200, -150);
+  const hole = new THREE.Path(); hole.absarc(0, 0, 97, 0, Math.PI * 2, true); plate.holes.push(hole);
+  const pg = new THREE.ExtrudeGeometry(plate, { depth: 14, bevelEnabled: false, curveSegments: 48 }); pg.rotateX(-Math.PI / 2); pg.translate(0, -175, 0);
+  add(pg, 'gis', 'gis', { ...bo, anchor: V3(190, -168, 0) });
+
+  grid.position.y = -D;
+
+  // ---- dimension lines (left of the cable)
+  const dim = (k, d0, d1, lvl, txt) => {
+    const x = -(44 + lvl * 26);
+    const pts = [V3(x, -d0, 0), V3(x, -d1, 0), V3(x - 6, -d0, 0), V3(x + 6, -d0, 0), V3(x - 6, -d1, 0), V3(x + 6, -d1, 0)];
+    const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), dimMat); line.renderOrder = 10; line.visible = false; root.add(line);
+    const el = document.createElement('div'); el.className = 'dim'; el.textContent = txt; el.style.display = 'none'; labelsEl.appendChild(el);
+    DIMS[k] = { line, el, mid: V3(x, -(d0 + d1) / 2, 0) };
+  };
+  dim('d85', 0, 85, 0, '85'); dim('d115', 85, 200, 0, '115'); dim('d200', 0, 200, 1, '200'); dim('d500', 0, 500, 2, '500');
+  dim('dB', 0, 260, 0, 'B = 260'); dim('d50m', 525, 575, 0, '50'); dim('d40', 260, 300, 0, '40'); dim('d50t', 255, 305, 0, '50'); dim('d5', 85, 90, 0, '5');
+}
+
+/* ---------------------------------------------------------------- state & animation */
+const ui = { step: 0, dstage: 0, section: false, xray: false, labels: true, dims: true, autoCam: true, hidden: new Set(), isolate: null, selected: null, hl: null };
+
+const stepOf = s => (s === 0 ? LAST : s);
+const installed = (pc, s) => pc.onlyAt ? s === pc.onlyAt : (pc.inAt <= stepOf(s) && stepOf(s) < pc.outAt);
+const explodeU = { v: 0 };
+const peelVec = st => V3(PEEL[st][0], PEEL[st][1], 0);
+const restOff = (pc, k) => { let v = V3(); if (pc.moves) for (const [st, o] of pc.moves) if (k >= st) v = o; return v; };
+const tweens = []; let now = performance.now() / 1000;
+function tween(obj, key, to, dur, delay = 0, done) {
+  for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj && tweens[i].key === key) tweens.splice(i, 1);
+  tweens.push({ obj, key, to, dur, start: now + delay, from: null, done });
+}
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function runTweens() {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i]; if (now < tw.start) continue;
+    if (tw.from === null) tw.from = tw.obj[tw.key];
+    const t = tw.dur > 0 ? Math.min(1, (now - tw.start) / tw.dur) : 1;
+    tw.obj[tw.key] = tw.from + (tw.to - tw.from) * ease(t);
+    if (t >= 1) { tweens.splice(i, 1); tw.done && tw.done(); }
+  }
+}
+let prevStage = 0;
+function applyState(animate = true) {
+  const s = ui.step, k = stepOf(s), ds = k === LAST ? ui.dstage : 0, from = k === LAST ? prevStage : 0;
+  const sdelay = st => !st ? 0 : ds > from ? (st > from && st <= ds ? (st - from - 1) * 0.6 : 0) : (st > ds && st <= from ? (from - st) * 0.6 : 0);
+  pieces.forEach(pc => {
+    const inst = installed(pc, s), d = animate ? 1.1 : 0, st = STAGE_OF[pc.stagePart];
+    let tgt = inst ? (st && ds >= st ? peelVec(st) : restOff(pc, k)) : (pc.exit && pc.shown ? pc.exit : pc.entry);
+    const delay = animate ? (inst ? pc.dIn : pc.dOut) + sdelay(st) : 0;
+    if (inst && !pc.shown) { pc.off.copy(pc.entry); pc.op = 0; pc.shown = true; }
+    if (inst) { ['x', 'y', 'z'].forEach(a => tween(pc.off, a, tgt[a], d, delay)); tween(pc, 'op', 1, d * 0.6, delay); }
+    else if (pc.shown) { ['x', 'y', 'z'].forEach(a => tween(pc.off, a, tgt[a], d, delay)); tween(pc, 'op', 0, d, delay + (pc.exit ? d * 0.4 : 0), () => { pc.shown = false; }); }
+  });
+  prevStage = ds;
+}
+function syncPieces() {
+  pieces.forEach(pc => {
+    let vis = pc.shown && !ui.hidden.has(pc.part) && (!ui.isolate || ui.isolate === pc.part);
+    const xr = ui.xray ? pc.xray : 1;
+    pc.mesh.visible = vis && pc.op > 0.01 && xr > 0;
+    pc.mesh.position.copy(pc.base).add(pc.off).addScaledVector(pc.explode, explodeU.v);
+    const o = pc.op * xr, m = pc.mesh.material, tr = o < 0.995;
+    if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+    m.opacity = o; m.depthWrite = !tr || xr === 1;
+    const hl = ui.selected === pc.part || (ui.hl && pc.paths.has(ui.hl));
+    m.emissive.setHex(hl ? (ui.selected === pc.part ? 0x1f6feb : ui.hl === 'current' ? 0xff7a00 : 0x00b050) : 0);
+    m.emissiveIntensity = hl ? (ui.selected === pc.part ? 0.55 : 1.1) : 0;
+  });
+}
+
+/* ---------------------------------------------------------------- labels & dims */
+const labelsEl = $('labels'), leadersEl = $('leaders');
+const dimMat = new THREE.LineBasicMaterial({ color: 0xd97706, depthTest: false, transparent: true });
+const labelEls = new Map();
+const labelFor = k => { if (!labelEls.has(k)) { const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = `<span>${PARTS[k].name}</span>`; labelsEl.appendChild(el); labelEls.set(k, el); } return labelEls.get(k); };
+const tmpV = V3();
+const project = v => { tmpV.copy(v).project(camera); return { x: (tmpV.x + 1) / 2 * innerWidth, y: (1 - tmpV.y) / 2 * innerHeight, ok: tmpV.z < 1 && tmpV.z > -1 }; };
+const occRay = new THREE.Raycaster(); let occT = 0, occDirty = true; const hiddenLbl = new Set();
+function checkOcclusion() {
+  hiddenLbl.clear();
+  if (ui.section) return; // in the cut-away every layer's edge is in view
+  const meshes = pieces.filter(pc => pc.mesh.visible && pc.op > 0.5 && !(ui.xray && pc.xray < 1)).map(pc => pc.mesh);
+  pieces.forEach(pc => {
+    if (!pc.anchor || !pc.mesh.visible) return;
+    const w = pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v);
+    const dir = w.clone().sub(camera.position), dist = dir.length(); dir.normalize();
+    occRay.set(camera.position, dir); occRay.far = dist - 0.6;
+    const h = occRay.intersectObjects(meshes, false).find(h => !(ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3));
+    if (h && h.object.userData.piece.part !== pc.part) hiddenLbl.add(pc);
+  });
+}
+function updateLabels() {
+  const placed = [], seen = new Set();
+  if (ui.labels) pieces.forEach(pc => {
+    if (!pc.anchor || !pc.mesh.visible || seen.has(pc.part) || hiddenLbl.has(pc) || (ui.isolate && ui.isolate !== pc.part)) return;
+    const p = project(pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v));
+    if (!p.ok) return; seen.add(pc.part); placed.push({ k: pc.part, ax: p.x, ay: p.y });
+  });
+  placed.sort((a, b) => a.ax - b.ax);
+  // labels above the joint, fanned out left to right without overlaps
+  const rowY = [], GAP = 21;
+  placed.forEach(L => { L.y = L.ay - 40; });
+  placed.sort((a, b) => a.y - b.y);
+  let svg = '';
+  const boxes = [];
+  placed.forEach(L => {
+    const el = labelFor(L.k); el.style.display = 'flex';
+    const w = +el.dataset.w || (el.dataset.w = el.offsetWidth) || 120;
+    let x = L.ax + 10, y = L.y;
+    for (let tries = 0; tries < 30; tries++) {
+      const hit = boxes.find(b => x < b.x + b.w + 6 && x + w + 6 > b.x && Math.abs(y - b.y) < GAP);
+      if (!hit) break; y -= GAP;
+    }
+    boxes.push({ x, y, w });
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    svg += `<line x1="${L.ax}" y1="${L.ay}" x2="${x}" y2="${y}" stroke="#1f6feb" stroke-width="1" opacity=".7"/><circle cx="${L.ax}" cy="${L.ay}" r="3" fill="#1f6feb" stroke="#fff" stroke-width="1.2"/>`;
+  });
+  leadersEl.innerHTML = svg;
+  labelEls.forEach((el, k) => { if (!seen.has(k)) el.style.display = 'none'; });
+  const list = STEPS[ui.step].dims || [];
+  Object.entries(DIMS).forEach(([k, d]) => {
+    const on = !!(ui.dims && (list.includes(k) || (d.alsoFor && list.includes(d.alsoFor))) && explodeU.v < 0.05);
+    d.line.visible = on;
+    if (!on) { d.el.style.display = 'none'; return; }
+    const p = project(d.mid); d.el.style.display = p.ok ? 'block' : 'none'; d.el.style.left = p.x + 'px'; d.el.style.top = p.y + 'px';
+  });
+}
+
+/* ---------------------------------------------------------------- camera */
+const camAnim = { k: 1, p0: V3(), p1: V3(), t0: V3(), t1: V3() };
+function camFor(name) {
+  const C = {
+    overview: [[820, 120, 1950], [0, -440, 0]],
+    top: [[260, -20, 620], [0, -170, 0]],
+    cable: [[330, -120, 980], [0, -330, 0]],
+    mid: [[300, -430, 720], [0, -520, 0]],
+    earth: [[430, -760, 760], [70, -860, 0]],
+    peel: [[60, -100, 2600], [-60, -320, 0]],
+  }[name];
+  return C && { p: V3(...C[0]), t: V3(...C[1]) };
+}
+function goCam(name, instant = false) {
+  const c = camFor(name); if (!c) return;
+  if (instant) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); return; }
+  camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.p1.copy(c.p); camAnim.t1.copy(c.t); camAnim.k = 0;
+}
+function runCam(dt) { if (camAnim.k >= 1) return; camAnim.k = Math.min(1, camAnim.k + dt / 1.2); const e = ease(camAnim.k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e); }
+controls.addEventListener('start', () => { camAnim.k = 1; });
+
+/* ---------------------------------------------------------------- UI */
+
+const stepsEl = $('steps');
+STEPS.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = `<span class="n">${i === 0 ? '★' : i}</span><span>${s.t}</span>`; li.onclick = () => setStep(i); stepsEl.appendChild(li); });
+function setStep(i, animate = true) {
+  ui.step = Math.max(0, Math.min(LAST, i)); ui.dstage = 0;
+  [...stepsEl.children].forEach((li, k) => { li.classList.toggle('cur', k === ui.step); li.classList.toggle('done', ui.step > 0 && k > 0 && k < ui.step); });
+  const s = STEPS[ui.step];
+  $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}<span class="pg">${s.pg}</span>`;
+  $('scText').innerHTML = s.text.map(t => `<li>${t}</li>`).join('');
+  $('prev').disabled = ui.step === 0; $('next').textContent = ui.step === LAST ? 'Finish ✓' : ui.step === 0 ? 'Start ›' : 'Next ›';
+  applyState(animate);
+  if (ui.autoCam && animate) goCam(s.cam);
+  refreshPartList(); updateDetachButtons(); if (ui.selected) renderInfo();
+}
+$('next').onclick = () => { stopPlay(); setStep(ui.step === LAST ? 0 : ui.step + 1); };
+$('prev').onclick = () => { stopPlay(); setStep(ui.step - 1); };
+let playTimer = null;
+function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; $('play').textContent = '▶ Play all'; } }
+$('play').onclick = () => {
+  if (playTimer) return stopPlay();
+  $('play').textContent = '■ Stop'; setStep(1);
+  playTimer = setInterval(() => { if (ui.step >= LAST) { stopPlay(); setStep(0); } else setStep(ui.step + 1); }, 3200);
+};
+function updateDetachButtons() {
+  const fin = ui.step === 0;
+  $('btnDetach').classList.toggle('on', fin && ui.dstage > 0);
+  $('btnDetach').disabled = fin && ui.dstage >= DMAX;
+  $('btnAttach').classList.toggle('primary', !(fin && ui.dstage === 0));
+  $('btnAttach').disabled = fin && ui.dstage === 0;
+  $('btnDetach').innerHTML = `⇤<span class="bt"> Take apart</span>${fin && ui.dstage > 0 ? ` (${ui.dstage}/${DMAX})` : ''}`;
+  $('btnAttach').innerHTML = `<span class="bt">Put back </span>⇥`;
+}
+function setStage(n) {
+  stopPlay();
+  if (ui.step !== 0) setStep(0, false);
+  ui.dstage = Math.max(0, Math.min(DMAX, n));
+  applyState(true); updateDetachButtons();
+  if (ui.autoCam) goCam(ui.dstage ? 'peel' : 'overview');
+  const d = DSTAGES[ui.dstage];
+  $('scTitle').innerHTML = `${d.t}<span class="dstage">taken apart ${ui.dstage}/${DMAX}</span>`;
+  $('scText').innerHTML = [...d.text, ui.dstage ? (ui.dstage < DMAX ? 'Press <b>Take apart</b> again for the next part, or <b>Put back</b> to refit the last one.' : 'Fully taken apart. Press <b>Put back</b> to refit the parts one at a time.') : '']
+    .filter(Boolean).map(t => `<li>${t}</li>`).join('');
+  if (ui.selected) renderInfo();
+}
+$('btnDetach').onclick = () => setStage(ui.step !== 0 ? 1 : ui.dstage + 1);
+$('btnAttach').onclick = () => { if (ui.step !== 0) { setStep(0); return; } setStage(ui.dstage - 1); };
+
+const toggle = (id, key, after) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle('on', ui[key]); after && after(); }; };
+toggle('tgSection', 'section', () => { secU.value = ui.section ? 1 : 0; });
+toggle('tgXray', 'xray'); toggle('tgDims', 'dims'); toggle('tgAutoCam', 'autoCam');
+const syncLabels = () => { $('tgLabels').classList.toggle('on', ui.labels); $('hdrLabels').classList.toggle('on', ui.labels); };
+$('tgLabels').onclick = $('hdrLabels').onclick = () => { ui.labels = !ui.labels; syncLabels(); };
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => goCam(b.dataset.cam));
+$('explode').oninput = e => { explodeU.v = +e.target.value; $('exv').textContent = Math.round(explodeU.v * 100) + '%'; };
+const hlBtn = (id, key) => $(id).onclick = () => {
+  ui.hl = ui.hl === key ? null : key; $('hlCurrent').classList.toggle('on', ui.hl === 'current'); $('hlEarth').classList.toggle('on', ui.hl === 'earth');
+  if (ui.hl && !ui.xray && !ui.section) $('tgXray').click();
+  showPathInfo();
+};
+hlBtn('hlCurrent', 'current'); hlBtn('hlEarth', 'earth');
+$('tgLeft').onclick = () => $('left').classList.toggle('open');
+const isMob = () => innerWidth <= 1100;
+ui.info = !isMob();
+function setInfo(on) {
+  ui.info = on;
+  $('right').classList.toggle('open', on && isMob()); $('right').classList.toggle('closed', !on);
+  document.body.classList.toggle('noinfo', !on); $('tgRight').classList.toggle('on', on);
+}
+$('tgRight').onclick = () => setInfo(!ui.info);
+setInfo(ui.info);
+
+function refreshPartList() {
+  const el = $('partlist'); el.innerHTML = '';
+  Object.entries(GROUPS).forEach(([g, title]) => {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = title; el.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'parts'; el.appendChild(ul);
+    Object.entries(PARTS).filter(([, p]) => p.group === g).forEach(([k, p]) => {
+      const present = pieces.some(pc => pc.part === k && installed(pc, ui.step));
+      const li = document.createElement('li');
+      li.className = (ui.selected === k ? 'sel ' : '') + (present ? '' : 'absent');
+      li.innerHTML = `<input type="checkbox" ${ui.hidden.has(k) ? '' : 'checked'}><span class="sw" style="background:${p.color}"></span><span class="nm">${p.name}</span>`;
+      const cb = li.querySelector('input');
+      cb.onclick = e => { e.stopPropagation(); cb.checked ? ui.hidden.delete(k) : ui.hidden.add(k); };
+      li.onclick = () => select(k);
+      ul.appendChild(li);
+    });
+  });
+}
+$('showAll').onclick = () => { ui.hidden.clear(); ui.isolate = null; refreshPartList(); renderInfo(); };
+
+function renderInfo() {
+  const el = $('info'), k = ui.selected;
+  if (!k) {
+    el.innerHTML = `<h3>How this termination works</h3>
+      <p>A <b>GIS plug-in termination</b> plugs the cable straight into the gas-insulated switchgear from below. The bushing is an <b>inner cone</b>: a hollow epoxy cone that the cable end goes into, so nothing live is exposed.</p>
+      <p><b>Current path:</b> conductor → contact ring (clamped on with 2 screws, 20 Nm) → bushing contact → switchgear busbar.</p>
+      <p><b>Insulation & field control:</b> the silicone <b>stress adapter</b> fills the bushing cone; grease removes air gaps. Its black deflector controls the field where the cable’s screen ends.</p>
+      <p><b>Screen & earth:</b> copper mesh joins the semi-conductive screen to the folded-back copper wires, which form the earth lead. The aluminium bell housing, bolted to the earthed bushing flange (15 Nm), holds the adapter in place.</p>
+      <p><b>Sealing:</b> mastic, tapes, silicone tubing and the bell end cover keep water out.</p>
+      <p class="note">Click any part in 3D, or in the parts list, for details.</p>`;
+    return;
+  }
+  const p = PARTS[k];
+  const steps = [...new Set(pieces.filter(pc => pc.part === k).map(pc => pc.onlyAt || pc.inAt))].filter(s => s > 1 && s < 99);
+  const st = STAGE_OF[k];
+  const off = ui.step === 0 && st && ui.dstage >= st;
+  el.innerHTML = `<h3>${p.name}</h3>
+    <div class="meta"><span class="tag">${GROUPS[p.group]}</span></div>
+    <p>${p.desc}</p>
+    <dl><dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
+    ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}<dt>Sheet</dt><dd>${p.page}</dd></dl>
+    <div class="row"><button class="btn" id="iFocus">Zoom to</button><button class="btn ${ui.isolate === k ? 'on' : ''}" id="iIso">Show only this</button><button class="btn" id="iHide">${ui.hidden.has(k) ? 'Show' : 'Hide'}</button><button class="btn" id="iClose" title="Clear selection">✕</button></div>
+    ${st ? `<div class="row" style="margin-top:6px"><button class="btn primary" id="iTake">${off ? '↺ Put it back' : '⇤ Take this part off'}</button></div>
+      <p class="note">Parts come off in order, so any parts fitted after this one come off first.</p>` : ''}`;
+  el.querySelectorAll('[data-step]').forEach(a => a.onclick = e => { e.preventDefault(); setStep(+a.dataset.step); });
+  $('iFocus').onclick = () => focusPart(k);
+  $('iIso').onclick = () => { ui.isolate = ui.isolate === k ? null : k; renderInfo(); };
+  $('iHide').onclick = () => { ui.hidden.has(k) ? ui.hidden.delete(k) : ui.hidden.add(k); refreshPartList(); renderInfo(); };
+  $('iClose').onclick = () => select(null);
+  if ($('iTake')) $('iTake').onclick = () => setStage(off ? st - 1 : st);
+}
+function showPathInfo() {
+  if (!ui.hl) { renderInfo(); return; }
+  select(null, false);
+  $('info').innerHTML = ui.hl === 'current'
+    ? `<h3>⚡ Current path</h3><p>Load current flows from the <b>conductor</b> into the <b>contact ring</b>, whose spring contact bands carry it into the <b>bushing contact</b> and on to the switchgear busbar.</p><p>The contact ring screws must be tightened to 20 Nm, starting from the top one, or the contact can overheat.</p>`
+    : `<h3>⏚ Screen / earth path</h3><p>The cable’s <b>semi-conductive screen</b> (built up with <b>semi-conductive tape</b>) is joined by the <b>copper mesh</b>, clamped by the <b>constant force spring</b>, to the <b>copper wires</b>. These are folded back and gathered into the earth lead, which ends in the <b>300 mm² lug</b> on the earth bar.</p><p>The <b>bell housing</b> is bolted to the earthed <b>GIS enclosure</b>, so the outside of the termination is at earth potential too.</p>`;
+}
+function select(k, rerender = true) {
+  ui.selected = k;
+  if (k && ui.hl) { ui.hl = null; $('hlCurrent').classList.remove('on'); $('hlEarth').classList.remove('on'); }
+  if (rerender) renderInfo();
+  refreshPartList();
+  if (k && !ui.info) setInfo(true);
+}
+function focusPart(k) {
+  const b = new THREE.Box3(); pieces.filter(pc => pc.part === k && pc.mesh.visible).forEach(pc => b.expandByObject(pc.mesh));
+  if (b.isEmpty()) return;
+  const c = b.getCenter(V3()), r = Math.min(b.getSize(V3()).length() * 0.5, 600);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.t1.copy(c); camAnim.p1.copy(c).addScaledVector(dir, Math.max(150, r * 2.2)); camAnim.k = 0;
+}
+
+/* ---------------------------------------------------------------- picking */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(pieces.filter(pc => pc.mesh.visible && pc.op > 0.5 && !(ui.xray && pc.xray < 1)).map(pc => pc.mesh), false);
+  for (const h of hits) { if (ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3) continue; return h.object.userData.piece; }
+  return null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const pc = pick(e); select(pc ? pc.part : null); });
+let hoverT = 0;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.buttons) { tip.style.display = 'none'; return; }
+  const t = performance.now(); if (t - hoverT < 40) return; hoverT = t;
+  const pc = pick(e);
+  if (pc) { tip.textContent = PARTS[pc.part].name; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; renderer.domElement.style.cursor = 'pointer'; }
+  else { tip.style.display = 'none'; renderer.domElement.style.cursor = ''; }
+});
+renderer.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+/* ---------------------------------------------------------------- go */
+build();
+$('figs').innerHTML = [['Model', 'JY3#NZ35.630.36.CWS'], ['Voltage U<sub>o</sub>/U (U<sub>m</sub>)', '19/33 (36) kV'], ['Cable', '1C 630 mm² XLPE CWS'], ['Bushing', 'Inner cone, size #3'],
+  ['Bare conductor', '85 mm'], ['XLPE left bare', '115 mm'], ['Semicon screen ends', '200 mm'], ['Outer sheath cut', '500 mm'], ['Chamfers', '4 × 45°'],
+  ['Copper mesh from (B)', '260 mm'], ['Black PVC tape', '3 layers'], ['Semi-con tape', '2 × 50 mm'], ['Adapter top below insulation', '5 mm'],
+  ['Contact ring screws', '20 Nm'], ['Bell housing bolts', '15 Nm'], ['Earth lug', '300 mm² Cu'], ['Sand conductive coat', '300 mm #80'], ['Kit storage', '20 – 40 °C']]
+  .map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+setStep(0, false);
+goCam('overview', true);
+renderInfo();
+$('loading').remove();
+let last = performance.now(), redraw = 3, paused = false;
+const poke = () => { redraw = Math.max(redraw, 3); occDirty = true; occT = performance.now(); };
+renderer.setAnimationLoop(() => {
+  const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000); last = t; now = t / 1000;
+  runTweens(); runCam(dt);
+  const moved = controls.update();
+  if (tweens.length || camAnim.k < 1 || moved) { redraw = 2; occT = t; occDirty = true; }
+  if (occDirty && t - occT > 180 && !paused) { occT = t; occDirty = false; if (ui.labels) { checkOcclusion(); redraw = Math.max(redraw, 1); } }
+  if (redraw <= 0 || paused) return; // nothing changed: skip the frame (saves CPU/GPU and battery)
+  redraw--; syncPieces(); renderer.render(scene, camera); updateLabels();
+});
+// any input may change what is shown, so draw a few fresh frames
+['pointerdown', 'pointermove', 'wheel', 'keydown', 'input', 'change', 'click', 'resize'].forEach(ev => addEventListener(ev, poke, { passive: true, capture: true }));
+addEventListener('pointerup', () => setTimeout(poke, 30));
+addEventListener('message', e => { if (e.data && e.data.active !== undefined) { paused = !e.data.active; if (!paused) poke(); } });
+window.__dbg = { ui, setStep, setStage, goCam, explodeU, get pieces() { return pieces; } };
+</script>
+<script>
+// model tabs: inside the combined page, ask it to switch; on their own, the links open the combined page
+document.querySelectorAll('.models a').forEach(a => a.addEventListener('click', e => {
+  if (window.parent === window || a.classList.contains('on')) { if (a.classList.contains('on')) e.preventDefault(); return; }
+  e.preventDefault(); window.parent.postMessage({ model: a.dataset.m }, '*');
+}));
+</script>
+</body>
+</html>
