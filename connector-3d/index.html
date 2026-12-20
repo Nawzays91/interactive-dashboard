@@ -65,11 +65,6 @@
   .info dt { color: var(--muted); }
   .info dd { margin: 0; }
   .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef2f6; color: var(--muted); margin-right: 4px; }
-  table.bom { width: 100%; border-collapse: collapse; font-size: 12px; }
-  table.bom td { padding: 3px 4px; border-bottom: 1px solid #eef1f4; vertical-align: top; }
-  table.bom tr.click { cursor: pointer; }
-  table.bom tr.click:hover td { background: #f3f6f9; }
-  table.bom td.q { color: var(--muted); white-space: nowrap; }
   .note { font-size: 12px; color: var(--muted); }
   .kv { font-size: 12.5px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
   .kv b { font-weight: 600; }
@@ -180,11 +175,6 @@
       <span>Nut (19 mm spanner)</span><b>30 Nm</b>
       <span>Threaded bolt</span><b>M12 × 73</b>
     </div>
-  </div>
-  <div class="sec">
-    <h2>Bill of material (kit for 3 phases)</h2>
-    <table class="bom" id="bom"></table>
-    <p class="note">Rows in grey are tools or consumables: used in the steps, not drawn in 3D.</p>
   </div>
   <div class="sec note">
     Shapes are drawn to the manual’s dimensions where it gives them (150, 220, 190, 15, 30, 205, Z = 120 mm, M12 × 73) and are approximate elsewhere. For learning only: always follow the printed manual and your safety rules when working on real equipment.
@@ -992,13 +982,6 @@ function refreshPartList() {
 }
 $('showAll').onclick = () => { ui.hidden.clear(); ui.isolate = null; refreshPartList(); renderInfo(); };
 
-// BOM table
-(function () {
-  const rows = [...Object.entries(PARTS).filter(([, p]) => p.bom).map(([k, p]) => ({ bom: p.bom, name: p.name, qty: p.qty, key: k, code: p.code })),
-    ...CONSUMABLES.map(c => ({ ...c, cons: true }))].sort((a, b) => a.bom - b.bom);
-  $('bom').innerHTML = rows.map(r => `<tr class="${r.key ? 'click' : ''}" data-k="${r.key || ''}" style="${r.cons ? 'color:#9aa3ae' : ''}"><td>${r.bom}</td><td>${r.name}${r.code ? `<br><span class="note">${r.code}</span>` : ''}${r.use ? `<br><span class="note">${r.use}</span>` : ''}</td><td class="q">${r.qty}</td></tr>`).join('');
-  $('bom').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => select(tr.dataset.k));
-})();
 
 // info panel
 function renderInfo() {
