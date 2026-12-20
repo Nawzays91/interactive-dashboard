@@ -971,7 +971,7 @@ function refreshPartList() {
       const present = pieces.some(pc => pc.part === k && installed(pc, ui.step));
       const li = document.createElement('li');
       li.className = (ui.selected === k ? 'sel ' : '') + (present ? '' : 'absent');
-      li.innerHTML = `<input type="checkbox" ${ui.hidden.has(k) ? '' : 'checked'}><span class="sw" style="background:${p.color}"></span><span class="nm">${p.name}</span><span class="bom">${p.bom ? '#' + p.bom : ''}</span>`;
+      li.innerHTML = `<input type="checkbox" ${ui.hidden.has(k) ? '' : 'checked'}><span class="sw" style="background:${p.color}"></span><span class="nm">${p.name}</span>`;
       li.title = present ? '' : 'Not fitted at this step';
       const cb = li.querySelector('input');
       cb.onclick = e => { e.stopPropagation(); cb.checked ? ui.hidden.delete(k) : ui.hidden.add(k); };
@@ -998,7 +998,7 @@ function renderInfo() {
   const p = PARTS[k];
   const steps = [...new Set(pieces.filter(pc => pc.part === k).map(pc => pc.inAt))].filter(s => s > 1 && s < 99);
   el.innerHTML = `<h3>${p.name}</h3>
-    <div class="meta">${p.bom ? `<span class="tag">BOM #${p.bom}</span>` : ''}${p.qty ? `<span class="tag">Qty ${p.qty}</span>` : ''}<span class="tag">${GROUPS[p.group]}</span></div>
+    <div class="meta">${p.qty ? `<span class="tag">Qty ${p.qty}</span>` : ''}<span class="tag">${GROUPS[p.group]}</span></div>
     <p>${p.desc}</p>
     <dl>${p.code ? `<dt>Code</dt><dd>${p.code}</dd>` : ''}<dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
     ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}<dt>Manual</dt><dd>${p.page}</dd></dl>
