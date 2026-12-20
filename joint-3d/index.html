@@ -225,6 +225,7 @@
     <button class="btn primary" id="next">Next ›</button>
     <button class="btn" id="prev">‹ Back</button>
     <button class="btn" id="play" title="Play every step in turn">▶ Play all</button>
+    <button class="btn" id="narr" title="Read each step aloud (optional)">🔈 Narration</button>
   </div>
 </div>
 
@@ -811,12 +812,20 @@ function setStep(i, animate = true) {
 $('next').onclick = () => { stopPlay(); setStep(ui.step === LAST ? 0 : ui.step + 1); };
 $('prev').onclick = () => { stopPlay(); setStep(ui.step - 1); };
 let playTimer = null;
-function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; $('play').textContent = '▶ Play all'; } }
+function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; $('play').textContent = '▶ Play all'; } }
 $('play').onclick = () => {
   if (playTimer) return stopPlay();
   $('play').textContent = '■ Stop'; setStep(1);
-  playTimer = setInterval(() => { if (ui.step >= LAST) { stopPlay(); setStep(0); } else setStep(ui.step + 1); }, 3200);
+  playTick();
 };
+// next step after 3.2 s, or once the narration has finished reading the step
+function playTick(d = 3200) {
+  playTimer = setTimeout(() => {
+    if (!playTimer) return;
+    if (narrBusy()) return playTick(300);
+    if (ui.step >= LAST) { stopPlay(); setStep(0); } else { setStep(ui.step + 1); playTick(); }
+  }, d);
+}
 function updateDetachButtons() {
   const fin = ui.step === 0;
   $('btnDetach').classList.toggle('on', fin && ui.dstage > 0);
@@ -1086,7 +1095,35 @@ renderer.setAnimationLoop(() => {
 // any input may change what is shown, so draw a few fresh frames
 ['pointerdown', 'pointermove', 'wheel', 'keydown', 'input', 'change', 'click', 'resize'].forEach(ev => addEventListener(ev, poke, { passive: true, capture: true }));
 addEventListener('pointerup', () => setTimeout(poke, 30));
-addEventListener('message', e => { if (e.data && e.data.active !== undefined) { paused = !e.data.active; if (!paused) poke(); } });
+addEventListener('message', e => { if (e.data && e.data.active !== undefined) { paused = !e.data.active; if (!paused) poke(); else if (NARR.ok) speechSynthesis.cancel(); } });
+/* ---------------------------------------------------------------- narration (optional): read the step card aloud */
+const NARR = { on: false, pending: false, timer: 0, ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window };
+const speakable = t => t
+  .replace(/(\d)\s*mm²/g, '$1 square millimetres').replace(/(\d)\s*mm\b/g, '$1 millimetres').replace(/(\d)\s*Nm\b/g, '$1 newton metres')
+  .replace(/(\d)\s*kV\b/g, '$1 kilovolt').replace(/(\d)\s*°C?/g, (m, d) => d + (m.endsWith('C') ? ' degrees Celsius' : ' degrees'))
+  .replace(/×/g, ' by ').replace(/→/g, ' to ').replace(/\s*·\s*/g, '. ').replace(/[–—]/g, ', ').replace(/Ø/g, 'diameter ').replace(/U₀|Uo/g, 'U nought').replace(/\s+/g, ' ').trim();
+function cardSentences() {
+  const t = $('scTitle').cloneNode(true); t.querySelectorAll('.pg').forEach(x => x.remove());
+  return [t.textContent, ...[...$('scText').querySelectorAll('li')].map(li => li.textContent)].map(speakable).filter(Boolean);
+}
+function narrate() {
+  if (!NARR.on || paused) return;
+  speechSynthesis.cancel();
+  cardSentences().forEach(s => { const u = new SpeechSynthesisUtterance(s); u.rate = 1; u.lang = 'en-GB'; speechSynthesis.speak(u); });
+}
+const narrBusy = () => NARR.on && (NARR.pending || speechSynthesis.speaking || speechSynthesis.pending);
+function setNarr(on) {
+  NARR.on = on && NARR.ok; $('narr').classList.toggle('on', NARR.on); $('narr').textContent = NARR.on ? '🔊 Narration on' : '🔈 Narration';
+  try { localStorage.setItem('narr3d', NARR.on ? '1' : '0'); } catch (e) {}
+  if (NARR.on) narrate(); else if (NARR.ok) speechSynthesis.cancel();
+}
+if (!NARR.ok) $('narr').style.display = 'none';
+$('narr').onclick = () => setNarr(!NARR.on);
+// whenever the step card changes (steps, take apart / put back), read the new text once it settles
+new MutationObserver(() => { if (!NARR.on) return; NARR.pending = true; clearTimeout(NARR.timer); NARR.timer = setTimeout(() => { NARR.pending = false; narrate(); }, 250); })
+  .observe($('scText'), { childList: true, subtree: true, characterData: true });
+try { if (localStorage.getItem('narr3d') === '1') setNarr(true); } catch (e) {}
+
 window.__dbg = { ui, setStep, setStage, goCam, explodeU, get pieces() { return pieces; } };
 </script>
 <script>
