@@ -25,7 +25,7 @@ function show(m) {
   if (m === cur) return;
   for (const k in SRC) {
     const f = document.getElementById(k), on = k === m;
-    if (on && !f.getAttribute('src')) f.src = SRC[k];
+    if (on && !f.getAttribute('src')) f.src = SRC[k] + '?v=' + Math.floor(Date.now() / 60000); // always the newest version, not a cached copy
     f.classList.toggle('off', !on);
     try { f.contentWindow && f.contentWindow.postMessage({ active: on }, '*'); } catch (e) {}
   }
