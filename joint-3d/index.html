@@ -13,6 +13,12 @@
   header { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); z-index: 20; backdrop-filter: blur(6px); }
   header h1 { font-size: 15px; margin: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header .sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .models { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .models a { padding: 6px 10px; font-size: 13px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .models a + a { border-left: 1px solid var(--line); }
+  .models a:hover { background: #f7f9fb; }
+  .models a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  @media (max-width: 560px) { .models a { padding: 6px 7px; font-size: 12px; } }
   header .grow { flex: 1; }
   .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
   .btn:hover { border-color: #b9c3cf; background: #f7f9fb; }
@@ -97,6 +103,10 @@
 
 <header>
   <button class="btn mobtog" id="tgLeft">☰<span class="bt"> Steps</span></button>
+  <nav class="models" aria-label="Choose a model">
+    <a href="../connector-3d/#connector" data-m="connector" title="Screened separable (plug-on) connector">Connector</a>
+    <a href="../connector-3d/#joint" data-m="joint" class="on" title="Straight-through joint">Joint</a>
+  </nav>
   <div style="min-width:0" class="ttl">
     <h1>Straight-through joint · 11 kV 1-core XLPE · cold shrink + resin</h1>
     <div class="sub">3M QS1000 92-AG6x2-1 RPM quick splice · IEC 60502-4 · 12 kV U<sub>max</sub> · BIL 95 kV · from the instruction sheet</div>
@@ -413,7 +423,16 @@ function revolve(poly, { seg = 64, period = 0 } = {}) {
 const ringX = (r0, r1, x0, x1) => [[r0, x0], [r1, x0], [r1, x1], [r0, x1]];
 // shell between inner(x) and outer(x), x0 < x1
 function shell(x0, x1, inner, outer, step = 2, opts) {
-  const xs = []; for (let x = x0; x < x1; x += step) xs.push(x); xs.push(x1);
+  const raw = []; for (let x = x0; x < x1; x += step) raw.push(x); raw.push(x1);
+  // drop samples that lie on a straight line between their neighbours (long plain cable runs need only their ends)
+  const xs = [raw[0]], tol = 0.04;
+  const off = (a, b, x) => { const t = (x - a) / (b - a); return Math.max(Math.abs(inner(x) - (inner(a) + (inner(b) - inner(a)) * t)), Math.abs(outer(x) - (outer(a) + (outer(b) - outer(a)) * t))); };
+  for (let i = 1; i < raw.length - 1; i++) {
+    const a = xs[xs.length - 1], b = raw[i + 1];
+    let need = false; for (let j = raw.indexOf(a) + 1; j <= i && !need; j++) need = off(a, b, raw[j]) > tol;
+    if (need) xs.push(raw[i]);
+  }
+  xs.push(raw[raw.length - 1]);
   const n = xs.length, poly = [[inner(xs[0]), xs[0]], [outer(xs[0]), xs[0]]];
   for (let i = 1; i < n - 1; i++) poly.push([outer(xs[i]), xs[i], true]);
   poly.push([outer(xs[n - 1]), xs[n - 1]], [inner(xs[n - 1]), xs[n - 1]]);
@@ -646,9 +665,10 @@ const labelEls = new Map();
 const labelFor = k => { if (!labelEls.has(k)) { const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = `<span>${PARTS[k].name}</span>`; labelsEl.appendChild(el); labelEls.set(k, el); } return labelEls.get(k); };
 const tmpV = V3();
 const project = v => { tmpV.copy(v).project(camera); return { x: (tmpV.x + 1) / 2 * innerWidth, y: (1 - tmpV.y) / 2 * innerHeight, ok: tmpV.z < 1 && tmpV.z > -1 }; };
-const occRay = new THREE.Raycaster(); let occT = 0; const hiddenLbl = new Set();
+const occRay = new THREE.Raycaster(); let occT = 0, occDirty = true; const hiddenLbl = new Set();
 function checkOcclusion() {
   hiddenLbl.clear();
+  if (ui.section) return; // in the cut-away every layer's edge is in view
   const meshes = pieces.filter(pc => pc.mesh.visible && pc.op > 0.5 && !(ui.xray && pc.xray < 1)).map(pc => pc.mesh);
   pieces.forEach(pc => {
     if (!pc.anchor || !pc.mesh.visible) return;
@@ -661,7 +681,6 @@ function checkOcclusion() {
 }
 function updateLabels() {
   const placed = [], seen = new Set();
-  if (performance.now() - occT > 250) { occT = performance.now(); if (ui.labels) checkOcclusion(); }
   if (ui.labels) pieces.forEach(pc => {
     if (!pc.anchor || !pc.mesh.visible || seen.has(pc.part) || hiddenLbl.has(pc) || (ui.isolate && ui.isolate !== pc.part)) return;
     const p = project(pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v));
@@ -676,7 +695,7 @@ function updateLabels() {
   const boxes = [];
   placed.forEach(L => {
     const el = labelFor(L.k); el.style.display = 'flex';
-    const w = el.offsetWidth || 120;
+    const w = +el.dataset.w || (el.dataset.w = el.offsetWidth) || 120;
     let x = L.ax + 10, y = L.y;
     for (let tries = 0; tries < 30; tries++) {
       const hit = boxes.find(b => x < b.x + b.w + 6 && x + w + 6 > b.x && Math.abs(y - b.y) < GAP);
@@ -897,12 +916,29 @@ setStep(0, false);
 goCam('overview', true);
 renderInfo();
 $('loading').remove();
-let last = performance.now();
+let last = performance.now(), redraw = 3, paused = false;
+const poke = () => { redraw = Math.max(redraw, 3); occDirty = true; occT = performance.now(); };
 renderer.setAnimationLoop(() => {
   const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000); last = t; now = t / 1000;
-  runTweens(); runCam(dt); controls.update(); syncPieces(); renderer.render(scene, camera); updateLabels();
+  runTweens(); runCam(dt);
+  const moved = controls.update();
+  if (tweens.length || camAnim.k < 1 || moved) { redraw = 2; occT = t; occDirty = true; }
+  if (occDirty && t - occT > 180 && !paused) { occT = t; occDirty = false; if (ui.labels) { checkOcclusion(); redraw = Math.max(redraw, 1); } }
+  if (redraw <= 0 || paused) return; // nothing changed: skip the frame (saves CPU/GPU and battery)
+  redraw--; syncPieces(); renderer.render(scene, camera); updateLabels();
 });
+// any input may change what is shown, so draw a few fresh frames
+['pointerdown', 'pointermove', 'wheel', 'keydown', 'input', 'change', 'click', 'resize'].forEach(ev => addEventListener(ev, poke, { passive: true, capture: true }));
+addEventListener('pointerup', () => setTimeout(poke, 30));
+addEventListener('message', e => { if (e.data && e.data.active !== undefined) { paused = !e.data.active; if (!paused) poke(); } });
 window.__dbg = { ui, setStep, setStage, goCam, explodeU, get pieces() { return pieces; } };
+</script>
+<script>
+// model tabs: inside the combined page, ask it to switch; on their own, the links open the combined page
+document.querySelectorAll('.models a').forEach(a => a.addEventListener('click', e => {
+  if (window.parent === window || a.classList.contains('on')) { if (a.classList.contains('on')) e.preventDefault(); return; }
+  e.preventDefault(); window.parent.postMessage({ model: a.dataset.m }, '*');
+}));
 </script>
 </body>
 </html>
