@@ -82,6 +82,17 @@
   .lbl span { background: rgba(255,255,255,.9); border: 1px solid #cfd6de; padding: 1px 6px; border-radius: 5px; color: #1d2430; }
   .dim { position: absolute; transform: translate(-50%, -50%); background: #fff7e6; border: 1px solid #f0b75a; color: #7a4a00; font-size: 11.5px; font-weight: 650; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
   .mobtog { display: none; }
+  /* tabs on the panel edges that hide / show the side panels (desktop) */
+  .edgetab { position: fixed; top: 64px; z-index: 12; width: 22px; height: 56px; padding: 0; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(20,30,50,.08); transition: left .2s, right .2s; }
+  .edgetab:hover { color: var(--accent); border-color: #9cc0ff; }
+  #edgeL { left: 320px; border-left: 0; border-radius: 0 8px 8px 0; }
+  #edgeR { right: 330px; border-right: 0; border-radius: 8px 0 0 8px; }
+  #left { transition: transform .2s; }
+  body.noleft #left { transform: translateX(-100%); }
+  body.noleft #edgeL { left: 0; }
+  body.noinfo #edgeR { right: 0; }
+  body.noleft #stepcard { left: 14px; }
+  @media (max-width: 1100px) { .edgetab { display: none; } body.noleft #left.open { transform: none; } body.noleft #stepcard { left: 10px; } }
   @media (max-width: 1100px) {
     #left, #right { width: 300px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.15); }
     #right { transform: translateX(100%); }
@@ -131,6 +142,8 @@
   <button class="btn on" id="tgRight" title="Show or hide the info panel">ⓘ<span class="bt"> Info</span></button>
 </header>
 
+<button class="edgetab" id="edgeL" title="Hide the steps panel">‹</button>
+<button class="edgetab" id="edgeR" title="Hide the info panel">›</button>
 <aside id="left">
   <div class="sec">
     <h2>Cable size</h2>
@@ -838,6 +851,16 @@ function setInfo(on) {
 }
 $('tgRight').onclick = () => setInfo(!ui.info);
 setInfo(ui.info);
+
+// edge tabs: hide / show the left and right panels
+function setLeftPanel(on) {
+  document.body.classList.toggle('noleft', !on);
+  $('edgeL').textContent = on ? '‹' : '›'; $('edgeL').title = on ? 'Hide the steps panel' : 'Show the steps panel';
+}
+$('edgeL').onclick = () => setLeftPanel(document.body.classList.contains('noleft'));
+const syncEdgeR = () => { $('edgeR').textContent = ui.info ? '›' : '‹'; $('edgeR').title = ui.info ? 'Hide the info panel' : 'Show the info panel'; };
+$('edgeR').onclick = () => { setInfo(!ui.info); syncEdgeR(); };
+$('tgRight').addEventListener('click', syncEdgeR); syncEdgeR();
 
 /* ---------------------------------------------------------------- cross section: a cut straight across the cable, moved with a slider */
 const SLICE = { n: V3(1, 0, 0), range: () => [-(G.B + 120), G.B + 120], t0: 0.5, size: 240, center: v => V3(v, 0, 0),

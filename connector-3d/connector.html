@@ -88,6 +88,17 @@
   .lbl.ph span { background: #1d2430; color: #fff; border-color: #1d2430; font-weight: 700; }
   .dim { position: absolute; transform: translate(-50%, -50%); background: #fff7e6; border: 1px solid #f0b75a; color: #7a4a00; font-size: 11.5px; font-weight: 650; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
   .mobtog { display: none; }
+  /* tabs on the panel edges that hide / show the side panels (desktop) */
+  .edgetab { position: fixed; top: 64px; z-index: 12; width: 22px; height: 56px; padding: 0; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(20,30,50,.08); transition: left .2s, right .2s; }
+  .edgetab:hover { color: var(--accent); border-color: #9cc0ff; }
+  #edgeL { left: 320px; border-left: 0; border-radius: 0 8px 8px 0; }
+  #edgeR { right: 330px; border-right: 0; border-radius: 8px 0 0 8px; }
+  #left { transition: transform .2s; }
+  body.noleft #left { transform: translateX(-100%); }
+  body.noleft #edgeL { left: 0; }
+  body.noinfo #edgeR { right: 0; }
+  body.noleft #stepcard { left: 14px; }
+  @media (max-width: 1100px) { .edgetab { display: none; } body.noleft #left.open { transform: none; } body.noleft #stepcard { left: 10px; } }
   @media (max-width: 1100px) {
     #left, #right { width: 300px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.15); }
     #right { transform: translateX(100%); }
@@ -141,6 +152,8 @@
   <button class="btn on" id="tgRight" title="Show or hide the info panel">ⓘ<span class="bt"> Info</span></button>
 </header>
 
+<button class="edgetab" id="edgeL" title="Hide the steps panel">‹</button>
+<button class="edgetab" id="edgeR" title="Hide the info panel">›</button>
 <aside id="left">
   <div class="sec">
     <h2>Installation steps (manual)</h2>
@@ -350,10 +363,10 @@ const STEPS = [
   { t: 'Push on the stress cone adapter', pg: 'p.11', cam: 'core', text: [
     'Push the adapter on in one continuous movement until its inner collar stops at the 30 mm mark on the semiconductive tape.',
     'Then take the white PVC tape off the conductor.'] },
-  { t: 'Fit the mechanical lug', pg: 'p.12', cam: 'core', dims: ['dZ'], text: [
+  { t: 'Fit the mechanical lug', pg: 'p.12', cam: 'core', text: [
     'Line the lug up with the bushing, then fit it on the conductor.',
     'Tighten the shear bolts as the lug’s instructions say, until the heads break off.'] },
-  { t: 'Push on the T-body', pg: 'p.12–13', cam: 'head', dims: ['dZ'], text: [
+  { t: 'Push on the T-body', pg: 'p.12–13', cam: 'head', text: [
     'Use semiconductive tape as a stop for the stress cone and apply silicone grease evenly.',
     'Push the T-body onto the cable to the position shown. Check Z = 120 mm.'] },
   { t: 'Threaded bolt into the bushing', pg: 'p.13', cam: 'head', text: [
@@ -712,7 +725,6 @@ const DIMS = {
   dC: { a: -98, b: -40, x: XC - 30, txt: 'C (lug barrel)' },
   d30: { a: -275, b: -245, x: XC - 36, txt: '30 mm' },
   dD: { a: -245, b: -40, x: XC + 36, txt: 'D = 205 mm' },
-  dZ: { a: -103, b: 15, x: XC - 70, txt: 'Z = 120 mm' },
 };
 const dimMat = new THREE.LineBasicMaterial({ color: 0xd97706, depthTest: false, transparent: true });
 const labelsEl = document.getElementById('labels');
@@ -877,7 +889,7 @@ function updateLabels() {
     el.style.display = p.ok ? 'flex' : 'none'; el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
   });
   // dimensions
-  const list = STEPS[ui.step].dims || (ui.step === 0 ? ['dZ'] : []);
+  const list = STEPS[ui.step].dims || [];
   Object.entries(DIMS).forEach(([k, d]) => {
     const on = ui.dims && list.includes(k) && !(ui.step === 0 && explodeU.v > 0.05);
     d.line.visible = on;
@@ -994,6 +1006,16 @@ function setInfo(on) {
 }
 $('tgRight').onclick = () => setInfo(!ui.info);
 setInfo(ui.info);
+
+// edge tabs: hide / show the left and right panels
+function setLeftPanel(on) {
+  document.body.classList.toggle('noleft', !on);
+  $('edgeL').textContent = on ? '‹' : '›'; $('edgeL').title = on ? 'Hide the steps panel' : 'Show the steps panel';
+}
+$('edgeL').onclick = () => setLeftPanel(document.body.classList.contains('noleft'));
+const syncEdgeR = () => { $('edgeR').textContent = ui.info ? '›' : '‹'; $('edgeR').title = ui.info ? 'Hide the info panel' : 'Show the info panel'; };
+$('edgeR').onclick = () => { setInfo(!ui.info); syncEdgeR(); };
+$('tgRight').addEventListener('click', syncEdgeR); syncEdgeR();
 
 // parts list
 const GROUPS = { kit: 'Kit parts', cable: 'Cable', site: 'Switchgear & earthing', off: 'Removed in preparation' };
