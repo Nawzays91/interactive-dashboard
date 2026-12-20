@@ -160,6 +160,12 @@
       <button class="btn on" id="tgPanel">Switchgear</button>
       <button class="btn on" id="tgAutoCam" title="Move the camera to suit each step">Auto camera</button>
     </div>
+    <div class="row">
+      <span class="note" style="flex:1">Quality</span>
+      <select class="btn" id="qSel" title="Lower the drawing resolution if the model feels slow">
+        <option value="auto">Auto</option><option value="smooth">Smooth (faster)</option><option value="sharp">Sharp (slower)</option>
+      </select>
+    </div>
     <div class="row" id="sliceRow">
       <button class="btn" id="tgSlice" title="Cut straight across the cable and slide the cut along it">◎ Cross section</button>
     </div>
@@ -368,8 +374,8 @@ const LAST = STEPS.length - 1;
 
 /* ---------------------------------------------------------------- renderer */
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 1.5, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -642,7 +648,7 @@ add(T, revolve(ring(33, 37.5, -1300, -955)), 'sheath', 'sheath', { label: true }
 add(T, revolve(disc(33, -1298, -957)), 'filler', 'sheath');
 add(T, revolve(ring(37.5, 41.5, -990, -955)), 'mastic', 'mastic', { inAt: 2, label: true });
 add(T, revolve(ring(41.5, 42.5, -993, -957)), 'pvc', 'pvctape', { inAt: 3 });
-add(T, revolve([[40.6, -1078], [49, -1078], [49, -990], [46, -968, true], [40, -954, true], [33, -948], [0, -948], [0, -955], [42.6, -955], [42.6, -994], [40.6, -998]]),
+add(T, revolve([[40.6, -1078], [49, -1078], [49, -990], [46, -968, true], [43.5, -954, true], [33, -948], [0, -948], [0, -955], [42.6, -955], [42.6, -994], [40.6, -998]]),
   'breakout', 'breakout', { inAt: 3, entry: V3(0, 500, 0), explode: V3(0, -170, 0), label: true });
 BUNDLE.forEach((b, i) => {  // layered cut end of each core at the bottom
   const g = new THREE.Group(); g.position.set(XC + b.x, 0, b.z); root.add(g);
@@ -963,7 +969,7 @@ $('btnDetach').onclick = () => setStage(stepOf(ui.step) !== LAST ? 1 : ui.dstage
 $('btnAttach').onclick = () => { if (stepOf(ui.step) !== LAST) { setStep(0); return; } setStage(ui.dstage - 1); };
 
 const toggle = (id, key, after) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle('on', ui[key]); after && after(); }; };
-toggle('tgSection', 'section', () => { secU.value = ui.section ? 1 : 0; if (ui.section && ui.autoCam) { camAnim.p0.copy(camera.position); } });
+toggle('tgSection', 'section', () => { secU.value = ui.section ? 1 : 0; syncSides(); if (ui.section && ui.autoCam) { camAnim.p0.copy(camera.position); } });
 toggle('tgXray', 'xray');
 const syncLabels = () => { $('tgLabels').classList.toggle('on', ui.labels); $('hdrLabels').classList.toggle('on', ui.labels); };
 $('tgLabels').onclick = $('hdrLabels').onclick = () => { ui.labels = !ui.labels; syncLabels(); };
@@ -1106,7 +1112,7 @@ $('slicePos').value = SLICE.t0;
 $('slicePos').oninput = e => setSlice(+e.target.value, true);
 $('hdrSlice').onclick = $('sliceOff').onclick = () => $('tgSlice').click();
 $('tgSlice').onclick = () => {
-  ui.slice = !ui.slice; sliceU.value = ui.slice ? 1 : 0; $('tgSlice').classList.toggle('on', ui.slice); $('hdrSlice').classList.toggle('on', ui.slice);
+  ui.slice = !ui.slice; sliceU.value = ui.slice ? 1 : 0; syncSides(); $('tgSlice').classList.toggle('on', ui.slice); $('hdrSlice').classList.toggle('on', ui.slice);
   $('slicebar').style.display = ui.slice ? 'flex' : 'none'; sliceBox.visible = ui.slice;
   if (ui.slice && isMob()) $('left').classList.remove('open');
   setSlice(+$('slicePos').value, false);
@@ -1138,6 +1144,61 @@ setSlice(+$('slicePos').value, false);
 goCam('overview', true);
 renderInfo();
 $('loading').remove();
+/* ---------------------------------------------------------------- smoothness: render size, anti-aliasing, inside faces
+   The GPU work grows with the number of pixels, so "Auto" draws at no more than 1.5x the CSS size and lowers it
+   while frames come slowly (and raises it again once they are quick). "Smooth" always draws at a low resolution. */
+const QMAX = Math.min(devicePixelRatio, 2), QCAP = Math.min(QMAX, 1.5), QLOW = Math.min(QMAX, 0.75);
+const Q = { mode: 'auto', pr: QCAP, acc: 0, n: 0, prevT: 0, good: 0 };
+try { Q.mode = localStorage.getItem('q3d') || 'auto'; } catch (e) {}
+function setPR(pr) { pr = Math.round(pr * 100) / 100; if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); } }
+function applyQ() {
+  Q.pr = Q.mode === 'sharp' ? QMAX : Q.mode === 'smooth' ? QLOW : QCAP; Q.acc = Q.n = Q.good = 0; setPR(Q.pr);
+  try { localStorage.setItem('q3d', Q.mode); } catch (e) {}
+  $('qSel').value = Q.mode;
+}
+function adaptQ(t) { // called for every drawn frame; only back-to-back frames (a drag or an animation) are timed
+  const gap = t - Q.prevT; Q.prevT = t;
+  if (Q.mode !== 'auto' || gap > 120) return;
+  Q.acc += gap; if (++Q.n < 12) return;
+  const avg = Q.acc / Q.n; Q.acc = Q.n = 0;
+  if (avg > 28 && Q.pr > QLOW) { Q.pr = Math.max(QLOW, Q.pr * 0.8); Q.good = 0; setPR(Q.pr); }
+  else if (avg < 19 && Q.pr < QCAP) { if (++Q.good >= 3) { Q.pr = Math.min(QCAP, Q.pr * 1.15); Q.good = 0; setPR(Q.pr); } }
+  else Q.good = 0;
+}
+$('qSel').onchange = e => { Q.mode = e.target.value; applyQ(); };
+applyQ();
+// inside faces are only seen in the cut-away and cross-section views: skip drawing them otherwise
+function syncSides() {
+  const side = ui.section || ui.slice ? THREE.DoubleSide : THREE.FrontSide;
+  pieces.forEach(pc => { const m = pc.mesh.material; if (m.side !== side && !m.userData.keepDouble) { m.side = side; m.needsUpdate = true; } });
+}
+// a surface may draw one side only if it is closed and wound outward; open or inside-out ones keep both sides
+function solidOutward(g) {
+  const pos = g.attributes.position, idx = g.index, ids = new Map(), key = i => {
+    const k = Math.round(pos.getX(i) * 20) + ',' + Math.round(pos.getY(i) * 20) + ',' + Math.round(pos.getZ(i) * 20);
+    let v = ids.get(k); if (v === undefined) { v = ids.size; ids.set(k, v); } return v;
+  };
+  const n = idx ? idx.count : pos.count, at = j => (idx ? idx.getX(j) : j), edges = new Map();
+  let vol = 0;
+  for (let j = 0; j < n; j += 3) {
+    const a = at(j), b = at(j + 1), c = at(j + 2), A = key(a), B = key(b), C = key(c);
+    if (A === B || B === C || A === C) continue; // degenerate (lathe poles)
+    vol += pos.getX(a) * (pos.getY(b) * pos.getZ(c) - pos.getZ(b) * pos.getY(c)) - pos.getY(a) * (pos.getX(b) * pos.getZ(c) - pos.getZ(b) * pos.getX(c)) + pos.getZ(a) * (pos.getX(b) * pos.getY(c) - pos.getY(b) * pos.getX(c));
+    for (const [p, q] of [[A, B], [B, C], [C, A]]) { const e = p < q ? p + '_' + q : q + '_' + p; edges.set(e, (edges.get(e) || 0) + 1); }
+  }
+  for (const c of edges.values()) if (c !== 2) return false;
+  return vol > 0;
+}
+// draw the big outer layers first, so the GPU can skip the hidden layers inside them
+function orderPieces() {
+  pieces.forEach(pc => {
+    const g = pc.mesh.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); pc.mesh.renderOrder = -Math.round(g.boundingSphere.radius);
+    if (g.userData.solid === undefined) g.userData.solid = solidOutward(g);
+    pc.mesh.material.userData.keepDouble = !g.userData.solid;
+    if (!g.userData.solid) { pc.mesh.material.side = THREE.DoubleSide; pc.mesh.material.needsUpdate = true; }
+  });
+}
+orderPieces(); syncSides();
 let last = performance.now();
 let redraw = 3, paused = false;
 const poke = () => { redraw = Math.max(redraw, 3); };
@@ -1146,7 +1207,7 @@ renderer.setAnimationLoop(() => {
   runTweens(); runCam(dt);
   if (controls.update() || tweens.length || camAnim.k < 1) redraw = 2;
   if (redraw <= 0 || paused) return; // nothing changed: skip the frame
-  redraw--; syncPieces(); renderer.render(scene, camera); updateLabels();
+  redraw--; syncPieces(); renderer.render(scene, camera); adaptQ(t); updateLabels();
 });
 ['pointerdown', 'pointermove', 'wheel', 'keydown', 'input', 'change', 'click', 'resize'].forEach(ev => addEventListener(ev, poke, { passive: true, capture: true }));
 addEventListener('pointerup', () => setTimeout(poke, 30));
