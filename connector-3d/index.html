@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screened Plug-On Connector 11kV XLPE 150mm² – 3D model</title>
+<style>
+  :root {
+    --bg: #eef1f4; --panel: #ffffff; --ink: #1d2430; --muted: #5d6878; --line: #dde2e8;
+    --accent: #1f6feb; --accent-soft: #e5efff; --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  #stage { position: fixed; inset: 0; background: radial-gradient(ellipse at 60% 35%, #ffffff 0%, #e6eaef 55%, #d3d9e0 100%); }
+  #stage canvas { display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); z-index: 20; backdrop-filter: blur(6px); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .grow { flex: 1; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #b9c3cf; background: #f7f9fb; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #1a5fd0; }
+  .btn.on { background: var(--accent-soft); border-color: #9cc0ff; color: #0b4fc2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  aside { position: fixed; top: 52px; bottom: 0; width: 320px; background: rgba(255,255,255,.95); z-index: 10; overflow-y: auto; border-right: 1px solid var(--line); }
+  #left { left: 0; }
+  #right { right: 0; border-right: 0; border-left: 1px solid var(--line); width: 330px; }
+  .sec { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .sec h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 650; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .row + .row { margin-top: 6px; }
+  label.sl { display: flex; align-items: center; gap: 8px; font-size: 13px; width: 100%; }
+  label.sl input[type=range] { flex: 1; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; align-items: flex-start; }
+  .steps li:hover { background: #f3f6f9; }
+  .steps li.cur { background: var(--accent-soft); color: #0b3f99; font-weight: 600; }
+  .steps li.done .n { background: #d5e6d6; color: #24622a; }
+  .steps .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e8ecf0; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .steps li.cur .n { background: var(--accent); color: #fff; }
+  .parts { list-style: none; margin: 0; padding: 0; }
+  .parts li { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .parts li:hover { background: #f3f6f9; }
+  .parts li.sel { background: var(--accent-soft); }
+  .parts li.absent { color: #a0a8b3; }
+  .parts .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.2); }
+  .parts .nm { flex: 1; }
+  .parts .bom { color: var(--muted); font-size: 11px; }
+  .parts input { margin: 0; }
+  .grp { font-size: 11px; color: var(--muted); margin: 8px 0 2px 6px; text-transform: uppercase; letter-spacing: .05em; }
+  #stepcard { position: fixed; left: 336px; right: 346px; bottom: 14px; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; z-index: 15; box-shadow: 0 6px 24px rgba(20,30,50,.12); display: flex; gap: 12px; align-items: flex-start; }
+  #stepcard .body { flex: 1; min-width: 0; }
+  #stepcard .t { font-weight: 650; font-size: 14px; margin-bottom: 4px; }
+  #stepcard .t .pg { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 6px; }
+  #stepcard ul { margin: 0; padding-left: 18px; font-size: 13px; color: #2d3542; }
+  #stepcard .nav { display: flex; flex-direction: column; gap: 6px; }
+  .info h3 { margin: 0 0 2px; font-size: 16px; }
+  .info .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .info p { margin: 6px 0; font-size: 13px; }
+  .info dl { margin: 8px 0; display: grid; grid-template-columns: 92px 1fr; gap: 4px 8px; font-size: 12.5px; }
+  .info dt { color: var(--muted); }
+  .info dd { margin: 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef2f6; color: var(--muted); margin-right: 4px; }
+  table.bom { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.bom td { padding: 3px 4px; border-bottom: 1px solid #eef1f4; vertical-align: top; }
+  table.bom tr.click { cursor: pointer; }
+  table.bom tr.click:hover td { background: #f3f6f9; }
+  table.bom td.q { color: var(--muted); white-space: nowrap; }
+  .note { font-size: 12px; color: var(--muted); }
+  .kv { font-size: 12.5px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .kv b { font-weight: 600; }
+  #tip { position: fixed; pointer-events: none; background: rgba(20,26,36,.9); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 30; display: none; white-space: nowrap; }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .lbl { position: absolute; transform: translate(0, -50%); display: flex; align-items: center; gap: 4px; font-size: 11.5px; white-space: nowrap; }
+  .lbl i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); flex: none; }
+  .lbl span { background: rgba(255,255,255,.9); border: 1px solid #cfd6de; padding: 1px 6px; border-radius: 5px; color: #1d2430; }
+  .lbl.ph span { background: #1d2430; color: #fff; border-color: #1d2430; font-weight: 700; }
+  .dim { position: absolute; transform: translate(-50%, -50%); background: #fff7e6; border: 1px solid #f0b75a; color: #7a4a00; font-size: 11.5px; font-weight: 650; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .mobtog { display: none; }
+  @media (max-width: 1100px) {
+    #left, #right { width: 300px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.15); }
+    #right { transform: translateX(100%); }
+    #left.open, #right.open { transform: none; }
+    #stepcard { left: 10px; right: 10px; bottom: 10px; }
+    .mobtog { display: inline-block; }
+    header .sub { display: none; }
+  }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; background: var(--bg); color: var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="loading">Loading 3D model…</div>
+<div id="stage"></div>
+<svg id="leaders" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></svg>
+<div id="labels"></div>
+<div id="tip"></div>
+
+<header>
+  <button class="btn mobtog" id="tgLeft">☰ Steps</button>
+  <div style="min-width:0">
+    <h1>Screened plug-on (separable) connector · 11 kV 3-core XLPE 150 mm²</h1>
+    <div class="sub">TenSeng TCJB12.630 (3 core) · interface type “C” · 12/24 kV · from the installation manual SSC x 3XLPE x 11 x T.S 150-00</div>
+  </div>
+  <div class="grow"></div>
+  <button class="btn" id="btnDetach" title="Take the connector off the bushing">⇤ Detach</button>
+  <button class="btn primary" id="btnAttach" title="Plug the connector onto the bushing">Attach ⇥</button>
+  <button class="btn mobtog" id="tgRight">ⓘ Info</button>
+</header>
+
+<aside id="left">
+  <div class="sec">
+    <h2>Installation steps (manual)</h2>
+    <ul class="steps" id="steps"></ul>
+  </div>
+  <div class="sec">
+    <h2>View</h2>
+    <label class="sl">Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0"> <span id="exv">0%</span></label>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="tgSection" title="Cut each connector in half to see inside">✂ Cut-away</button>
+      <button class="btn" id="tgXray" title="Make the rubber housings see-through">◌ X-ray</button>
+      <button class="btn on" id="tgLabels">Labels</button>
+      <button class="btn on" id="tgDims">Dimensions</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="tgSingle" title="Show only the middle phase">One phase</button>
+      <button class="btn on" id="tgPanel">Switchgear</button>
+      <button class="btn on" id="tgAutoCam" title="Move the camera to suit each step">Auto camera</button>
+    </div>
+    <div class="row">
+      <span class="note" style="width:100%">Camera</span>
+      <button class="btn" data-cam="overview">Overview</button>
+      <button class="btn" data-cam="head">Connector</button>
+      <button class="btn" data-cam="core">Core prep</button>
+      <button class="btn" data-cam="breakout">Breakout</button>
+      <button class="btn" data-cam="side">Side</button>
+    </div>
+    <div class="row">
+      <span class="note" style="width:100%">Show the path of…</span>
+      <button class="btn" id="hlCurrent">⚡ Current</button>
+      <button class="btn" id="hlEarth">⏚ Earth / screen</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">Drag to rotate · right-drag or two fingers to pan · scroll or pinch to zoom · click a part for details.</p>
+  </div>
+  <div class="sec">
+    <h2>Parts <span style="text-transform:none;letter-spacing:0;font-weight:400">(tick to show / hide)</span></h2>
+    <div id="partlist"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="showAll">Show all</button></div>
+  </div>
+</aside>
+
+<aside id="right">
+  <div class="sec info" id="info"></div>
+  <div class="sec">
+    <h2>Key figures from the manual</h2>
+    <div class="kv">
+      <span>Bushing centre-line to core end mark</span><b>150 mm</b>
+      <span>PVC mark to core end</span><b>220 mm</b>
+      <span>Copper tape left beyond mark</span><b>15 mm</b>
+      <span>B – screen cut-back (150 mm²)</span><b>190 mm</b>
+      <span>Semicon tape (3 layers)</span><b>30 mm</b>
+      <span>D – tape to core end (150 mm²)</span><b>205 mm</b>
+      <span>Z – adapter top to lug top</span><b>120 mm</b>
+      <span>Threaded bolt into bushing</span><b>35 Nm</b>
+      <span>Nut (19 mm spanner)</span><b>30 Nm</b>
+      <span>Threaded bolt</span><b>M12 × 73</b>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>Bill of material (kit for 3 phases)</h2>
+    <table class="bom" id="bom"></table>
+    <p class="note">Rows in grey are tools or consumables: used in the steps, not drawn in 3D.</p>
+  </div>
+  <div class="sec note">
+    Shapes are drawn to the manual’s dimensions where it gives them (150, 220, 190, 15, 30, 205, Z = 120 mm, M12 × 73) and are approximate elsewhere. For learning only: always follow the printed manual and your safety rules when working on real equipment.
+  </div>
+</aside>
+
+<div id="stepcard">
+  <div class="body"><div class="t" id="scTitle"></div><ul id="scText"></ul></div>
+  <div class="nav">
+    <button class="btn primary" id="next">Next ›</button>
+    <button class="btn" id="prev">‹ Back</button>
+    <button class="btn" id="play" title="Play every step in turn">▶ Play all</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const XC = 150;                       // vertical axis of each connector (mm from panel face)
+const PHASES = [{ id: 'L1', z: -250 }, { id: 'L2', z: 0 }, { id: 'L3', z: 250 }];
+const BUNDLE = [{ x: -7, z: -13 }, { x: 14, z: 0 }, { x: -7, z: 13 }]; // core positions inside the cable
+const BAR_X = 34, BAR_Y = -1190;
+
+/* ---------------------------------------------------------------- parts */
+const PARTS = {
+  tbody: { name: 'Tee-body (T-connector)', bom: 1, code: 'TCJB12/20.630-150', qty: '3', group: 'kit', color: '#2b2e32',
+    mat: 'EPDM rubber, three layers: semiconductive outer screen, insulation, conductive inner insert',
+    desc: 'The housing that makes the connection touch-safe. Its black outer layer is semiconductive and earthed, so the electric field stays inside. The middle layer insulates. The conductive insert round the lug and bolt (a Faraday cage) stops discharges in the air gaps there. The left cone fits the type “C” bushing, the vertical leg takes the cable with its stress cone adapter, and the rear cone takes the insulating plug.',
+    tip: 'Clean, grease, then push it on until Z = 120 mm (adapter top to lug top). Then push it onto the bushing.', page: 'p.12–14' },
+  adapter: { name: 'Stress cone adapter', bom: 2, code: 'TCJB 12/20.630SC-150', qty: '3', group: 'kit', color: '#d8dcdf',
+    mat: 'Silicone rubber with a moulded semiconductive deflector',
+    desc: 'Fits the cable insulation diameter to the T-body’s bore and controls the electric field where the cable’s insulation screen ends. Without it the field would concentrate at the screen edge and break down the insulation. The dark deflector carries on from the cable screen and opens out like a trumpet, so the field spreads gently. Use cut-away view to see it.',
+    tip: 'Push it on in one continuous movement until the inner collar stops on the 30 mm semiconductive tape.', page: 'p.10–11' },
+  lug: { name: 'Mechanical lug (shear-bolt)', bom: 3, code: '', qty: '3', group: 'kit', color: '#c5c9ce',
+    mat: 'Tin-plated aluminium alloy, shear-head bolts',
+    desc: 'Joins the conductor to the bushing. The shear bolts clamp the strands and break off at the right torque, so no crimping tool is needed. The flat palm with its 13 mm hole sits on the bushing contact and the M12 bolt passes through it.',
+    tip: 'Line the palm up with the bushing before tightening. Follow the lug’s own instructions.', page: 'p.12' },
+  plug: { name: 'Insulating plug', bom: 4, code: '', qty: '3', group: 'kit', color: '#6b3a20',
+    mat: 'Epoxy resin with a threaded metal insert',
+    desc: 'Closes the rear cone of the T-body. Its metal insert screws onto the end of the stud, so it also holds the connection together. Turn it with the hexagon socket tool. Other parts can go in this rear interface, such as a test plug or a surge arrester.',
+    tip: 'Clean, grease, push in (a cable tie helps) and tighten with the hex socket. Take the tie out when torque builds.', page: 'p.14' },
+  cap: { name: 'Covering cap', bom: 5, code: '', qty: '3', group: 'kit', color: '#2a2c2f',
+    mat: 'Conductive rubber',
+    desc: 'Covers the back of the insulating plug. It carries on the earthed screen over the rear interface and keeps dirt and moisture out.',
+    tip: 'Place it last, over the insulating plug.', page: 'p.15' },
+  bolt: { name: 'Threaded bolt M12 × 73 mm', bom: 6, code: 'M12 × 73', qty: '3', group: 'kit', color: '#a3a9b0',
+    mat: 'Steel stud',
+    desc: 'Screws into the bushing contact. The lug palm sits on it, then the washer and nut hold the lug against the bushing. The insulating plug screws onto its free end.',
+    tip: 'Screw it into the bushing: 35 Nm.', page: 'p.13' },
+  washer: { name: 'Spring washer', bom: 7, code: '', qty: '3', group: 'kit', color: '#b9bec4', mat: 'Spring steel',
+    desc: 'Keeps the contact pressure on the lug palm as the joint heats and cools.', tip: 'Fit it before the nut.', page: 'p.14' },
+  nut: { name: 'Nut', bom: 8, code: 'M12, 19 mm A/F', qty: '3', group: 'kit', color: '#a3a9b0', mat: 'Steel',
+    desc: 'Clamps the lug palm onto the bushing contact through the spring washer.', tip: 'Tighten to 30 Nm with a 19 mm spanner.', page: 'p.14' },
+  semitape: { name: 'Semiconductive tape', bom: 11, code: 'KC92.19 × 200 mm', qty: '5 rolls', group: 'kit', color: '#161617', mat: 'Self-amalgamating semiconductive rubber tape',
+    desc: 'Three layers over 30 mm, from the copper tape screen onto the silicone tube. It joins the screen to the stress cone adapter and acts as the stop for the adapter.',
+    tip: 'Wrap 3 layers over 30 mm. D = 205 mm from the tape to the core end.', page: 'p.10–12' },
+  siltube: { name: 'Silicone protection tube', bom: 15, code: 'KC92.18-55-400', qty: '3', group: 'kit', color: '#8e9399', mat: 'Cold-shrink silicone rubber',
+    desc: 'Cold-shrinks over each core from the breakout finger upwards. It protects the copper tape screen and keeps moisture out.',
+    tip: 'Push it on until it reaches the breakout. Pull the cord anticlockwise to shrink it.', page: 'p.8' },
+  breakout: { name: 'Cable breakout (3-finger)', bom: 16, code: 'CSB3-2*100/45*37/16', qty: '1', group: 'kit', color: '#26282b', mat: 'Cold-shrink rubber',
+    desc: 'Seals the crotch where the three cores leave the outer sheath. The earthing braids pass out under it, over the mastic.',
+    tip: 'Slide it down to the crotch. Pull the top cords first (anticlockwise), then the bottom cord.', page: 'p.7' },
+  braid: { name: 'Earthing braid', bom: 17, code: 'EB25 × 1 m', qty: '3', group: 'kit', color: '#bfc4c9', mat: 'Tinned copper braid, 25 mm²',
+    desc: 'Connects each core’s copper tape screen to the earth bar. Fault and charging currents in the screen flow to earth through it.',
+    tip: 'Place it on the copper tape about 100 mm from the sheath end. Fix it with the constant force spring.', page: 'p.5–6' },
+  cfspring: { name: 'Constant force spring', bom: 18, code: 'CFS ID 20', qty: '3', group: 'kit', color: '#d4d8dc', mat: 'Stainless spring steel',
+    desc: 'Clamps the earthing braid onto the copper tape screen and keeps the pressure on as the cable heats and cools.',
+    tip: 'Wrap twice over the braid, fold the braid back, wrap the rest and tighten with a twist.', page: 'p.5–6' },
+  mastic: { name: 'Filler mastic', bom: 19, code: 'KC78.25 × 350', qty: '5', group: 'kit', color: '#5d4a3c', mat: 'Water-tight sealing mastic',
+    desc: 'Seals the sheath end and the braid exit under the breakout so water cannot run along the cable.',
+    tip: '1 layer over 30 mm first, then 4 layers after the braids are fitted.', page: 'p.5, 7' },
+  pvctape: { name: 'White PVC tape', bom: 20, code: '', qty: '2 rolls', group: 'kit', color: '#f4f4f2', mat: 'PVC tape',
+    desc: 'Covers the mastic, marks the cut position on each core and protects the conductor end while the adapter is pushed on.',
+    tip: 'Mark 220 mm from the core end. 2 layers on the conductor end; remove them after the adapter is on.', page: 'p.7, 9–11' },
+  conductor: { name: 'Conductor 150 mm²', group: 'cable', color: '#c8773a', mat: 'Stranded copper or aluminium',
+    desc: 'Carries the load current. The insulation is stripped back far enough for the lug barrel (dimension C).', page: 'p.10' },
+  insulation: { name: 'XLPE insulation', group: 'cable', color: '#f0ede2', mat: 'Cross-linked polyethylene',
+    desc: 'The main insulation of each core. Keep it clean and free of scratches; grease it before the adapter goes on.', page: 'p.10–11' },
+  insscreen: { name: 'Insulation screen (semicon)', group: 'cable', color: '#1b1b1c', mat: 'Semiconductive polymer layer',
+    desc: 'A thin conductive layer over the insulation. It is cut back by B = 190 mm. The field would concentrate at its edge, which is why the stress cone adapter is needed.', page: 'p.9' },
+  coppertape: { name: 'Copper tape screen', group: 'cable', color: '#d48a50', mat: 'Helically lapped copper tape',
+    desc: 'The earthed metallic screen of each core. 15 mm is left beyond the PVC mark. It is earthed through the braid.', page: 'p.6, 9' },
+  sheath: { name: 'Outer sheath & fillers', group: 'cable', color: '#1d1e20', mat: 'PVC/PE sheath with fillers',
+    desc: 'Protects the three cores. It is removed to the length set by the final position of the bushings (X or A).', page: 'p.4–5' },
+  bushing: { name: 'Bushing, interface type “C”', group: 'site', color: '#6b3a20', mat: 'Epoxy with a threaded copper contact insert',
+    desc: 'Part of the switchgear, not the kit. Its cone matches the T-body. The stud screws into its contact insert.', page: 'p.4, 13' },
+  panel: { name: 'Switchgear cable compartment', group: 'site', color: '#c3c8cd', mat: 'Steel', desc: 'The panel that carries the three bushings. Bushings can be in line or staggered (p.4).', page: 'p.4' },
+  earthbar: { name: 'Earth bar', group: 'site', color: '#c77a43', mat: 'Copper bar', desc: 'The main earthing connection. The earthing braids and the T-body earth leads end here.', page: 'p.15' },
+  earthlead: { name: 'T-body earth lead', group: 'kit', color: '#33373b', mat: 'Earth wire with ring lug (part of the T-body)',
+    desc: 'Connects the T-body’s semiconductive outer screen to earth, so the outside of the connector stays at earth potential.', tip: 'Connect it to the main earthing connection last.', page: 'p.15' },
+  offcut: { name: 'Removed during preparation', group: 'off', color: '#e0a070', mat: '—',
+    desc: 'Cable that is cut off or stripped away: the extra core length, then the copper tape and insulation screen (B = 190 mm), then the insulation over the lug barrel (C).', page: 'p.9–10' },
+};
+const CONSUMABLES = [
+  { bom: 9, name: 'Cleaning tissue (CT149)', qty: '5', use: 'Steps 8, 12, 14' },
+  { bom: 10, name: 'Silicone grease', qty: '5', use: 'Steps 8, 11–14' },
+  { bom: 12, name: 'Plastic gloves (PA 21)', qty: '4', use: 'Throughout' },
+  { bom: 13, name: 'Hexagon socket tool', qty: '1', use: 'Step 14' },
+  { bom: 14, name: 'Grinding paper (GR.T 240 × 50 × 500)', qty: '1', use: 'Step 7' },
+  { bom: 21, name: 'Cable tie', qty: '1', use: 'Step 14' },
+  { bom: 22, name: 'Installation manual', qty: '1', use: '—' },
+];
+
+/* ---------------------------------------------------------------- steps */
+const STEPS = [
+  { t: 'Finished termination', pg: 'p.1, 15', cam: 'overview', text: [
+    'Three screened separable T-connectors (interface type “C”) on a 12/24 kV 3-core XLPE 150 mm² cable.',
+    'Press Next to build it as the manual does, or use Detach / Attach to see how it plugs on and off the bushing.',
+    'Turn on Cut-away to see inside, or drag Explode to pull the parts apart.'] },
+  { t: 'Prepare the cable', pg: 'p.4–5', cam: 'overview', text: [
+    'Set out the cable under the bushings. Bushings may be in line or staggered.',
+    'Remove the outer sheath. The length of each core (X or A) follows from its final position at the bushing.'] },
+  { t: 'Mastic, earthing braid & spring', pg: 'p.5–6', cam: 'breakout', text: [
+    'Wrap 1 layer of filler mastic, 30 mm wide, on the outer sheath.',
+    'Lay an earthing braid on each copper tape screen about 100 mm from the sheath end. Wrap the constant force spring twice over it, fold the braid back, wrap the rest and tighten with a twist.'] },
+  { t: 'Mastic, PVC tape & cable breakout', pg: 'p.7', cam: 'breakout', text: [
+    'Wrap 4 layers of filler mastic, then 1 roll of white PVC tape over it.',
+    'Slide the cable breakout over the three cores down to the crotch.',
+    'Pull the cords at the top first (anticlockwise), then the cord at the bottom, to shrink it.'] },
+  { t: 'Silicone protection tubes', pg: 'p.8', cam: 'overview', text: [
+    'Slide a silicone protection tube over each core until it reaches the breakout finger.',
+    'Check that the spiral core is straight inside the tube, then pull the cord anticlockwise to shrink it.'] },
+  { t: 'Mark and cut the core to length', pg: 'p.9', cam: 'core', dims: ['d220'], text: [
+    'Mark each core with white PVC tape 220 mm from the core end.',
+    'Cut off the extra length (150 mm past the bushing centre-line).'] },
+  { t: 'Remove copper tape and insulation screen', pg: 'p.9', cam: 'core', dims: ['dB', 'd15'], text: [
+    'Leave 15 mm of copper tape beyond the mark.',
+    'Strip the insulation screen so that B = 190 mm of insulation shows (150 mm²). Use the proper tools.'] },
+  { t: 'Remove insulation for the lug', pg: 'p.10', cam: 'core', dims: ['dC'], text: [
+    'Strip the insulation to the depth of the lug barrel (C, from the lug’s instructions).',
+    'For cables of 240 mm² or more, chamfer the insulation edge 45° × 5 mm (grinding paper).'] },
+  { t: 'Semicon tape, clean, protect, grease', pg: 'p.10–11', cam: 'core', dims: ['d30', 'dD'], text: [
+    'Wrap 3 layers of semiconductive tape over 30 mm, starting on the copper tape screen and ending on the silicone tube.',
+    'Clean the insulation and the screen with cleaning tissue. Wrap 2 layers of white PVC tape on the conductor end.',
+    'Apply silicone grease evenly.'] },
+  { t: 'Push on the stress cone adapter', pg: 'p.11', cam: 'core', text: [
+    'Push the adapter on in one continuous movement until its inner collar stops at the 30 mm mark on the semiconductive tape.',
+    'Then take the white PVC tape off the conductor.'] },
+  { t: 'Fit the mechanical lug', pg: 'p.12', cam: 'core', dims: ['dZ'], text: [
+    'Line the lug up with the bushing, then fit it on the conductor.',
+    'Tighten the shear bolts as the lug’s instructions say, until the heads break off.'] },
+  { t: 'Push on the T-body', pg: 'p.12–13', cam: 'head', dims: ['dZ'], text: [
+    'Use semiconductive tape as a stop for the stress cone and apply silicone grease evenly.',
+    'Push the T-body onto the cable to the position shown. Check Z = 120 mm.'] },
+  { t: 'Threaded bolt into the bushing', pg: 'p.13', cam: 'head', text: [
+    'Screw the M12 × 73 mm threaded bolt into the bushing: 35 Nm.',
+    'Clean the bushing and the inside of the T-body, then apply assembly grease to both.'] },
+  { t: 'Connect to the bushing, washer & nut', pg: 'p.14', cam: 'head', text: [
+    'Push the T-body onto the bushing.',
+    'Fit the spring washer and nut and tighten to 30 Nm (19 mm spanner).'] },
+  { t: 'Insulating plug', pg: 'p.14', cam: 'head', text: [
+    'Clean the insulating plug and the inside of the T-body, then apply assembly grease.',
+    'Push the plug in (a clean cable tie helps) and screw it onto the stud with the hexagon socket tool.',
+    'Take the cable tie out once the torque starts to build.'] },
+  { t: 'Covering cap & earth connection', pg: 'p.15', cam: 'overview', text: [
+    'Place the covering cap on the insulating plug.',
+    'Connect the T-body earth lead to the main earthing connection. The termination is finished.'] },
+];
+const LAST = STEPS.length - 1;
+
+/* ---------------------------------------------------------------- renderer */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(800, 1200, 1500); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); fill.position.set(-600, -300, 800); scene.add(fill);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 5, 30000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.screenSpacePanning = true;
+controls.minDistance = 120; controls.maxDistance = 7000;
+
+/* ---------------------------------------------------------------- textures */
+function canvasTex(draw, w = 256, h = 256) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function diag(ctx, w, h, n, style, lw) {
+  ctx.strokeStyle = style; ctx.lineWidth = lw;
+  for (let i = -n; i < 2 * n; i++) { const x = i * w / n; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w, h); ctx.stroke(); }
+}
+const TEX = {
+  copper: canvasTex((c, w, h) => { c.fillStyle = '#dc9861'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(110,50,15,.55)', 10); diag(c, w, h, 1, 'rgba(255,220,180,.35)', 3); }),
+  strands: canvasTex((c, w, h) => { c.fillStyle = '#c97a3e'; c.fillRect(0, 0, w, h); diag(c, w, h, 4, 'rgba(90,40,10,.6)', 6); diag(c, w, h, 4, 'rgba(255,210,160,.35)', 2); }),
+  tape: canvasTex((c, w, h) => { c.fillStyle = '#9a9a9a'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(0,0,0,.6)', 6); }),
+  braid: canvasTex((c, w, h) => { c.fillStyle = '#c4c9ce'; c.fillRect(0, 0, w, h); diag(c, w, h, 8, 'rgba(70,75,82,.55)', 3);
+    c.save(); c.scale(-1, 1); c.translate(-w, 0); diag(c, w, h, 8, 'rgba(70,75,82,.55)', 3); c.restore(); }),
+  thread: canvasTex((c, w, h) => { c.fillStyle = '#a7adb4'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(40,44,50,.55)'; for (let i = 0; i < 8; i++) c.fillRect(0, i * h / 8, w, h / 20); }),
+};
+
+/* ---------------------------------------------------------------- materials */
+const secU = { value: 0 };   // shared: cut-away on/off
+const MATS = {
+  tbody: { color: 0x2b2e32, rough: 0.78, cap: '#202326' },
+  tbodyIns: { color: 0x5b6670, rough: 0.7, cap: '#7d8995' },
+  tbodyInsert: { color: 0x1d1f22, rough: 0.7, cap: '#0f1012' },
+  adapterIns: { color: 0xd8dcdf, rough: 0.55, cap: '#cdd2d7' },
+  adapterSemi: { color: 0x34373b, rough: 0.7, cap: '#26292d' },
+  lug: { color: 0xc5c9ce, metal: 0.85, rough: 0.33, cap: '#b9bec4' },
+  epoxy: { color: 0x4f2a15, rough: 0.42, metal: 0.0, cap: '#7a4a2c' },
+  brass: { color: 0xcc9f4a, metal: 0.9, rough: 0.3, cap: '#c99a45' },
+  steel: { color: 0xa3a9b0, metal: 0.85, rough: 0.38, cap: '#9aa0a8' },
+  thread: { color: 0xffffff, metal: 0.8, rough: 0.4, cap: '#9aa0a8', map: 'thread' },
+  rubber: { color: 0x2a2c2f, rough: 0.8, cap: '#1f2124' },
+  conductor: { color: 0xffffff, metal: 0.85, rough: 0.38, cap: '#c27a44', map: 'strands' },
+  xlpe: { color: 0xf0ede2, rough: 0.42, cap: '#ebe5d2' },
+  semi: { color: 0x1b1b1c, rough: 0.6, cap: '#2d2d2f' },
+  copper: { color: 0xffffff, metal: 0.65, rough: 0.4, cap: '#cf8a52', map: 'copper' },
+  silTube: { color: 0x8e9399, rough: 0.62, cap: '#a3a8ae' },
+  semiTape: { color: 0x2a2a2a, rough: 0.7, cap: '#333', map: 'tape' },
+  pvc: { color: 0xf4f4f2, rough: 0.55, cap: '#e3e3e3' },
+  sheath: { color: 0x1d1e20, rough: 0.62, cap: '#34363a' },
+  filler: { color: 0x7c7f83, rough: 0.9, cap: '#8f9296' },
+  breakout: { color: 0x26282b, rough: 0.78, cap: '#3a3d41' },
+  mastic: { color: 0x5d4a3c, rough: 0.92, cap: '#6e5a4a' },
+  braid: { color: 0xffffff, metal: 0.75, rough: 0.45, cap: '#b5bac0', map: 'braid' },
+  spring: { color: 0xd4d8dc, metal: 0.9, rough: 0.22, cap: '#c9cdd2' },
+  earthbar: { color: 0xc77a43, metal: 0.85, rough: 0.35, cap: '#c77a43', nosec: true },
+  lead: { color: 0x2f7d3a, rough: 0.6, cap: '#2f7d3a' },
+  panel: { color: 0xc3c8cd, metal: 0.2, rough: 0.6, cap: '#c3c8cd', nosec: true },
+  panelDark: { color: 0x8a939c, metal: 0.3, rough: 0.55, cap: '#8a939c', nosec: true },
+};
+const hexToVec = h => { const n = parseInt(h.slice(1).padEnd(6, h.slice(1)), 16); return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+function makeMat(key, opts = {}) {
+  const d = MATS[key];
+  const m = new THREE.MeshStandardMaterial({ color: d.color, metalness: d.metal ?? 0, roughness: d.rough ?? 0.6, side: THREE.DoubleSide });
+  if (d.map) m.map = TEX[d.map];
+  const cap = hexToVec(d.cap.length === 4 ? '#' + [...d.cap.slice(1)].map(c => c + c).join('') : d.cap);
+  const discard = opts.discard || '';
+  const axis = !!opts.axisAttr, nosec = !!d.nosec;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSection = secU;
+    sh.uniforms.uCap = { value: cap };
+    sh.vertexShader = 'varying vec3 vObj;\n' + (axis ? 'attribute float axisZ; varying float vAxisZ;\n' : '') +
+      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position;' + (axis ? ' vAxisZ = axisZ;' : ''));
+    sh.fragmentShader = 'varying vec3 vObj; uniform float uSection; uniform vec3 uCap;\n' + (axis ? 'varying float vAxisZ;\n' : '') +
+      sh.fragmentShader
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' +
+          (nosec ? '' : ` if (uSection > 0.5 && vObj.z > ${axis ? 'vAxisZ' : '0.0'}) discard;\n`) + discard)
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
+          (nosec ? '' : ' if (!gl_FrontFacing && uSection > 0.5) { float hh = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.4 ? 0.8 : 1.0; gl_FragColor = vec4(uCap * hh, gl_FragColor.a); }'));
+  };
+  m.customProgramCacheKey = () => key + '|' + axis + '|' + discard;
+  return m;
+}
+
+/* ---------------------------------------------------------------- geometry helpers */
+// Solid of revolution about Y. poly: counter-clockwise [r, y] points (r right, y up); entries with a 3rd
+// value true are "smooth" (no hard edge there). period: texture repeat length in mm.
+function revolve(poly, { seg = 72, period = 0 } = {}) {
+  const pts = poly.map(p => ({ r: p[0], y: p[1], s: !!p[2] }));
+  const n = pts.length, strips = [];
+  let start = pts.findIndex(p => !p.s); if (start < 0) start = 0;
+  let cur = [pts[start]];
+  for (let k = 1; k <= n; k++) {
+    const p = pts[(start + k) % n];
+    cur.push(p);
+    if (!p.s || k === n) { strips.push(cur); cur = [p]; }
+  }
+  const geos = strips.filter(s => s.length > 1).map(s => {
+    const g = new THREE.LatheGeometry(s.map(p => new THREE.Vector2(p.r, p.y)), seg);
+    if (period) {
+      let len = 0, rmax = 0;
+      for (let i = 1; i < s.length; i++) len += Math.hypot(s[i].r - s[i - 1].r, s[i].y - s[i - 1].y);
+      s.forEach(p => rmax = Math.max(rmax, p.r));
+      const uRep = Math.max(1, Math.round(2 * Math.PI * rmax / period)), vRep = len / period;
+      const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uRep, uv.getY(i) * vRep);
+    }
+    return g;
+  });
+  const g = mergeGeometries(geos); geos.forEach(x => x.dispose());
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+const horiz = g => { g.rotateZ(-Math.PI / 2); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };   // axis Y → X
+const ring = (r0, r1, y0, y1) => [[r0, y0], [r1, y0], [r1, y1], [r0, y1]];
+const disc = (r, y0, y1) => [[0, y0], [r, y0], [r, y1], [0, y1]];
+
+function subCurve(curve, y0, y1, n = 80) {
+  // part of a (mostly vertical) curve between heights y0 < y1
+  const N = 400; let t0 = 0, t1 = 1;
+  for (let i = 0; i <= N; i++) { const t = i / N, y = curve.getPointAt(t).y; if (y <= y0) t0 = t; if (y <= y1) t1 = t; }
+  const pts = []; for (let i = 0; i <= n; i++) pts.push(curve.getPointAt(t0 + (t1 - t0) * i / n));
+  return new THREE.CatmullRomCurve3(pts);
+}
+function tube(curve, r, { seg = 120, rad = 20, period = 0 } = {}) {
+  const g = new THREE.TubeGeometry(curve, seg, r, rad, false);
+  const az = new Float32Array(g.attributes.position.count);
+  for (let i = 0; i <= seg; i++) { const z = curve.getPointAt(i / seg).z; for (let j = 0; j <= rad; j++) az[i * (rad + 1) + j] = z; }
+  g.setAttribute('axisZ', new THREE.BufferAttribute(az, 1));
+  if (period) {
+    const len = curve.getLength(), uRep = len / period, vRep = Math.max(1, Math.round(2 * Math.PI * r / period));
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uRep, uv.getY(i) * vRep);
+  }
+  return g;
+}
+
+/* ---------------------------------------------------------------- scene graph */
+const XRAY = new Set(['tbody', 'breakout', 'siltube', 'cap', 'adapter', 'sheath']);
+const PATHS = {
+  current: new Set(['conductor', 'lug', 'bolt', 'nut', 'washer', 'bushing']),
+  earth: new Set(['coppertape', 'cfspring', 'braid', 'earthbar', 'earthlead', 'tbody', 'semitape', 'insscreen']),
+};
+
+const pieces = [];          // every mesh we animate
+const root = new THREE.Group(); scene.add(root);
+const phaseGroups = [], headGroups = [];
+PHASES.forEach((p, i) => {
+  const g = new THREE.Group(); g.position.z = p.z; root.add(g); phaseGroups.push(g);
+  const h = new THREE.Group(); g.add(h); headGroups.push(h);
+});
+
+// piece: one mesh. inAt/outAt = step where it appears/is removed. entry = offset it arrives from.
+function add(parent, geo, matKey, part, o = {}) {
+  const mat = makeMat(matKey, o);
+  const mesh = new THREE.Mesh(geo, mat);
+  if (o.pos) mesh.position.copy(o.pos);
+  parent.add(mesh);
+  const pc = {
+    mesh, part, phase: o.phase ?? -1, inAt: o.inAt ?? 1, outAt: o.outAt ?? 99,
+    entry: o.entry || V3(), explode: o.explode || V3(), detach: o.detach || V3(),
+    dIn: o.dIn || 0, dOut: o.dOut || 0, fade: o.fade !== false,
+    base: mesh.position.clone(), off: V3(), op: 1, shown: true, regen: o.regen || null, label: o.label,
+    xray: (XRAY.has(part) && matKey !== 'tbodyIns' && matKey !== 'tbodyInsert') || (part === 'bushing' && matKey === 'epoxy') || (part === 'plug' && matKey === 'epoxy') ? 0.16
+      : (matKey === 'tbodyIns' || matKey === 'tbodyInsert') ? 0 : 1,
+    paths: new Set(part === 'bushing' ? (matKey === 'brass' ? ['current'] : []) : part === 'tbody' ? (matKey === 'tbody' ? ['earth'] : [])
+      : Object.keys(PATHS).filter(k => PATHS[k].has(part))),
+  };
+  mesh.userData.piece = pc;
+  pieces.push(pc);
+  return pc;
+}
+
+/* ---- switchgear panel, earth bar, floor */
+const panelGeo = new THREE.BoxGeometry(60, 1650, 960);
+add(root, panelGeo, 'panel', 'panel', { pos: V3(-30, -440, 0) });
+add(root, new THREE.BoxGeometry(6, 260, 860), 'panelDark', 'panel', { pos: V3(-1, 0, 0) });
+add(root, new THREE.BoxGeometry(10, 40, 860), 'earthbar', 'earthbar', { pos: V3(BAR_X, BAR_Y, 0) });
+[-380, 380].forEach(z => add(root, new THREE.BoxGeometry(34, 20, 20), 'panelDark', 'earthbar', { pos: V3(17, BAR_Y, z) }));
+const grid = new THREE.GridHelper(4000, 40, 0xaab3bd, 0xcdd3da); grid.position.set(300, -1305, 0); scene.add(grid);
+
+/* ---- per-phase: bushing, bolt (fixed); connector head (moves with headX) */
+PHASES.forEach((ph, i) => {
+  const G = phaseGroups[i], H = headGroups[i];
+  // bushing (type C cone) – axis along X
+  add(G, horiz(revolve([[0, 0], [45, 0], [45, 22], [37.5, 22], [23, 138], [23, 140], [12, 140], [12, 105], [0, 105]])), 'epoxy', 'bushing', { phase: i, label: true });
+  add(G, horiz(revolve([[0, 105], [12, 105], [12, 140], [6, 140], [6, 118], [0, 118]], { seg: 40 })), 'brass', 'bushing', { phase: i });
+  add(G, new THREE.BoxGeometry(12, 130, 130), 'panelDark', 'bushing', { phase: i, pos: V3(4, 0, 0) });
+  [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => {
+    const g = new THREE.CylinderGeometry(7, 7, 8, 6); g.rotateZ(Math.PI / 2);
+    add(G, g, 'steel', 'bushing', { phase: i, pos: V3(14, a * 50, b * 50) });
+  });
+  // threaded bolt M12 x 73 (screwed into the bushing)
+  add(G, horiz(revolve([[0, 125], [6, 125], [6, 197], [5, 198], [0, 198]], { seg: 32, period: 2 })), 'thread', 'bolt',
+    { phase: i, inAt: 12, entry: V3(90, 0, 0), explode: V3(30, 0, 0), label: true });
+
+  // ---- core end (moves with the head). y: conductor end -40, insulation end -98, screen end -230, copper end -245, silicone tube top -260
+  const at = (x = XC) => V3(x, 0, 0);
+  add(H, revolve(disc(7.2, -262, -40), { period: 6 }), 'conductor', 'conductor', { phase: i, pos: at(), label: true });
+  add(H, revolve(ring(7.2, 11, -262, -98)), 'xlpe', 'insulation', { phase: i, pos: at(), label: true });
+  add(H, revolve(ring(11, 11.7, -262, -230)), 'semi', 'insscreen', { phase: i, pos: at(), label: true });
+  add(H, revolve(ring(11.7, 12.5, -262, -245), { period: 9 }), 'copper', 'coppertape', { phase: i, pos: at() });
+  // offcuts
+  add(H, revolve(ring(7.2, 11, -98, -40)), 'xlpe', 'offcut', { phase: i, pos: at(), outAt: 7, entry: V3(0, 160, 0) });
+  add(H, revolve(ring(11, 11.7, -230, -40)), 'semi', 'offcut', { phase: i, pos: at(), outAt: 6, entry: V3(0, 240, 0) });
+  add(H, revolve(ring(11.7, 12.5, -245, -40), { period: 9 }), 'copper', 'offcut', { phase: i, pos: at(), outAt: 6, entry: V3(0, 240, 0), dOut: 0.25 });
+  add(H, revolve(disc(12.5, -40, 110), { period: 9 }), 'copper', 'offcut', { phase: i, pos: at(), outAt: 5, entry: V3(0, 260, 0), dOut: 0.5 });
+  // PVC marking tape (step 5 only) and PVC on conductor end (steps 8)
+  add(H, revolve(ring(14.5, 16, -268, -252)), 'pvc', 'pvctape', { phase: i, pos: at(), inAt: 5, outAt: 6 });
+  add(H, revolve(ring(7.2, 9.5, -52, -40)), 'pvc', 'pvctape', { phase: i, pos: at(), inAt: 8, outAt: 9, dOut: 1.3 });
+  // semiconductive tape: 3 layers over 30 mm (copper screen onto silicone tube)
+  add(H, revolve([[14.6, -275], [16.6, -275], [16.6, -258], [15, -245], [12.6, -245], [12.6, -260], [14.6, -260]], { period: 7 }), 'semiTape', 'semitape',
+    { phase: i, pos: at(), inAt: 8, label: true });
+  // stress cone adapter: insulating body + semiconductive deflector
+  add(H, revolve([[18, -225], [22, -225], [22, -110], [19, -103], [11, -103], [11, -195], [16, -199, true], [18, -207, true]]), 'adapterIns', 'adapter',
+    { phase: i, pos: at(), inAt: 9, entry: V3(0, 270, 0), explode: V3(0, 70, 0), label: true });
+  add(H, revolve([[11.2, -245], [17, -245], [17, -225], [18, -225], [18, -207, true], [16, -199, true], [11.2, -195]]), 'adapterSemi', 'adapter',
+    { phase: i, pos: at(), inAt: 9, entry: V3(0, 270, 0), explode: V3(0, 70, 0) });
+  // mechanical lug: barrel (lathe), palm with eye (extrusion), sheared bolt stubs
+  const lugO = { phase: i, inAt: 10, entry: V3(0, 200, 0), explode: V3(0, 140, 0) };
+  add(H, revolve([[7.5, -96], [16, -96], [16, -34], [11, -24], [0, -24], [0, -40], [7.5, -40]]), 'lug', 'lug', { ...lugO, pos: at(), label: true });
+  const palm = new THREE.Shape(); palm.moveTo(-15, -26); palm.lineTo(15, -26); palm.lineTo(15, 0); palm.absarc(0, 0, 15, 0, Math.PI, false); palm.lineTo(-15, -26);
+  const eye = new THREE.Path(); eye.absarc(0, 0, 6.5, 0, Math.PI * 2, true); palm.holes.push(eye);
+  const palmG = new THREE.ExtrudeGeometry(palm, { depth: 12, bevelEnabled: true, bevelSize: 0.8, bevelThickness: 0.8, bevelSegments: 2, curveSegments: 32 });
+  palmG.rotateY(Math.PI / 2); palmG.translate(140.8, 0, 0); palmG.computeBoundingBox();
+  add(H, palmG, 'lug', 'lug', lugO);
+  [-55, -80].forEach(y => { const g = new THREE.CylinderGeometry(6.5, 6.5, 6, 6); g.rotateX(Math.PI / 2); g.translate(XC, y, 18); add(H, g, 'lug', 'lug', lugO); });
+
+  // T-body: horizontal tube (axis X) + vertical leg, joined in the shader
+  const tbO = { phase: i, inAt: 11, entry: V3(0, 420, 0), explode: V3(0, 430, 0) };
+  const tubeDiscard = r => ` if (vObj.y < 0.0 && (vObj.x - ${XC.toFixed(1)}) * (vObj.x - ${XC.toFixed(1)}) + vObj.z * vObj.z < ${(r * r).toFixed(1)}) discard;\n`;
+  const legDiscard = (R, keep) => ` if (vObj.y * vObj.y + vObj.z * vObj.z < ${(R * R).toFixed(1)} && length(vObj.xz) > ${keep.toFixed(1)}) discard;\n`;
+  const tbTube = (e, R, a0, a1, rb) => horiz(revolve([
+    [32 + e, a0], [R - 4, a0], [R, a0 + 4], [R, a1 - 14], [R - 4, a1], [36 + e, a1], [36 + e, 262], [33 + e, 262], [23.6 + e, 168], [23 + e, 162],
+    [rb, 162], [rb, 138], [23 + e, 138]]));
+  const tbLeg = (e, R0, R1, yb) => revolve([[18 + e, yb], [30 - e, yb], [30 - e, -237], [R1, -232], [R0, -60, true], [R0, -24], [21 + e, -24], [21 + e, -225], [18 + e, -225]]);
+  add(H, tbTube(0, 50, 60, 280, 25), 'tbody', 'tbody', { ...tbO, discard: tubeDiscard(21), label: true });
+  add(H, tbLeg(0, 39, 34, -255), 'tbody', 'tbody', { ...tbO, pos: at(), discard: legDiscard(49.5, 21.5) });
+  add(H, tbTube(0.4, 46.5, 63.5, 276.5, 25.4), 'tbodyIns', 'tbody', { ...tbO, discard: tubeDiscard(21.4) });
+  add(H, tbLeg(0.4, 35.5, 30.5, -251.5), 'tbodyIns', 'tbody', { ...tbO, pos: at(), discard: legDiscard(46, 21.9) });
+  add(H, horiz(revolve([[25.6, 128], [30, 128], [30, 172], [25.6, 172]])), 'tbodyInsert', 'tbody', { ...tbO, discard: tubeDiscard(21.6) });
+  add(H, revolve([[21.6, -80], [26, -80], [26, -24], [21.6, -24]]), 'tbodyInsert', 'tbody', { ...tbO, pos: at(), discard: legDiscard(30, 22.1) });
+  const eyeG = new THREE.TorusGeometry(6, 2.2, 10, 24); add(H, eyeG, 'tbody', 'tbody', { ...tbO, pos: V3(XC - 36, -244, 0) });
+
+  // spring washer, nut, insulating plug, covering cap (rear interface, axis X)
+  add(H, horiz(revolve(ring(6.5, 11, 152, 155.5), { seg: 40 })), 'steel', 'washer',
+    { phase: i, inAt: 13, dIn: 1.0, entry: V3(230, 0, 0), explode: V3(90, 0, 0), detach: V3(130, 0, 0) });
+  const nutG = new THREE.CylinderGeometry(10.97, 10.97, 11, 6); nutG.rotateZ(Math.PI / 2); nutG.rotateX(Math.PI / 6); nutG.translate(161, 0, 0);
+  add(H, nutG, 'steel', 'nut', { phase: i, inAt: 13, dIn: 1.3, entry: V3(250, 0, 0), explode: V3(130, 0, 0), detach: V3(145, 0, 0), label: true });
+  const plugO = { phase: i, inAt: 14, entry: V3(300, 0, 0), explode: V3(220, 0, 0), detach: V3(165, 0, 0) };
+  add(H, horiz(revolve([[11, 168], [23.6, 168], [33, 262], [35, 262], [35, 274], [14, 274], [14, 262], [0, 262], [0, 205], [11, 205]])), 'epoxy', 'plug', { ...plugO, label: true });
+  add(H, horiz(revolve([[6, 168], [11, 168], [11, 205], [0, 205], [0, 200], [6, 200]], { seg: 40 })), 'brass', 'plug', plugO);
+  add(H, horiz(revolve([[46.5, 262], [52, 262], [52, 284], [48, 292, true], [38, 298, true], [20, 301, true], [0, 302], [0, 283], [46.5, 283]])), 'rubber', 'cap',
+    { phase: i, inAt: 15, entry: V3(200, 0, 0), explode: V3(330, 0, 0), detach: V3(215, 0, 0), label: true });
+});
+
+/* ---- cable: trunk, cores, breakout (world coordinates) */
+const T = new THREE.Group(); T.position.set(XC, 0, 0); root.add(T);
+add(T, revolve(ring(33, 37.5, -1300, -955)), 'sheath', 'sheath', { label: true });
+add(T, revolve(disc(33, -1298, -957)), 'filler', 'sheath');
+add(T, revolve(ring(37.5, 41.5, -990, -955)), 'mastic', 'mastic', { inAt: 2, label: true });
+add(T, revolve(ring(41.5, 42.5, -993, -957)), 'pvc', 'pvctape', { inAt: 3 });
+add(T, revolve([[40.6, -1078], [49, -1078], [49, -990], [46, -968, true], [40, -954, true], [33, -948], [0, -948], [0, -955], [42.6, -955], [42.6, -994], [40.6, -998]]),
+  'breakout', 'breakout', { inAt: 3, entry: V3(0, 500, 0), explode: V3(0, -170, 0), label: true });
+BUNDLE.forEach((b, i) => {  // layered cut end of each core at the bottom
+  const g = new THREE.Group(); g.position.set(XC + b.x, 0, b.z); root.add(g);
+  add(g, revolve(disc(7.2, -1300, -1290)), 'conductor', 'conductor', { phase: i });
+  add(g, revolve(ring(7.2, 11, -1300, -1290)), 'xlpe', 'insulation', { phase: i });
+  add(g, revolve(ring(11, 11.7, -1300, -1290)), 'semi', 'insscreen', { phase: i });
+  add(g, revolve(ring(11.7, 12.5, -1300, -1290)), 'copper', 'coppertape', { phase: i });
+});
+
+const headX = { v: 0 }, explodeU = { v: 0 };
+function corePoints(i, hx) {
+  const p = PHASES[i], b = BUNDLE[i];
+  return [V3(XC + b.x, -1300, b.z), V3(XC + b.x, -1100, b.z), V3(XC + b.x, -990, b.z), V3(XC + b.x * 1.5, -925, b.z * 1.5),
+    V3(XC + b.x * 3 + hx * 0.1, -830, b.z * 2 + p.z * 0.2), V3(XC + hx * 0.55, -640, p.z * 0.82), V3(XC + hx, -470, p.z), V3(XC + hx, -261, p.z)];
+}
+const coreCurve = (i, hx) => new THREE.CatmullRomCurve3(corePoints(i, hx), false, 'centripetal');
+const curve0 = PHASES.map((_, i) => coreCurve(i, 0));
+
+PHASES.forEach((ph, i) => {
+  // copper-screened core and silicone tube (rebuilt when the head moves)
+  add(root, tube(curve0[i], 12.5, { seg: 160, period: 9 }), 'copper', 'coppertape', { phase: i, axisAttr: true, label: i === 1,
+    regen: hx => tube(coreCurve(i, hx), 12.5, { seg: 160, period: 9 }) });
+  add(root, tube(curve0[i], 11.6, { seg: 160 }), 'xlpe', 'insulation', { phase: i, axisAttr: true, regen: hx => tube(coreCurve(i, hx), 11.6, { seg: 160 }) });
+  add(root, tube(curve0[i], 7.2, { seg: 160, rad: 14, period: 6 }), 'conductor', 'conductor', { phase: i, axisAttr: true, regen: hx => tube(coreCurve(i, hx), 7.2, { seg: 160, rad: 14, period: 6 }) });
+  const sil = hx => tube(subCurve(coreCurve(i, hx), -895, -260), 14.5, { seg: 100 });
+  add(root, sil(0), 'silTube', 'siltube', { phase: i, axisAttr: true, inAt: 4, entry: V3(0, 260, 0), label: i === 1, regen: sil });
+  // breakout finger
+  const fc = subCurve(curve0[i], -962, -880);
+  add(root, tube(fc, 16.5, { seg: 30 }), 'breakout', 'breakout', { phase: i, axisAttr: true, inAt: 3, entry: V3(0, 500, 0), explode: V3(0, -170, 0) });
+  const lip = add(root, revolve([[12.6, -6], [16.5, -6], [16.5, 0], [15, 1.5, true], [12.6, 1.5]], { seg: 40 }), 'breakout', 'breakout',
+    { phase: i, inAt: 3, entry: V3(0, 500, 0), explode: V3(0, -170, 0), pos: fc.getPointAt(1) });
+  lip.mesh.quaternion.setFromUnitVectors(V3(0, 1, 0), fc.getTangentAt(1));
+  // constant force spring on the copper screen
+  const sp = curve0[i].getPointAt(0.25); // inside the finger
+  const spY = subCurve(curve0[i], -936, -918, 6);
+  add(root, tube(spY, 13.8, { seg: 6, rad: 24 }), 'spring', 'cfspring', { phase: i, axisAttr: true, inAt: 2, entry: V3(0, 120, 0), label: i === 1 });
+  // earthing braid: from the spring, down outside the sheath, out under the breakout to the earth bar
+  const b = BUNDLE[i], dir = new THREE.Vector2(b.x, b.z).normalize();
+  const c0 = spY.getPointAt(0.5);
+  const braidPts = [V3(c0.x + dir.x * 14, -927, c0.z + dir.y * 14), V3(XC + dir.x * 30, -957, dir.y * 30), V3(XC + dir.x * 39.3, -975, dir.y * 39.3),
+    V3(XC + dir.x * 39.3, -1060, dir.y * 39.3), V3(XC + dir.x * 46, -1110, dir.y * 50), V3(BAR_X + 60, -1170, (i - 1) * 70), V3(BAR_X + 6, BAR_Y, (i - 1) * 70)];
+  add(root, tube(new THREE.CatmullRomCurve3(braidPts), 2.6, { seg: 80, rad: 8, period: 6 }), 'braid', 'braid', { phase: i, axisAttr: true, inAt: 2, label: i === 1 });
+  // T-body earth lead (follows the T-body)
+  const lead = (hx, tbOff, hang) => {
+    const e = V3(XC - 36 + hx + tbOff.x, -250 + tbOff.y, PHASES[i].z);
+    const pts = hang
+      ? [e, V3(e.x - 4, e.y - 60, e.z), V3(e.x - 10, e.y - 260, e.z), V3(e.x - 14, e.y - 420, e.z)]
+      : [e, V3(e.x - 6, e.y - 120, e.z), V3(XC - 60, -800, PHASES[i].z * 0.9), V3(BAR_X + 40, -1120, PHASES[i].z * 0.55 + 20), V3(BAR_X + 6, BAR_Y + 12, PHASES[i].z * 0.5 + 25)];
+    return tube(new THREE.CatmullRomCurve3(pts), 3.2, { seg: 60, rad: 8 });
+  };
+  const tbPiece = () => pieces.find(p => p.part === 'tbody' && p.phase === i);
+  add(root, lead(0, V3(), true), 'lead', 'earthlead', { phase: i, axisAttr: true, inAt: 11, outAt: 15, regen: hx => lead(hx, tbPiece().off.clone().addScaledVector(tbPiece().explode, explodeU.v), true), leadOf: i });
+  add(root, lead(0, V3(), false), 'lead', 'earthlead', { phase: i, axisAttr: true, inAt: 15, label: i === 1, regen: hx => lead(hx, tbPiece().off.clone().addScaledVector(tbPiece().explode, explodeU.v), false) });
+});
+
+/* ---------------------------------------------------------------- dimensions (middle phase) */
+const DIMS = {
+  d220: { a: -260, b: -40, x: XC + 42, txt: '220 mm' },
+  dB: { a: -230, b: -40, x: XC + 34, txt: 'B = 190 mm' },
+  d15: { a: -260, b: -245, x: XC - 34, txt: '15 mm' },
+  dC: { a: -98, b: -40, x: XC - 30, txt: 'C (lug barrel)' },
+  d30: { a: -275, b: -245, x: XC - 36, txt: '30 mm' },
+  dD: { a: -245, b: -40, x: XC + 36, txt: 'D = 205 mm' },
+  dZ: { a: -103, b: 15, x: XC - 70, txt: 'Z = 120 mm' },
+};
+const dimMat = new THREE.LineBasicMaterial({ color: 0xd97706, depthTest: false, transparent: true });
+const labelsEl = document.getElementById('labels');
+Object.entries(DIMS).forEach(([k, d]) => {
+  const pts = [V3(d.x, d.a, 0), V3(d.x, d.b, 0), V3(d.x - 7, d.a, 0), V3(d.x + 7, d.a, 0), V3(d.x - 7, d.b, 0), V3(d.x + 7, d.b, 0)];
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  g.setIndex([0, 1, 2, 3, 4, 5]);
+  const line = new THREE.LineSegments(g, dimMat); line.renderOrder = 10; line.visible = false;
+  headGroups[1].add(line);
+  d.line = line; d.el = document.createElement('div'); d.el.className = 'dim'; d.el.textContent = d.txt; d.el.style.display = 'none'; labelsEl.appendChild(d.el);
+  d.mid = V3(d.x + (d.x > XC ? 30 : -30), (d.a + d.b) / 2, 0);
+});
+
+/* ---------------------------------------------------------------- state & animation */
+const ui = { step: 0, detached: false, section: false, xray: false, labels: true, dims: true, single: false, panel: true, autoCam: true,
+  hidden: new Set(), isolate: null, selected: null, hl: null };
+const stepOf = s => (s === 0 ? LAST : s);
+const installed = (pc, s) => { const k = stepOf(s); return pc.inAt <= k && k < pc.outAt; };
+
+const tweens = [];
+let now = performance.now() / 1000;
+function tween(obj, key, to, dur, delay = 0, done) {
+  for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj && tweens[i].key === key) tweens.splice(i, 1);
+  tweens.push({ obj, key, to, dur, start: now + delay, from: null, done });
+}
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function runTweens() {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i]; if (now < tw.start) continue;
+    if (tw.from === null) tw.from = tw.obj[tw.key];
+    const t = tw.dur > 0 ? Math.min(1, (now - tw.start) / tw.dur) : 1;
+    tw.obj[tw.key] = tw.from + (tw.to - tw.from) * ease(t);
+    if (t >= 1) { tweens.splice(i, 1); tw.done && tw.done(); }
+  }
+}
+const DUR = 1.1;
+function applyState(animate = true) {
+  const s = ui.step, k = stepOf(s);
+  const det = ui.detached && k === LAST;
+  // detaching runs in order: cap → plug → nut/washer → T-body off; attaching in reverse
+  const order = { cap: 0, plug: 1, nut: 2, washer: 2, head: 3 };
+  const dly = key => (det ? order[key] : 3 - order[key]) * 0.75;
+  pieces.forEach(pc => {
+    const inst = installed(pc, s);
+    const d = animate ? DUR : 0;
+    let tgt = inst ? (det ? pc.detach : V3()) : pc.entry;
+    const delay = animate ? (inst ? pc.dIn : pc.dOut) + (order[pc.part] !== undefined && k === LAST && (ui.detached || ui._wasDetached) ? dly(pc.part) : 0) : 0;
+    if (inst && !pc.shown) { pc.off.copy(pc.entry); pc.op = pc.fade ? 0 : 1; pc.shown = true; }
+    if (inst) {
+      ['x', 'y', 'z'].forEach(a => tween(pc.off, a, tgt[a], d, delay));
+      tween(pc, 'op', 1, d * 0.6, delay);
+    } else if (pc.shown) {
+      ['x', 'y', 'z'].forEach(a => tween(pc.off, a, tgt[a], d, delay));
+      tween(pc, 'op', 0, d, delay, () => { pc.shown = false; });
+    }
+  });
+  const hx = (k < 13 || det) ? 200 : 0;
+  tween(headX, 'v', hx, animate ? DUR * 1.1 : 0, animate && k === LAST ? dly('head') : (animate && k === 13 ? 0 : 0));
+  ui._wasDetached = det;
+}
+
+/* ---------------------------------------------------------------- per-frame sync */
+let lastHX = null, lastEx = null, lastTbY = [];
+function syncPieces() {
+  const leadDirty = [];
+  pieces.forEach(pc => {
+    const ph = pc.phase;
+    let vis = pc.shown && !ui.hidden.has(pc.part) && (!ui.isolate || ui.isolate === pc.part);
+    if (ui.single && ph !== -1 && ph !== 1) vis = false;
+    if (!ui.panel && (pc.part === 'panel')) vis = false;
+    pc.mesh.visible = vis && pc.op > 0.01;
+    pc.mesh.position.copy(pc.base).add(pc.off).addScaledVector(pc.explode, explodeU.v);
+    const xr = ui.xray ? pc.xray : 1;
+    if (xr === 0) pc.mesh.visible = false;
+    const o = pc.op * xr;
+    const m = pc.mesh.material;
+    const tr = o < 0.995;
+    if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+    m.opacity = o; m.depthWrite = !tr || xr === 1;
+    const hl = (ui.selected === pc.part) || (ui.hl && pc.paths.has(ui.hl));
+    m.emissive.setHex(hl ? (ui.hl && ui.selected !== pc.part ? (ui.hl === 'current' ? 0xff7a00 : 0x00b050) : 0x1f6feb) : 0x000000);
+    m.emissiveIntensity = hl ? (ui.selected === pc.part ? 0.55 : 1.1) : 0;
+  });
+  // rebuild bent geometry when the head moves or explode changes
+  const hx = headX.v;
+  if (hx !== lastHX || explodeU.v !== lastEx || pieces.some(p => p.part === 'tbody' && p.phase >= 0 && p.off.y !== (lastTbY[p.phase] ?? null))) {
+    pieces.forEach(pc => {
+      if (!pc.regen) return;
+      if (pc.part !== 'earthlead' && hx === lastHX) return;
+      const g = pc.regen(hx); pc.mesh.geometry.dispose(); pc.mesh.geometry = g;
+    });
+    pieces.forEach(p => { if (p.part === 'tbody' && p.phase >= 0) lastTbY[p.phase] = p.off.y; });
+    lastHX = hx; lastEx = explodeU.v;
+  }
+  headGroups.forEach(h => h.position.x = hx);
+}
+
+/* ---------------------------------------------------------------- labels */
+const labelEls = new Map();
+function labelFor(key) {
+  if (!labelEls.has(key)) { const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = `<span>${PARTS[key].name}</span>`; labelsEl.appendChild(el); labelEls.set(key, el); }
+  return labelEls.get(key);
+}
+const phaseEls = PHASES.map(p => { const el = document.createElement('div'); el.className = 'lbl ph'; el.innerHTML = `<span>${p.id}</span>`; labelsEl.appendChild(el); return el; });
+const tmpV = V3(), box = new THREE.Box3();
+function project(v) { tmpV.copy(v).project(camera); return { x: (tmpV.x + 1) / 2 * innerWidth, y: (1 - tmpV.y) / 2 * innerHeight, ok: tmpV.z < 1 && tmpV.z > -1 }; }
+const LABEL_ANCHOR = { tbody: V3(XC + 50, 30, 0), cap: V3(300, 20, 0), plug: V3(250, 30, 0), nut: V3(161, 12, 0), bushing: V3(60, 36, 0), bolt: V3(185, 6, 0),
+  adapter: V3(XC + 22, -150, 0), lug: V3(XC + 16, -70, 0), semitape: V3(XC + 16, -262, 0), conductor: V3(XC + 7, -70, 0), insulation: V3(XC + 11, -150, 0),
+  insscreen: V3(XC + 11.5, -238, 0), sheath: V3(37, -1180, 0), mastic: V3(41, -972, 0), breakout: V3(48, -1030, 0) };
+const leadersEl = document.getElementById('leaders');
+function updateLabels() {
+  const shown = new Set(), placed = [];
+  if (ui.labels) {
+    pieces.forEach(pc => {
+      if (!pc.label || !pc.mesh.visible || shown.has(pc.part)) return;
+      if (pc.phase !== -1 && pc.phase !== 1) return;
+      if (ui.isolate && ui.isolate !== pc.part) return;
+      let w;
+      if (LABEL_ANCHOR[pc.part] && pc.mesh.parent !== root) w = pc.mesh.parent.localToWorld(LABEL_ANCHOR[pc.part].clone().add(pc.off).addScaledVector(pc.explode, explodeU.v));
+      else { pc.mesh.geometry.computeBoundingBox(); box.copy(pc.mesh.geometry.boundingBox).applyMatrix4(pc.mesh.matrixWorld); w = box.getCenter(V3()); w.x = box.max.x; }
+      const p = project(w);
+      if (!p.ok) return;
+      placed.push({ k: pc.part, ax: p.x, ay: p.y }); shown.add(pc.part);
+    });
+  }
+  // stack labels in a column to the right of their anchors, without overlaps
+  placed.sort((a, b) => a.ay - b.ay);
+  let lastY = -1e9; const GAP = 21;
+  placed.forEach(L => { L.y = Math.max(L.ay, lastY + GAP); lastY = L.y; });
+  for (let i = placed.length - 2; i >= 0; i--) if (placed[i].y > placed[i + 1].y - GAP) placed[i].y = placed[i + 1].y - GAP;
+  let svg = '';
+  placed.forEach(L => {
+    const el = labelFor(L.k), x = L.ax + 46;
+    el.style.left = x + 'px'; el.style.top = L.y + 'px'; el.style.display = 'flex';
+    svg += `<line x1="${L.ax}" y1="${L.ay}" x2="${x}" y2="${L.y}" stroke="#1f6feb" stroke-width="1" opacity=".7"/><circle cx="${L.ax}" cy="${L.ay}" r="3" fill="#1f6feb" stroke="#fff" stroke-width="1.2"/>`;
+  });
+  leadersEl.innerHTML = svg;
+  labelEls.forEach((el, k) => { if (!shown.has(k)) el.style.display = 'none'; });
+  phaseEls.forEach((el, i) => {
+    const vis = ui.labels && !(ui.single && i !== 1);
+    if (!vis) { el.style.display = 'none'; return; }
+    const tb = pieces.find(p => p.part === 'tbody' && p.phase === i);
+    const y = (tb.shown ? tb.off.y + tb.explode.y * explodeU.v : -100) + 90;
+    const p = project(V3(XC + headX.v, y, PHASES[i].z));
+    el.style.display = p.ok ? 'flex' : 'none'; el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  });
+  // dimensions
+  const list = STEPS[ui.step].dims || (ui.step === 0 ? ['dZ'] : []);
+  Object.entries(DIMS).forEach(([k, d]) => {
+    const on = ui.dims && list.includes(k) && !(ui.step === 0 && explodeU.v > 0.05);
+    d.line.visible = on;
+    if (!on) { d.el.style.display = 'none'; return; }
+    const p = project(headGroups[1].localToWorld(d.mid.clone()));
+    d.el.style.display = p.ok ? 'block' : 'none'; d.el.style.left = p.x + 'px'; d.el.style.top = p.y + 'px';
+  });
+}
+
+/* ---------------------------------------------------------------- camera */
+const CAMS = {
+  overview: { p: [1350, 250, 2100], t: [150, -520, 0] },
+  head: { p: [760, 260, 900], t: [200, -90, 0] },
+  core: { p: [420, -40, 640], t: [XC, -170, 0] },
+  breakout: { p: [620, -720, 760], t: [XC, -960, 0] },
+  side: { p: [2600, -350, 0], t: [150, -500, 0] },
+};
+const camAnim = { k: 1, p0: V3(), p1: V3(), t0: V3(), t1: V3() };
+function goCam(name, instant = false) {
+  const c = CAMS[name]; if (!c) return;
+  const p = V3(...c.p), t = V3(...c.t);
+  const k = stepOf(ui.step), hx = (k < 13 || (ui.detached && k === LAST)) ? 200 : 0;
+  if (name === 'core' || name === 'head') { p.x += hx; t.x += hx; }
+  if (name === 'head' && hx && k === LAST) { t.x += 120; p.x += 200; p.z += 250; }
+  if (instant) { camera.position.copy(p); controls.target.copy(t); controls.update(); return; }
+  camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.p1.copy(p); camAnim.t1.copy(t); camAnim.k = 0;
+}
+function runCam(dt) {
+  if (camAnim.k >= 1) return;
+  camAnim.k = Math.min(1, camAnim.k + dt / 1.2); const e = ease(camAnim.k);
+  camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e);
+}
+controls.addEventListener('start', () => { camAnim.k = 1; });
+
+/* ---------------------------------------------------------------- UI */
+const $ = id => document.getElementById(id);
+const stepsEl = $('steps');
+STEPS.forEach((s, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="n">${i === 0 ? '★' : i}</span><span>${s.t}</span>`;
+  li.onclick = () => setStep(i);
+  stepsEl.appendChild(li);
+});
+function setStep(i, animate = true) {
+  ui.step = Math.max(0, Math.min(LAST, i));
+  ui.detached = false;
+  [...stepsEl.children].forEach((li, k) => { li.classList.toggle('cur', k === ui.step); li.classList.toggle('done', ui.step > 0 && k > 0 && k < ui.step); });
+  const s = STEPS[ui.step];
+  $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}<span class="pg">manual ${s.pg}</span>`;
+  $('scText').innerHTML = s.text.map(t => `<li>${t}</li>`).join('');
+  $('prev').disabled = ui.step === 0; $('next').textContent = ui.step === LAST ? 'Finish ✓' : ui.step === 0 ? 'Start ›' : 'Next ›';
+  applyState(animate);
+  if (ui.autoCam && animate) goCam(s.cam);
+  refreshPartList();
+  updateDetachButtons();
+}
+$('next').onclick = () => { stopPlay(); setStep(ui.step === LAST ? 0 : ui.step + 1); };
+$('prev').onclick = () => { stopPlay(); setStep(ui.step - 1); };
+let playTimer = null;
+function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; $('play').textContent = '▶ Play all'; } }
+$('play').onclick = () => {
+  if (playTimer) return stopPlay();
+  $('play').textContent = '■ Stop';
+  setStep(1);
+  playTimer = setInterval(() => { if (ui.step >= LAST) { stopPlay(); setStep(0); } else setStep(ui.step + 1); }, 3200);
+};
+function updateDetachButtons() {
+  const fin = stepOf(ui.step) === LAST;
+  $('btnDetach').classList.toggle('on', fin && ui.detached);
+  $('btnAttach').classList.toggle('primary', !(fin && !ui.detached));
+}
+$('btnDetach').onclick = () => {
+  stopPlay();
+  if (stepOf(ui.step) !== LAST) setStep(0, false);
+  ui.detached = true; applyState(true); updateDetachButtons();
+  if (ui.autoCam) goCam('head');
+  $('scTitle').innerHTML = 'Detached from the bushing<span class="pg">reverse of p.13–15</span>';
+  $('scText').innerHTML = ['Take off the covering cap.', 'Unscrew the insulating plug with the hexagon socket tool.', 'Remove the nut and spring washer.',
+    'Pull the T-body (with the cable, adapter and lug inside) straight off the bushing. The threaded bolt stays in the bushing.',
+    '<b>Only on equipment that is switched off, proved dead and earthed.</b>'].map(t => `<li>${t}</li>`).join('');
+};
+$('btnAttach').onclick = () => {
+  stopPlay();
+  if (stepOf(ui.step) !== LAST) { setStep(0); return; }
+  ui.detached = false; applyState(true); updateDetachButtons();
+  if (ui.autoCam) goCam('head');
+  $('scTitle').innerHTML = 'Attached to the bushing<span class="pg">p.13–15</span>';
+  $('scText').innerHTML = ['Clean and grease the bushing and the inside of the T-body.', 'Push the T-body onto the bushing over the threaded bolt.',
+    'Fit the spring washer and nut: 30 Nm.', 'Grease the insulating plug, screw it on with the hex socket, then fit the covering cap.'].map(t => `<li>${t}</li>`).join('');
+};
+
+const toggle = (id, key, after) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle('on', ui[key]); after && after(); }; };
+toggle('tgSection', 'section', () => { secU.value = ui.section ? 1 : 0; if (ui.section && ui.autoCam) { camAnim.p0.copy(camera.position); } });
+toggle('tgXray', 'xray');
+toggle('tgLabels', 'labels');
+toggle('tgDims', 'dims');
+toggle('tgSingle', 'single');
+toggle('tgPanel', 'panel');
+toggle('tgAutoCam', 'autoCam');
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => goCam(b.dataset.cam));
+$('explode').oninput = e => { explodeU.v = +e.target.value; $('exv').textContent = Math.round(explodeU.v * 100) + '%'; };
+const hlBtn = (id, key) => $(id).onclick = () => { ui.hl = ui.hl === key ? null : key; $('hlCurrent').classList.toggle('on', ui.hl === 'current'); $('hlEarth').classList.toggle('on', ui.hl === 'earth'); showPathInfo(); };
+hlBtn('hlCurrent', 'current');
+$('hlCurrent').addEventListener('click', () => { if (ui.hl === 'current' && !ui.xray && !ui.section) $('tgXray').click(); }); hlBtn('hlEarth', 'earth');
+$('tgLeft').onclick = () => $('left').classList.toggle('open');
+$('tgRight').onclick = () => $('right').classList.toggle('open');
+
+// parts list
+const GROUPS = { kit: 'Kit parts', cable: 'Cable', site: 'Switchgear & earthing', off: 'Removed in preparation' };
+function refreshPartList() {
+  const el = $('partlist'); el.innerHTML = '';
+  Object.entries(GROUPS).forEach(([g, title]) => {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = title; el.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'parts'; el.appendChild(ul);
+    Object.entries(PARTS).filter(([, p]) => p.group === g).sort((a, b) => (a[1].bom || 99) - (b[1].bom || 99)).forEach(([k, p]) => {
+      const present = pieces.some(pc => pc.part === k && installed(pc, ui.step));
+      const li = document.createElement('li');
+      li.className = (ui.selected === k ? 'sel ' : '') + (present ? '' : 'absent');
+      li.innerHTML = `<input type="checkbox" ${ui.hidden.has(k) ? '' : 'checked'}><span class="sw" style="background:${p.color}"></span><span class="nm">${p.name}</span><span class="bom">${p.bom ? '#' + p.bom : ''}</span>`;
+      li.title = present ? '' : 'Not fitted at this step';
+      const cb = li.querySelector('input');
+      cb.onclick = e => { e.stopPropagation(); cb.checked ? ui.hidden.delete(k) : ui.hidden.add(k); };
+      li.onclick = () => select(k);
+      ul.appendChild(li);
+    });
+  });
+}
+$('showAll').onclick = () => { ui.hidden.clear(); ui.isolate = null; refreshPartList(); renderInfo(); };
+
+// BOM table
+(function () {
+  const rows = [...Object.entries(PARTS).filter(([, p]) => p.bom).map(([k, p]) => ({ bom: p.bom, name: p.name, qty: p.qty, key: k, code: p.code })),
+    ...CONSUMABLES.map(c => ({ ...c, cons: true }))].sort((a, b) => a.bom - b.bom);
+  $('bom').innerHTML = rows.map(r => `<tr class="${r.key ? 'click' : ''}" data-k="${r.key || ''}" style="${r.cons ? 'color:#9aa3ae' : ''}"><td>${r.bom}</td><td>${r.name}${r.code ? `<br><span class="note">${r.code}</span>` : ''}${r.use ? `<br><span class="note">${r.use}</span>` : ''}</td><td class="q">${r.qty}</td></tr>`).join('');
+  $('bom').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => select(tr.dataset.k));
+})();
+
+// info panel
+function renderInfo() {
+  const el = $('info'), k = ui.selected;
+  if (!k) {
+    el.innerHTML = `<h3>How this connector works</h3>
+      <p>A <b>screened separable connector</b> joins an 11 kV cable core to a switchgear bushing and can be unplugged again. All of its outside is earthed, so it is touch-safe when energised.</p>
+      <p><b>Current path:</b> conductor → mechanical lug → nut and bolt → bushing contact.</p>
+      <p><b>Field control:</b> where the cable’s insulation screen ends, the stress cone adapter spreads the electric field. Inside the T-body, a conductive insert screens the lug and bolt.</p>
+      <p><b>Earthing:</b> each copper tape screen → braid → earth bar. The T-body’s outer screen → earth lead → earth bar.</p>
+      <p class="note">Click any part in 3D, or in the parts list, for details. Use the “Show the path of” buttons to light up a path.</p>`;
+    return;
+  }
+  const p = PARTS[k];
+  const steps = [...new Set(pieces.filter(pc => pc.part === k).map(pc => pc.inAt))].filter(s => s > 1 && s < 99);
+  el.innerHTML = `<h3>${p.name}</h3>
+    <div class="meta">${p.bom ? `<span class="tag">BOM #${p.bom}</span>` : ''}${p.qty ? `<span class="tag">Qty ${p.qty}</span>` : ''}<span class="tag">${GROUPS[p.group]}</span></div>
+    <p>${p.desc}</p>
+    <dl>${p.code ? `<dt>Code</dt><dd>${p.code}</dd>` : ''}<dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
+    ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}<dt>Manual</dt><dd>${p.page}</dd></dl>
+    <div class="row"><button class="btn" id="iFocus">Zoom to</button><button class="btn ${ui.isolate === k ? 'on' : ''}" id="iIso">Show only this</button><button class="btn" id="iHide">${ui.hidden.has(k) ? 'Show' : 'Hide'}</button><button class="btn" id="iClose">✕</button></div>`;
+  el.querySelectorAll('[data-step]').forEach(a => a.onclick = e => { e.preventDefault(); setStep(+a.dataset.step); });
+  $('iFocus').onclick = () => focusPart(k);
+  $('iIso').onclick = () => { ui.isolate = ui.isolate === k ? null : k; renderInfo(); };
+  $('iHide').onclick = () => { ui.hidden.has(k) ? ui.hidden.delete(k) : ui.hidden.add(k); refreshPartList(); renderInfo(); };
+  $('iClose').onclick = () => select(null);
+}
+function showPathInfo() {
+  if (!ui.hl) { renderInfo(); return; }
+  select(null, false);
+  $('info').innerHTML = ui.hl === 'current'
+    ? `<h3>⚡ Current path</h3><p>Load current flows: <b>conductor</b> → <b>mechanical lug</b> (shear bolts clamp the strands) → lug palm pressed onto the <b>bushing contact</b> by the <b>nut</b> and <b>spring washer</b> on the <b>M12 threaded bolt</b>.</p><p>This is why the torques (35 Nm for the bolt, 30 Nm for the nut) matter: a loose joint heats up.</p>`
+    : `<h3>⏚ Earth & screen path</h3><p>Each core’s <b>copper tape screen</b> is earthed by an <b>earthing braid</b>, clamped by a <b>constant force spring</b> and taken out under the breakout to the <b>earth bar</b>.</p><p>The <b>semiconductive tape</b> and the cable’s <b>insulation screen</b> join the screen to the stress cone. The <b>T-body</b>’s black outer layer is semiconductive and is earthed by its <b>earth lead</b>, so the outside of the connector is at earth potential.</p>`;
+}
+function select(k, rerender = true) {
+  ui.selected = k;
+  if (k && ui.hl) { ui.hl = null; $('hlCurrent').classList.remove('on'); $('hlEarth').classList.remove('on'); }
+  if (rerender) renderInfo();
+  refreshPartList();
+  if (k && innerWidth <= 1100) $('right').classList.add('open');
+}
+function focusPart(k) {
+  const b = new THREE.Box3();
+  pieces.filter(pc => pc.part === k && pc.mesh.visible && (pc.phase === -1 || pc.phase === 1 || ui.single === false)).forEach(pc => b.expandByObject(pc.mesh));
+  if (b.isEmpty()) return;
+  const c = b.getCenter(V3()), r = b.getSize(V3()).length() * 0.5;
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target);
+  camAnim.t1.copy(c); camAnim.p1.copy(c).addScaledVector(dir, Math.max(220, r * 2.6)); camAnim.k = 0;
+}
+
+/* ---------------------------------------------------------------- picking */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const objs = pieces.filter(pc => pc.mesh.visible && pc.op > 0.5 && !(ui.xray && pc.xray < 1)).map(pc => pc.mesh);
+  const hits = ray.intersectObjects(objs, false);
+  for (const h of hits) {
+    const pc = h.object.userData.piece;
+    if (ui.section && !MATS_NOSEC(pc)) {
+      const l = h.object.worldToLocal(h.point.clone());
+      const az = h.object.geometry.attributes.axisZ ? null : 0;
+      if (az !== null && l.z > 0.5) continue;
+    }
+    return pc;
+  }
+  return null;
+}
+const MATS_NOSEC = pc => pc.part === 'panel' || pc.part === 'earthbar';
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const pc = pick(e); select(pc ? pc.part : null);
+});
+let hoverT = 0;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.buttons) { tip.style.display = 'none'; return; }
+  const t = performance.now(); if (t - hoverT < 40) return; hoverT = t;
+  const pc = pick(e);
+  if (pc) { tip.textContent = PARTS[pc.part].name + (pc.phase >= 0 ? ' · ' + PHASES[pc.phase].id : ''); tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; renderer.domElement.style.cursor = 'pointer'; }
+  else { tip.style.display = 'none'; renderer.domElement.style.cursor = ''; }
+});
+renderer.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+/* ---------------------------------------------------------------- go */
+setStep(0, false);
+goCam('overview', true);
+renderInfo();
+$('loading').remove();
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const t = performance.now(); const dt = Math.min(0.1, (t - last) / 1000); last = t; now = t / 1000;
+  runTweens(); runCam(dt); controls.update(); syncPieces(); renderer.render(scene, camera); updateLabels();
+});
+window.__dbg = { ui, pieces, setStep, goCam, camera, controls, explodeU, headX };
+</script>
+</body>
+</html>
