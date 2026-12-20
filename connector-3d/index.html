@@ -25,7 +25,10 @@
   .btn:disabled { opacity: .45; cursor: default; }
   aside { position: fixed; top: 52px; bottom: 0; width: 320px; background: rgba(255,255,255,.95); z-index: 10; overflow-y: auto; border-right: 1px solid var(--line); }
   #left { left: 0; }
-  #right { right: 0; border-right: 0; border-left: 1px solid var(--line); width: 330px; }
+  #right { right: 0; border-right: 0; border-left: 1px solid var(--line); width: 330px; transition: transform .2s; }
+  #right.closed { transform: translateX(100%); }
+  body.noinfo #stepcard { right: 14px; }
+  .dstage { display: inline-block; font-size: 11px; font-weight: 600; color: #0b4fc2; background: var(--accent-soft); border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
   .sec { padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .sec h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 650; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -82,6 +85,14 @@
     #left, #right { width: 300px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.15); }
     #right { transform: translateX(100%); }
     #left.open, #right.open { transform: none; }
+    #right.closed { transform: translateX(100%); }
+    header h1 { font-size: 13px; }
+    header { gap: 6px; padding: 0 8px; }
+    header .btn { padding: 6px 9px; }
+    header .ttl { display: none; }
+  }
+  @media (max-width: 560px) {
+    header .bt { display: none; }
     #stepcard { left: 10px; right: 10px; bottom: 10px; }
     .mobtog { display: inline-block; }
     header .sub { display: none; }
@@ -100,15 +111,16 @@
 <div id="tip"></div>
 
 <header>
-  <button class="btn mobtog" id="tgLeft">☰ Steps</button>
-  <div style="min-width:0">
+  <button class="btn mobtog" id="tgLeft">☰<span class="bt"> Steps</span></button>
+  <div style="min-width:0" class="ttl">
     <h1>Screened plug-on (separable) connector · 11 kV 3-core XLPE 150 mm²</h1>
     <div class="sub">TenSeng TCJB12.630 (3 core) · interface type “C” · 12/24 kV · from the installation manual SSC x 3XLPE x 11 x T.S 150-00</div>
   </div>
   <div class="grow"></div>
-  <button class="btn" id="btnDetach" title="Take the connector off the bushing">⇤ Detach</button>
-  <button class="btn primary" id="btnAttach" title="Plug the connector onto the bushing">Attach ⇥</button>
-  <button class="btn mobtog" id="tgRight">ⓘ Info</button>
+  <button class="btn" id="btnDetach" title="Take off the next part (press again to go further)">⇤ Detach</button>
+  <button class="btn primary" id="btnAttach" title="Put back the last part taken off">Attach ⇥</button>
+  <button class="btn on" id="hdrLabels" title="Show or hide the part labels">🏷<span class="bt"> Labels</span></button>
+  <button class="btn on" id="tgRight" title="Show or hide the info panel">ⓘ<span class="bt"> Info</span></button>
 </header>
 
 <aside id="left">
@@ -691,7 +703,7 @@ Object.entries(DIMS).forEach(([k, d]) => {
 });
 
 /* ---------------------------------------------------------------- state & animation */
-const ui = { step: 0, detached: false, section: false, xray: false, labels: true, dims: true, single: false, panel: true, autoCam: true,
+const ui = { step: 0, dstage: 0, section: false, xray: false, labels: true, dims: true, single: false, panel: true, autoCam: true,
   hidden: new Set(), isolate: null, selected: null, hl: null };
 const stepOf = s => (s === 0 ? LAST : s);
 const installed = (pc, s) => { const k = stepOf(s); return pc.inAt <= k && k < pc.outAt; };
@@ -713,17 +725,33 @@ function runTweens() {
   }
 }
 const DUR = 1.1;
+// disassembly stages, in order (Detach goes one stage further, Attach one stage back)
+const DSTAGES = [
+  { t: 'Attached to the bushing', pg: 'p.13–15', text: ['Everything fitted. Press Detach to take the connector apart one part at a time.'] },
+  { t: 'Covering cap off', pg: 'reverse of p.15', text: ['Pull the covering cap off the back of the T-body.'] },
+  { t: 'Insulating plug off', pg: 'reverse of p.14', text: ['Unscrew the insulating plug from the stud with the hexagon socket tool and pull it out.'] },
+  { t: 'Nut and spring washer off', pg: 'reverse of p.14', text: ['Undo the nut (19 mm) and take off the spring washer. The lug palm is now free on the stud.'] },
+  { t: 'T-body off the bushing', pg: 'reverse of p.13–14', text: ['Pull the T-body, with the cable, adapter and lug inside, straight off the bushing.', 'The threaded bolt stays in the bushing.'] },
+  { t: 'T-body off the cable', pg: 'reverse of p.13', text: ['Slide the T-body up off the stress cone adapter. Now the lug and adapter can be seen.', 'In practice the earth lead is disconnected first.'] },
+  { t: 'Mechanical lug off', pg: 'reverse of p.12', text: ['Undo the lug from the conductor. Shear-bolt lugs are normally cut off and replaced, not reused.'] },
+  { t: 'Stress cone adapter off', pg: 'reverse of p.11', text: ['Slide the adapter off the insulation. Underneath: the semiconductive tape, the screen cut-back and the bare XLPE insulation.', 'To fit them again, follow the steps from 9.'] },
+];
+const DMAX = DSTAGES.length - 1;
+const STAGE_OF = { cap: 1, plug: 2, nut: 3, washer: 3, tbody: 5, lug: 6, adapter: 7 };
+const PULL = { tbody: V3(0, 620, 0), lug: V3(0, 330, 0), adapter: V3(0, 300, 0) };
+let prevStage = 0;
 function applyState(animate = true) {
   const s = ui.step, k = stepOf(s);
-  const det = ui.detached && k === LAST;
-  // detaching runs in order: cap → plug → nut/washer → T-body off; attaching in reverse
-  const order = { cap: 0, plug: 1, nut: 2, washer: 2, head: 3 };
-  const dly = key => (det ? order[key] : 3 - order[key]) * 0.75;
+  const ds = k === LAST ? ui.dstage : 0, from = k === LAST ? prevStage : 0;
+  // parts come off (or go back) one after another
+  const sdelay = st => (st === undefined || st === null) ? 0 : ds > from ? (st > from && st <= ds ? (st - from - 1) * 0.7 : 0) : (st > ds && st <= from ? (from - st) * 0.7 : 0);
   pieces.forEach(pc => {
     const inst = installed(pc, s);
     const d = animate ? DUR : 0;
-    let tgt = inst ? (det ? pc.detach : V3()) : pc.entry;
-    const delay = animate ? (inst ? pc.dIn : pc.dOut) + (order[pc.part] !== undefined && k === LAST && (ui.detached || ui._wasDetached) ? dly(pc.part) : 0) : 0;
+    const st = STAGE_OF[pc.part];
+    let tgt = pc.entry;
+    if (inst) { tgt = V3(); if (st && ds >= st) tgt = (PULL[pc.part] || pc.detach).clone(); }
+    const delay = animate ? (inst ? pc.dIn : pc.dOut) + sdelay(st) : 0;
     if (inst && !pc.shown) { pc.off.copy(pc.entry); pc.op = pc.fade ? 0 : 1; pc.shown = true; }
     if (inst) {
       ['x', 'y', 'z'].forEach(a => tween(pc.off, a, tgt[a], d, delay));
@@ -733,9 +761,9 @@ function applyState(animate = true) {
       tween(pc, 'op', 0, d, delay, () => { pc.shown = false; });
     }
   });
-  const hx = (k < 13 || det) ? 200 : 0;
-  tween(headX, 'v', hx, animate ? DUR * 1.1 : 0, animate && k === LAST ? dly('head') : (animate && k === 13 ? 0 : 0));
-  ui._wasDetached = det;
+  const hx = (k < 13 || ds >= 4) ? 200 : 0;
+  tween(headX, 'v', hx, animate ? DUR * 1.1 : 0, animate ? sdelay(4) : 0);
+  prevStage = ds;
 }
 
 /* ---------------------------------------------------------------- per-frame sync */
@@ -846,9 +874,10 @@ const camAnim = { k: 1, p0: V3(), p1: V3(), t0: V3(), t1: V3() };
 function goCam(name, instant = false) {
   const c = CAMS[name]; if (!c) return;
   const p = V3(...c.p), t = V3(...c.t);
-  const k = stepOf(ui.step), hx = (k < 13 || (ui.detached && k === LAST)) ? 200 : 0;
+  const k = stepOf(ui.step), ds = k === LAST ? ui.dstage : 0, hx = (k < 13 || ds >= 4) ? 200 : 0;
   if (name === 'core' || name === 'head') { p.x += hx; t.x += hx; }
   if (name === 'head' && hx && k === LAST) { t.x += 120; p.x += 200; p.z += 250; }
+  if (name === 'head' && ds >= 5) { t.y += 260; p.y += 300; p.z += 450; p.x += 150; }
   if (instant) { camera.position.copy(p); controls.target.copy(t); controls.update(); return; }
   camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.p1.copy(p); camAnim.t1.copy(t); camAnim.k = 0;
 }
@@ -870,7 +899,7 @@ STEPS.forEach((s, i) => {
 });
 function setStep(i, animate = true) {
   ui.step = Math.max(0, Math.min(LAST, i));
-  ui.detached = false;
+  ui.dstage = 0;
   [...stepsEl.children].forEach((li, k) => { li.classList.toggle('cur', k === ui.step); li.classList.toggle('done', ui.step > 0 && k > 0 && k < ui.step); });
   const s = STEPS[ui.step];
   $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}<span class="pg">manual ${s.pg}</span>`;
@@ -893,33 +922,32 @@ $('play').onclick = () => {
 };
 function updateDetachButtons() {
   const fin = stepOf(ui.step) === LAST;
-  $('btnDetach').classList.toggle('on', fin && ui.detached);
-  $('btnAttach').classList.toggle('primary', !(fin && !ui.detached));
+  $('btnDetach').classList.toggle('on', fin && ui.dstage > 0);
+  $('btnDetach').disabled = fin && ui.dstage >= DMAX;
+  $('btnAttach').classList.toggle('primary', !(fin && ui.dstage === 0));
+  $('btnAttach').disabled = fin && ui.dstage === 0;
+  $('btnDetach').textContent = fin && ui.dstage > 0 ? `⇤ Detach (${ui.dstage}/${DMAX})` : '⇤ Detach';
 }
-$('btnDetach').onclick = () => {
+function setStage(n) {
   stopPlay();
   if (stepOf(ui.step) !== LAST) setStep(0, false);
-  ui.detached = true; applyState(true); updateDetachButtons();
+  ui.dstage = Math.max(0, Math.min(DMAX, n));
+  applyState(true); updateDetachButtons();
   if (ui.autoCam) goCam('head');
-  $('scTitle').innerHTML = 'Detached from the bushing<span class="pg">reverse of p.13–15</span>';
-  $('scText').innerHTML = ['Take off the covering cap.', 'Unscrew the insulating plug with the hexagon socket tool.', 'Remove the nut and spring washer.',
-    'Pull the T-body (with the cable, adapter and lug inside) straight off the bushing. The threaded bolt stays in the bushing.',
-    '<b>Only on equipment that is switched off, proved dead and earthed.</b>'].map(t => `<li>${t}</li>`).join('');
-};
-$('btnAttach').onclick = () => {
-  stopPlay();
-  if (stepOf(ui.step) !== LAST) { setStep(0); return; }
-  ui.detached = false; applyState(true); updateDetachButtons();
-  if (ui.autoCam) goCam('head');
-  $('scTitle').innerHTML = 'Attached to the bushing<span class="pg">p.13–15</span>';
-  $('scText').innerHTML = ['Clean and grease the bushing and the inside of the T-body.', 'Push the T-body onto the bushing over the threaded bolt.',
-    'Fit the spring washer and nut: 30 Nm.', 'Grease the insulating plug, screw it on with the hex socket, then fit the covering cap.'].map(t => `<li>${t}</li>`).join('');
-};
+  const d = DSTAGES[ui.dstage];
+  $('scTitle').innerHTML = `${d.t}<span class="dstage">disassembly ${ui.dstage}/${DMAX}</span><span class="pg">${d.pg}</span>`;
+  $('scText').innerHTML = [...d.text, ui.dstage ? (ui.dstage < DMAX ? 'Press <b>Detach</b> again for the next part, or <b>Attach</b> to put the last one back.' : 'Fully taken apart. Press <b>Attach</b> to put the parts back one at a time.') : '',
+    ui.dstage ? '<b>Only on equipment that is switched off, proved dead and earthed.</b>' : ''].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+  if (ui.selected) renderInfo();
+}
+$('btnDetach').onclick = () => setStage(stepOf(ui.step) !== LAST ? 1 : ui.dstage + 1);
+$('btnAttach').onclick = () => { if (stepOf(ui.step) !== LAST) { setStep(0); return; } setStage(ui.dstage - 1); };
 
 const toggle = (id, key, after) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle('on', ui[key]); after && after(); }; };
 toggle('tgSection', 'section', () => { secU.value = ui.section ? 1 : 0; if (ui.section && ui.autoCam) { camAnim.p0.copy(camera.position); } });
 toggle('tgXray', 'xray');
-toggle('tgLabels', 'labels');
+const syncLabels = () => { $('tgLabels').classList.toggle('on', ui.labels); $('hdrLabels').classList.toggle('on', ui.labels); };
+$('tgLabels').onclick = $('hdrLabels').onclick = () => { ui.labels = !ui.labels; syncLabels(); };
 toggle('tgDims', 'dims');
 toggle('tgSingle', 'single');
 toggle('tgPanel', 'panel');
@@ -930,7 +958,17 @@ const hlBtn = (id, key) => $(id).onclick = () => { ui.hl = ui.hl === key ? null 
 hlBtn('hlCurrent', 'current');
 $('hlCurrent').addEventListener('click', () => { if (ui.hl === 'current' && !ui.xray && !ui.section) $('tgXray').click(); }); hlBtn('hlEarth', 'earth');
 $('tgLeft').onclick = () => $('left').classList.toggle('open');
-$('tgRight').onclick = () => $('right').classList.toggle('open');
+const isMob = () => innerWidth <= 1100;
+ui.info = !isMob();
+function setInfo(on) {
+  ui.info = on;
+  $('right').classList.toggle('open', on && isMob());
+  $('right').classList.toggle('closed', !on);
+  document.body.classList.toggle('noinfo', !on);
+  $('tgRight').classList.toggle('on', on);
+}
+$('tgRight').onclick = () => setInfo(!ui.info);
+setInfo(ui.info);
 
 // parts list
 const GROUPS = { kit: 'Kit parts', cable: 'Cable', site: 'Switchgear & earthing', off: 'Removed in preparation' };
@@ -981,12 +1019,15 @@ function renderInfo() {
     <p>${p.desc}</p>
     <dl>${p.code ? `<dt>Code</dt><dd>${p.code}</dd>` : ''}<dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
     ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}<dt>Manual</dt><dd>${p.page}</dd></dl>
-    <div class="row"><button class="btn" id="iFocus">Zoom to</button><button class="btn ${ui.isolate === k ? 'on' : ''}" id="iIso">Show only this</button><button class="btn" id="iHide">${ui.hidden.has(k) ? 'Show' : 'Hide'}</button><button class="btn" id="iClose">✕</button></div>`;
+    <div class="row"><button class="btn" id="iFocus">Zoom to</button><button class="btn ${ui.isolate === k ? 'on' : ''}" id="iIso">Show only this</button><button class="btn" id="iHide">${ui.hidden.has(k) ? 'Show' : 'Hide'}</button><button class="btn" id="iClose" title="Clear selection">✕</button></div>
+    ${STAGE_OF[k] ? `<div class="row" style="margin-top:6px"><button class="btn primary" id="iTake">${stepOf(ui.step) === LAST && ui.dstage >= STAGE_OF[k] ? '↺ Put it back' : '⇤ Take this part off'}</button></div>
+      <p class="note">Parts come off in order: cap, plug, nut & washer, T-body off the bushing, T-body off the cable, lug, adapter.</p>` : ''}`;
   el.querySelectorAll('[data-step]').forEach(a => a.onclick = e => { e.preventDefault(); setStep(+a.dataset.step); });
   $('iFocus').onclick = () => focusPart(k);
   $('iIso').onclick = () => { ui.isolate = ui.isolate === k ? null : k; renderInfo(); };
   $('iHide').onclick = () => { ui.hidden.has(k) ? ui.hidden.delete(k) : ui.hidden.add(k); refreshPartList(); renderInfo(); };
   $('iClose').onclick = () => select(null);
+  if ($('iTake')) $('iTake').onclick = () => { const st = STAGE_OF[k]; setStage(stepOf(ui.step) === LAST && ui.dstage >= st ? st - 1 : st); };
 }
 function showPathInfo() {
   if (!ui.hl) { renderInfo(); return; }
@@ -1000,7 +1041,7 @@ function select(k, rerender = true) {
   if (k && ui.hl) { ui.hl = null; $('hlCurrent').classList.remove('on'); $('hlEarth').classList.remove('on'); }
   if (rerender) renderInfo();
   refreshPartList();
-  if (k && innerWidth <= 1100) $('right').classList.add('open');
+  if (k && !ui.info) setInfo(true);
 }
 function focusPart(k) {
   const b = new THREE.Box3();
