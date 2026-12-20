@@ -22,8 +22,8 @@
   .models a:hover { background: #f7f9fb; }
   .models a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   @media (max-width: 560px) { .models a { padding: 6px 6px; font-size: 12px; } header { gap: 4px !important; padding: 0 6px !important; } header .btn { padding: 6px 7px !important; } }
-  .models-sel { display: none; flex: 0 1 auto; min-width: 0; max-width: 260px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-color: #9cc0ff; }
-  @media (max-width: 900px) { .models { display: none; } .models-sel { display: block; } }
+  .models-sel { display: none; flex: 0 1 auto; min-width: 0; max-width: 300px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-color: #9cc0ff; }
+  @media (max-width: 1100px) { .models { display: none; } .models-sel { display: block; } }
   #slicebar { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 16; display: none; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: rgba(255,255,255,.96); border: 1px solid #9cc0ff; border-radius: 10px; box-shadow: 0 4px 16px rgba(20,30,50,.12); font-size: 13px; white-space: nowrap; }
   #slicebar input { width: 240px; }
   #slicebar #slv { color: var(--muted); font-size: 12px; min-width: 150px; }
@@ -97,11 +97,11 @@
     header { gap: 6px; padding: 0 8px; }
     header .btn { padding: 6px 9px; }
     header .ttl { display: none; }
+    #stepcard { left: 10px; right: 10px; bottom: 10px; }
+    .mobtog { display: inline-block; }
   }
   @media (max-width: 560px) {
     header .bt { display: none; }
-    #stepcard { left: 10px; right: 10px; bottom: 10px; }
-    .mobtog { display: inline-block; }
     header .sub { display: none; }
   }
   #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; background: var(--bg); color: var(--muted); }
