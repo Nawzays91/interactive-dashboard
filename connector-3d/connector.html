@@ -88,6 +88,11 @@
   .lbl.ph span { background: #1d2430; color: #fff; border-color: #1d2430; font-weight: 700; }
   .dim { position: absolute; transform: translate(-50%, -50%); background: #fff7e6; border: 1px solid #f0b75a; color: #7a4a00; font-size: 11.5px; font-weight: 650; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
   .mobtog { display: none; }
+  /* tab on the step card's top edge: slide the card down out of the way */
+  #stepcard { transition: transform .2s; }
+  #cardTab { position: absolute; top: -23px; right: 40px; width: 56px; height: 23px; padding: 0; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: #fff; color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
+  #cardTab:hover { color: var(--accent); border-color: #9cc0ff; }
+  body.nocard #stepcard { transform: translateY(calc(100% + 12px)); }
   /* tabs on the panel edges that hide / show the side panels (desktop) */
   .edgetab { position: fixed; top: 64px; z-index: 12; width: 22px; height: 56px; padding: 0; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(20,30,50,.08); transition: left .2s, right .2s; }
   .edgetab:hover { color: var(--accent); border-color: #9cc0ff; }
@@ -228,6 +233,7 @@
 
 <div id="slicebar"><b style="color:#0b4fc2">◎ Cross section</b><input type="range" id="slicePos" min="0" max="1" step="0.002" aria-label="Cross section position"><span id="slv"></span><button class="btn" id="sliceOff" title="Turn the cross section off">✕</button></div>
 <div id="stepcard">
+  <button id="cardTab" title="Hide the step card">▾</button>
   <div class="body"><div class="t" id="scTitle"></div><ul id="scText"></ul></div>
   <div class="nav">
     <button class="btn primary" id="next">Next ›</button>
@@ -387,8 +393,8 @@ const LAST = STEPS.length - 1;
 
 /* ---------------------------------------------------------------- renderer */
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 1.5, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -1007,6 +1013,8 @@ function setInfo(on) {
 $('tgRight').onclick = () => setInfo(!ui.info);
 setInfo(ui.info);
 
+// tab on the step card: hide / show it
+$('cardTab').onclick = () => { const off = document.body.classList.toggle('nocard'); $('cardTab').textContent = off ? '▴' : '▾'; $('cardTab').title = off ? 'Show the step card' : 'Hide the step card'; };
 // edge tabs: hide / show the left and right panels
 function setLeftPanel(on) {
   document.body.classList.toggle('noleft', !on);
@@ -1167,9 +1175,9 @@ goCam('overview', true);
 renderInfo();
 $('loading').remove();
 /* ---------------------------------------------------------------- smoothness: render size, anti-aliasing, inside faces
-   The GPU work grows with the number of pixels, so "Auto" draws at no more than 1.5x the CSS size and lowers it
-   while frames come slowly (and raises it again once they are quick). "Smooth" always draws at a low resolution. */
-const QMAX = Math.min(devicePixelRatio, 2), QCAP = Math.min(QMAX, 1.5), QLOW = Math.min(QMAX, 0.75);
+   The GPU work grows with the number of pixels, so "Auto" lowers the resolution while frames come slowly
+   (never below the CSS size) and raises it again once they are quick. "Smooth" always draws at a low resolution. */
+const QMAX = Math.min(devicePixelRatio, 2), QCAP = QMAX, QMIN = Math.min(QMAX, 1), QLOW = Math.min(QMAX, 0.75);
 const Q = { mode: 'auto', pr: QCAP, acc: 0, n: 0, prevT: 0, good: 0 };
 try { Q.mode = localStorage.getItem('q3d') || 'auto'; } catch (e) {}
 function setPR(pr) { pr = Math.round(pr * 100) / 100; if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); } }
@@ -1183,7 +1191,7 @@ function adaptQ(t) { // called for every drawn frame; only back-to-back frames (
   if (Q.mode !== 'auto' || gap > 120) return;
   Q.acc += gap; if (++Q.n < 12) return;
   const avg = Q.acc / Q.n; Q.acc = Q.n = 0;
-  if (avg > 28 && Q.pr > QLOW) { Q.pr = Math.max(QLOW, Q.pr * 0.8); Q.good = 0; setPR(Q.pr); }
+  if (avg > 34 && Q.pr > QMIN) { Q.pr = Math.max(QMIN, Q.pr * 0.85); Q.good = 0; setPR(Q.pr); }
   else if (avg < 19 && Q.pr < QCAP) { if (++Q.good >= 3) { Q.pr = Math.min(QCAP, Q.pr * 1.15); Q.good = 0; setPR(Q.pr); } }
   else Q.good = 0;
 }
