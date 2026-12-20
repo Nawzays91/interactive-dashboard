@@ -155,6 +155,10 @@
       <button class="btn on" id="tgPanel">Switchgear</button>
       <button class="btn on" id="tgAutoCam" title="Move the camera to suit each step">Auto camera</button>
     </div>
+    <div class="row" id="sliceRow">
+      <button class="btn" id="tgSlice" title="Cut straight across the cable and slide the cut along it">◎ Cross section</button>
+      <label class="sl" id="sliceSl" style="display:none">Position <input type="range" id="slicePos" min="0" max="1" step="0.002"> <span id="slv" class="note" style="min-width:120px"></span></label>
+    </div>
     <div class="row">
       <span class="note" style="width:100%">Camera</span>
       <button class="btn" data-cam="overview">Overview</button>
@@ -401,7 +405,7 @@ const TEX = {
 };
 
 /* ---------------------------------------------------------------- materials */
-const secU = { value: 0 };   // shared: cut-away on/off
+const secU = { value: 0 }, sliceU = { value: 0 }, planeU = { value: new THREE.Vector4(0, 1, 0, 0) };   // shared: cut-away on/off
 const MATS = {
   tbody: { color: 0x2b2e32, rough: 0.78, cap: '#202326' },
   tbodyIns: { color: 0x5b6670, rough: 0.7, cap: '#7d8995' },
@@ -441,16 +445,16 @@ function makeMat(key, opts = {}) {
   const discard = opts.discard || '';
   const axis = !!opts.axisAttr, nosec = !!d.nosec;
   m.onBeforeCompile = sh => {
-    sh.uniforms.uSection = secU;
+    sh.uniforms.uSection = secU; sh.uniforms.uSlice = sliceU; sh.uniforms.uPlane = planeU;
     sh.uniforms.uCap = { value: cap };
-    sh.vertexShader = 'varying vec3 vObj;\n' + (axis ? 'attribute float axisZ; varying float vAxisZ;\n' : '') +
-      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position;' + (axis ? ' vAxisZ = axisZ;' : ''));
-    sh.fragmentShader = 'varying vec3 vObj; uniform float uSection; uniform vec3 uCap;\n' + (axis ? 'varying float vAxisZ;\n' : '') +
+    sh.vertexShader = 'varying vec3 vObj; varying vec3 vWld;\n' + (axis ? 'attribute float axisZ; varying float vAxisZ;\n' : '') +
+      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position; vWld = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (axis ? ' vAxisZ = axisZ;' : ''));
+    sh.fragmentShader = 'varying vec3 vObj; varying vec3 vWld; uniform float uSection; uniform vec3 uCap; uniform float uSlice; uniform vec4 uPlane;\n' + (axis ? 'varying float vAxisZ;\n' : '') +
       sh.fragmentShader
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' +
-          (nosec ? '' : ` if (uSection > 0.5 && vObj.z > ${axis ? 'vAxisZ' : '0.0'}) discard;\n`) + discard)
+          (nosec ? '' : ` if (uSection > 0.5 && vObj.z > ${axis ? 'vAxisZ' : '0.0'}) discard;\n if (uSlice > 0.5 && dot(uPlane.xyz, vWld) > uPlane.w) discard;\n`) + discard)
         .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
-          (nosec ? '' : ' if (!gl_FrontFacing && uSection > 0.5) { float hh = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.4 ? 0.8 : 1.0; gl_FragColor = vec4(uCap * hh, gl_FragColor.a); }'));
+          (nosec ? '' : ' if (!gl_FrontFacing && (uSection > 0.5 || uSlice > 0.5)) { float hh = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.4 ? 0.8 : 1.0; gl_FragColor = vec4(uCap * hh, gl_FragColor.a); }'));
   };
   m.customProgramCacheKey = () => key + '|' + axis + '|' + discard;
   return m;
@@ -485,7 +489,8 @@ function revolve(poly, { seg = 72, period = 0 } = {}) {
   return g;
 }
 const horiz = g => { g.rotateZ(-Math.PI / 2); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };   // axis Y → X
-const ring = (r0, r1, y0, y1) => [[r0, y0], [r1, y0], [r1, y1], [r0, y1]];
+// inner wall pulled out 0.15 mm so it never sits exactly on the outer wall of the layer inside it (that flickers in the cut views)
+const ring = (r0, r1, y0, y1) => { r0 += r0 > 0 ? 0.15 : 0; return [[r0, y0], [r1, y0], [r1, y1], [r0, y1]]; };
 const disc = (r, y0, y1) => [[0, y0], [r, y0], [r, y1], [0, y1]];
 
 function subCurve(curve, y0, y1, n = 80) {
@@ -833,6 +838,7 @@ function updateLabels() {
       let w;
       if (LABEL_ANCHOR[pc.part] && pc.mesh.parent !== root) w = pc.mesh.parent.localToWorld(LABEL_ANCHOR[pc.part].clone().add(pc.off).addScaledVector(pc.explode, explodeU.v));
       else { pc.mesh.geometry.computeBoundingBox(); box.copy(pc.mesh.geometry.boundingBox).applyMatrix4(pc.mesh.matrixWorld); w = box.getCenter(V3()); w.x = box.max.x; }
+      if (sliced(w)) return;
       const p = project(w);
       if (!p.ok) return;
       placed.push({ k: pc.part, ax: p.x, ay: p.y }); shown.add(pc.part);
@@ -1064,6 +1070,7 @@ function pick(ev) {
   const hits = ray.intersectObjects(objs, false);
   for (const h of hits) {
     const pc = h.object.userData.piece;
+    if (!MATS_NOSEC(pc) && sliced(h.point)) continue;
     if (ui.section && !MATS_NOSEC(pc)) {
       const l = h.object.worldToLocal(h.point.clone());
       const az = h.object.geometry.attributes.axisZ ? null : 0;
@@ -1073,6 +1080,32 @@ function pick(ev) {
   }
   return null;
 }
+/* ---------------------------------------------------------------- cross section: a cut straight across the cable, moved with a slider */
+const SLICE = { n: V3(0, 1, 0), range: () => [40, -1250], t0: 0.8, size: 640, center: v => V3(110, v, 0),
+  fmt: v => `${Math.round(-v)} mm below the bushing centre line`,
+  cam: v => (v > -930 ? { p: V3(820, v + 460, 80), t: V3(150, v, 0) } : { p: V3(420, v + 380, 120), t: V3(0, v, 0) }) };
+const sliceN = SLICE.n;
+const sliceBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SLICE.size, SLICE.size)), new THREE.LineBasicMaterial({ color: 0x1f6feb, transparent: true, opacity: 0.6, depthTest: false }));
+if (sliceN.y) sliceBox.geometry.rotateX(-Math.PI / 2); else sliceBox.geometry.rotateY(Math.PI / 2);
+sliceBox.visible = false; sliceBox.renderOrder = 11; scene.add(sliceBox);
+let sliceV = 0;
+const sliced = w => !!ui.slice && sliceN.dot(w) > sliceV + 0.5;
+function setSlice(t, moveCam) {
+  const [a0, a1] = SLICE.range(), v = a0 + (a1 - a0) * t, dv = v - sliceV; sliceV = v;
+  planeU.value.set(sliceN.x, sliceN.y, sliceN.z, v);
+  sliceBox.position.copy(SLICE.center(v));
+  $('slv').textContent = SLICE.fmt(v);
+  if (moveCam && ui.slice && dv) { const d = sliceN.clone().multiplyScalar(dv); camera.position.add(d); controls.target.add(d); camAnim.k = 1; }
+}
+$('slicePos').value = SLICE.t0;
+$('slicePos').oninput = e => setSlice(+e.target.value, true);
+$('tgSlice').onclick = () => {
+  ui.slice = !ui.slice; sliceU.value = ui.slice ? 1 : 0; $('tgSlice').classList.toggle('on', ui.slice);
+  $('sliceSl').style.display = ui.slice ? 'flex' : 'none'; sliceBox.visible = ui.slice;
+  setSlice(+$('slicePos').value, false);
+  if (ui.slice) { const c = SLICE.cam(sliceV); camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.p1.copy(c.p); camAnim.t1.copy(c.t); camAnim.k = 0; }
+};
+
 const MATS_NOSEC = pc => pc.part === 'panel' || pc.part === 'earthbar';
 let down = null;
 renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -1094,6 +1127,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 
 /* ---------------------------------------------------------------- go */
 setStep(0, false);
+setSlice(+$('slicePos').value, false);
 goCam('overview', true);
 renderInfo();
 $('loading').remove();

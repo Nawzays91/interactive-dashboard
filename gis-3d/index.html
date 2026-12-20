@@ -158,6 +158,10 @@
       <button class="btn" id="hlCurrent">⚡ Current</button>
       <button class="btn" id="hlEarth">⏚ Screen / earth</button>
     </div>
+    <div class="row" id="sliceRow">
+      <button class="btn" id="tgSlice" title="Cut straight across the cable and slide the cut along it">◎ Cross section</button>
+      <label class="sl" id="sliceSl" style="display:none">Position <input type="range" id="slicePos" min="0" max="1" step="0.002"> <span id="slv" class="note" style="min-width:120px"></span></label>
+    </div>
     <p class="note" style="margin:8px 0 0">Drag to rotate · right-drag or two fingers to pan · scroll or pinch to zoom · click a part for details.</p>
   </div>
   <div class="sec">
@@ -377,7 +381,7 @@ const TEX = {
 };
 
 /* ---------------------------------------------------------------- materials */
-const secU = { value: 0 };
+const secU = { value: 0 }, sliceU = { value: 0 }, planeU = { value: new THREE.Vector4(1, 0, 0, 0) };
 const MATS = {
   conductor: { color: 0xffffff, metal: 0.85, rough: 0.38, cap: '#c27a44', map: 'strands' },
   xlpe: { color: 0xf0ede2, rough: 0.42, cap: '#ebe5d2' },
@@ -428,11 +432,11 @@ function makeMat(key) {
   if (d.map) m.map = TEX[d.map];
   const cap = hexToVec(d.cap);
   m.onBeforeCompile = sh => {
-    sh.uniforms.uSection = secU; sh.uniforms.uCap = { value: cap };
-    sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position;');
-    sh.fragmentShader = 'varying vec3 vObj; uniform float uSection; uniform vec3 uCap;\n' + sh.fragmentShader
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uSection > 0.5 && vObj.z > 0.0) discard;\n')
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing && uSection > 0.5) { float hh = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.4 ? 0.8 : 1.0; gl_FragColor = vec4(uCap * hh, gl_FragColor.a); }');
+    sh.uniforms.uSection = secU; sh.uniforms.uCap = { value: cap }; sh.uniforms.uSlice = sliceU; sh.uniforms.uPlane = planeU;
+    sh.vertexShader = 'varying vec3 vObj; varying vec3 vWld;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position; vWld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vObj; varying vec3 vWld; uniform float uSection; uniform vec3 uCap; uniform float uSlice; uniform vec4 uPlane;\n' + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uSection > 0.5 && vObj.z > 0.0) discard;\n if (uSlice > 0.5 && dot(uPlane.xyz, vWld) > uPlane.w) discard;\n')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing && (uSection > 0.5 || uSlice > 0.5)) { float hh = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.4 ? 0.8 : 1.0; gl_FragColor = vec4(uCap * hh, gl_FragColor.a); }');
   };
   m.customProgramCacheKey = () => 'g-' + key;
   return m;
@@ -461,7 +465,8 @@ function revolve(poly, { seg = 64, period = 0 } = {}) {
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
 }
-const ringX = (r0, r1, x0, x1) => [[r0, x0], [r1, x0], [r1, x1], [r0, x1]];
+// inner wall pulled out 0.15 mm so it never sits exactly on the outer wall of the layer inside it (that flickers in the cut views)
+const ringX = (r0, r1, x0, x1) => { r0 += r0 > 0 ? 0.15 : 0; return [[r0, x0], [r1, x0], [r1, x1], [r0, x1]]; };
 // shell between inner(x) and outer(x), x0 < x1
 function shell(x0, x1, inner, outer, step = 2, opts) {
   const raw = []; for (let x = x0; x < x1; x += step) raw.push(x); raw.push(x1);
@@ -528,10 +533,10 @@ function build() {
 
   // ---- cable
   add(revolve(ringX(0, rc, -D, 0), { period: 6 }), 'conductor', 'conductor', { anchor: V3(rc, -40, 0) });
-  add(revolve([[rc, -D], [ri, -D], [ri, -89], [ri - 4, -85], [rc, -85]]), 'xlpe', 'insulation', { anchor: V3(ri, -150, 0) });
-  add(revolve([[ri, -D], [rs, -D], [rs, -206], [ri, -200]]), 'semi', 'semicon', { anchor: V3(rs, -230, 0) });
+  add(revolve([[rc + 0.15, -D], [ri, -D], [ri, -89], [ri - 4, -85], [rc + 0.15, -85]]), 'xlpe', 'insulation', { anchor: V3(ri, -150, 0) });
+  add(revolve([[ri + 0.15, -D], [rs, -D], [rs, -206], [ri + 0.15, -200]]), 'semi', 'semicon', { anchor: V3(rs, -230, 0) });
   add(revolve(ringX(rs, rw, -D, -500), { period: 4 }), 'wires', 'wires');
-  add(revolve([[rw, -D], [ro, -D], [ro, -503.6], [rw, -500]]), 'sheath', 'sheath', { anchor: V3(ro, -880, 0) });
+  add(revolve([[rw + 0.15, -D], [ro, -D], [ro, -503.6], [rw + 0.15, -500]]), 'sheath', 'sheath', { anchor: V3(ro, -880, 0) });
   // offcuts (removed at step 2, outer first) and the wires standing up before they are folded back
   const offc = (poly, mat, k, o = {}) => add(revolve(poly, o), mat, 'offcut', { outAt: 2, entry: V3(0, 260 + k * 60, 0), dOut: k * 0.3 });
   offc(ringX(rw, ro, -500, 0), 'sheath', 0); offc(ringX(rs, rw, -240, 0), 'wires', 1, { period: 4 }); offc(ringX(ri, rs, -200, 0), 'semi', 2); offc(ringX(rc, ri, -85, 0), 'xlpe', 3);
@@ -680,7 +685,7 @@ function checkOcclusion() {
     const w = pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v);
     const dir = w.clone().sub(camera.position), dist = dir.length(); dir.normalize();
     occRay.set(camera.position, dir); occRay.far = dist - 0.6;
-    const h = occRay.intersectObjects(meshes, false).find(h => !(ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3));
+    const h = occRay.intersectObjects(meshes, false).find(h => !sliced(h.point) && !(ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3));
     if (h && h.object.userData.piece.part !== pc.part) hiddenLbl.add(pc);
   });
 }
@@ -688,7 +693,8 @@ function updateLabels() {
   const placed = [], seen = new Set();
   if (ui.labels) pieces.forEach(pc => {
     if (!pc.anchor || !pc.mesh.visible || seen.has(pc.part) || hiddenLbl.has(pc) || (ui.isolate && ui.isolate !== pc.part)) return;
-    const p = project(pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v));
+    const aw = pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v); if (sliced(aw)) return;
+    const p = project(aw);
     if (!p.ok) return; seen.add(pc.part); placed.push({ k: pc.part, ax: p.x, ay: p.y });
   });
   placed.sort((a, b) => a.ax - b.ax);
@@ -814,6 +820,33 @@ function setInfo(on) {
 $('tgRight').onclick = () => setInfo(!ui.info);
 setInfo(ui.info);
 
+/* ---------------------------------------------------------------- cross section: a cut straight across the cable, moved with a slider */
+const SLICE = { n: V3(0, 1, 0), range: () => [60, -1000], t0: 0.29, size: 300, center: v => V3(0, v, 0),
+  fmt: v => v >= 0 ? `${Math.round(v)} mm above the cable end` : `${Math.round(-v)} mm below the cable end`,
+  cam: v => ({ p: V3(200, v + 330, 260), t: V3(0, v, 0) }) };
+const sliceN = SLICE.n;
+const sliceBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SLICE.size, SLICE.size)), new THREE.LineBasicMaterial({ color: 0x1f6feb, transparent: true, opacity: 0.6, depthTest: false }));
+if (sliceN.y) sliceBox.geometry.rotateX(-Math.PI / 2); else sliceBox.geometry.rotateY(Math.PI / 2);
+sliceBox.visible = false; sliceBox.renderOrder = 11; scene.add(sliceBox);
+let sliceV = 0;
+const sliced = w => !!ui.slice && sliceN.dot(w) > sliceV + 0.5;
+function setSlice(t, moveCam) {
+  const [a0, a1] = SLICE.range(), v = a0 + (a1 - a0) * t, dv = v - sliceV; sliceV = v;
+  planeU.value.set(sliceN.x, sliceN.y, sliceN.z, v);
+  sliceBox.position.copy(SLICE.center(v));
+  $('slv').textContent = SLICE.fmt(v);
+  if (moveCam && ui.slice && dv) { const d = sliceN.clone().multiplyScalar(dv); camera.position.add(d); controls.target.add(d); camAnim.k = 1; }
+}
+$('slicePos').value = SLICE.t0;
+$('slicePos').oninput = e => setSlice(+e.target.value, true);
+$('tgSlice').onclick = () => {
+  ui.slice = !ui.slice; sliceU.value = ui.slice ? 1 : 0; $('tgSlice').classList.toggle('on', ui.slice);
+  $('sliceSl').style.display = ui.slice ? 'flex' : 'none'; sliceBox.visible = ui.slice;
+  setSlice(+$('slicePos').value, false);
+  if (ui.slice) { const c = SLICE.cam(sliceV); camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.p1.copy(c.p); camAnim.t1.copy(c.t); camAnim.k = 0; }
+  occDirty = true;
+};
+
 function refreshPartList() {
   const el = $('partlist'); el.innerHTML = '';
   Object.entries(GROUPS).forEach(([g, title]) => {
@@ -893,7 +926,7 @@ function pick(ev) {
   mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(mouse, camera);
   const hits = ray.intersectObjects(pieces.filter(pc => pc.mesh.visible && pc.op > 0.5 && !(ui.xray && pc.xray < 1)).map(pc => pc.mesh), false);
-  for (const h of hits) { if (ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3) continue; return h.object.userData.piece; }
+  for (const h of hits) { if (sliced(h.point)) continue; if (ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3) continue; return h.object.userData.piece; }
   return null;
 }
 let down = null;
@@ -918,6 +951,7 @@ $('figs').innerHTML = [['Model', 'JY3#NZ35.630.36.CWS'], ['Voltage U<sub>o</sub>
   ['Contact ring screws', '20 Nm'], ['Bell housing bolts', '15 Nm'], ['Earth lug', '300 mm² Cu'], ['Sand conductive coat', '300 mm #80'], ['Kit storage', '20 – 40 °C']]
   .map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
 setStep(0, false);
+setSlice(+$('slicePos').value, false);
 goCam('overview', true);
 renderInfo();
 $('loading').remove();
