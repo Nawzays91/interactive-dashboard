@@ -24,6 +24,10 @@
   @media (max-width: 560px) { .models a { padding: 6px 6px; font-size: 12px; } header { gap: 4px !important; padding: 0 6px !important; } header .btn { padding: 6px 7px !important; } }
   .models-sel { display: none; flex: 0 1 auto; min-width: 0; max-width: 260px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-color: #9cc0ff; }
   @media (max-width: 900px) { .models { display: none; } .models-sel { display: block; } }
+  #slicebar { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 16; display: none; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: rgba(255,255,255,.96); border: 1px solid #9cc0ff; border-radius: 10px; box-shadow: 0 4px 16px rgba(20,30,50,.12); font-size: 13px; white-space: nowrap; }
+  #slicebar input { width: 240px; }
+  #slicebar #slv { color: var(--muted); font-size: 12px; min-width: 150px; }
+  @media (max-width: 700px) { #slicebar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; gap: 4px 8px; } #slicebar input { flex: 1; width: auto; min-width: 120px; } #slicebar #slv { order: 3; width: 100%; min-width: 0; } }
   header .grow { flex: 1; }
   .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
   .btn:hover { border-color: #b9c3cf; background: #f7f9fb; }
@@ -132,6 +136,7 @@
   <div class="grow"></div>
   <button class="btn" id="btnDetach" title="Take off the next part (press again to go further)">⇤<span class="bt"> Detach</span></button>
   <button class="btn primary" id="btnAttach" title="Put back the last part taken off"><span class="bt">Attach </span>⇥</button>
+  <button class="btn" id="hdrSlice" title="Cross section: cut straight across the cable and slide the cut along it">◎<span class="bt"> Cross section</span></button>
   <button class="btn on" id="hdrLabels" title="Show or hide the part labels">🏷<span class="bt"> Labels</span></button>
   <button class="btn on" id="tgRight" title="Show or hide the info panel">ⓘ<span class="bt"> Info</span></button>
 </header>
@@ -157,7 +162,6 @@
     </div>
     <div class="row" id="sliceRow">
       <button class="btn" id="tgSlice" title="Cut straight across the cable and slide the cut along it">◎ Cross section</button>
-      <label class="sl" id="sliceSl" style="display:none">Position <input type="range" id="slicePos" min="0" max="1" step="0.002"> <span id="slv" class="note" style="min-width:120px"></span></label>
     </div>
     <div class="row">
       <span class="note" style="width:100%">Camera</span>
@@ -203,6 +207,7 @@
   </div>
 </aside>
 
+<div id="slicebar"><b style="color:#0b4fc2">◎ Cross section</b><input type="range" id="slicePos" min="0" max="1" step="0.002" aria-label="Cross section position"><span id="slv"></span><button class="btn" id="sliceOff" title="Turn the cross section off">✕</button></div>
 <div id="stepcard">
   <div class="body"><div class="t" id="scTitle"></div><ul id="scText"></ul></div>
   <div class="nav">
@@ -1083,7 +1088,7 @@ function pick(ev) {
 /* ---------------------------------------------------------------- cross section: a cut straight across the cable, moved with a slider */
 const SLICE = { n: V3(0, 1, 0), range: () => [40, -1250], t0: 0.8, size: 640, center: v => V3(110, v, 0),
   fmt: v => `${Math.round(-v)} mm below the bushing centre line`,
-  cam: v => (v > -930 ? { p: V3(820, v + 460, 80), t: V3(150, v, 0) } : { p: V3(420, v + 380, 120), t: V3(0, v, 0) }) };
+  cam: v => (v > -930 ? { p: V3(820, v + 460, 80), t: V3(150, v, 0) } : { p: V3(430, v + 330, 120), t: V3(0, v - 110, 0) }) };
 const sliceN = SLICE.n;
 const sliceBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SLICE.size, SLICE.size)), new THREE.LineBasicMaterial({ color: 0x1f6feb, transparent: true, opacity: 0.6, depthTest: false }));
 if (sliceN.y) sliceBox.geometry.rotateX(-Math.PI / 2); else sliceBox.geometry.rotateY(Math.PI / 2);
@@ -1099,9 +1104,11 @@ function setSlice(t, moveCam) {
 }
 $('slicePos').value = SLICE.t0;
 $('slicePos').oninput = e => setSlice(+e.target.value, true);
+$('hdrSlice').onclick = $('sliceOff').onclick = () => $('tgSlice').click();
 $('tgSlice').onclick = () => {
-  ui.slice = !ui.slice; sliceU.value = ui.slice ? 1 : 0; $('tgSlice').classList.toggle('on', ui.slice);
-  $('sliceSl').style.display = ui.slice ? 'flex' : 'none'; sliceBox.visible = ui.slice;
+  ui.slice = !ui.slice; sliceU.value = ui.slice ? 1 : 0; $('tgSlice').classList.toggle('on', ui.slice); $('hdrSlice').classList.toggle('on', ui.slice);
+  $('slicebar').style.display = ui.slice ? 'flex' : 'none'; sliceBox.visible = ui.slice;
+  if (ui.slice && isMob()) $('left').classList.remove('open');
   setSlice(+$('slicePos').value, false);
   if (ui.slice) { const c = SLICE.cam(sliceV); camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.p1.copy(c.p); camAnim.t1.copy(c.t); camAnim.k = 0; }
 };
