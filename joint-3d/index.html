@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 kV 1-core straight-through joint (cold shrink + resin) – 3D model</title>
+<style>
+  :root { --bg: #eef1f4; --ink: #1d2430; --muted: #5d6878; --line: #dde2e8; --accent: #1f6feb; --accent-soft: #e5efff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  #stage { position: fixed; inset: 0; background: radial-gradient(ellipse at 60% 35%, #ffffff 0%, #e6eaef 55%, #d3d9e0 100%); }
+  #stage canvas { display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); z-index: 20; backdrop-filter: blur(6px); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .grow { flex: 1; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #b9c3cf; background: #f7f9fb; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.on { background: var(--accent-soft); border-color: #9cc0ff; color: #0b4fc2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  select.btn { padding: 5px 8px; }
+  aside { position: fixed; top: 52px; bottom: 0; width: 320px; background: rgba(255,255,255,.95); z-index: 10; overflow-y: auto; border-right: 1px solid var(--line); }
+  #left { left: 0; }
+  #right { right: 0; border-right: 0; border-left: 1px solid var(--line); width: 330px; transition: transform .2s; }
+  #right.closed { transform: translateX(100%); }
+  body.noinfo #stepcard { right: 14px; }
+  .sec { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .sec h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 650; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .row + .row { margin-top: 6px; }
+  label.sl { display: flex; align-items: center; gap: 8px; font-size: 13px; width: 100%; }
+  label.sl input[type=range] { flex: 1; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; align-items: flex-start; }
+  .steps li:hover { background: #f3f6f9; }
+  .steps li.cur { background: var(--accent-soft); color: #0b3f99; font-weight: 600; }
+  .steps li.done .n { background: #d5e6d6; color: #24622a; }
+  .steps .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e8ecf0; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .steps li.cur .n { background: var(--accent); color: #fff; }
+  .parts { list-style: none; margin: 0; padding: 0; }
+  .parts li { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .parts li:hover { background: #f3f6f9; }
+  .parts li.sel { background: var(--accent-soft); }
+  .parts li.absent { color: #a0a8b3; }
+  .parts .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.2); }
+  .parts .nm { flex: 1; }
+  .parts input { margin: 0; }
+  .grp { font-size: 11px; color: var(--muted); margin: 8px 0 2px 6px; text-transform: uppercase; letter-spacing: .05em; }
+  #stepcard { position: fixed; left: 336px; right: 346px; bottom: 14px; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; z-index: 15; box-shadow: 0 6px 24px rgba(20,30,50,.12); display: flex; gap: 12px; align-items: flex-start; }
+  #stepcard .body { flex: 1; min-width: 0; }
+  #stepcard .t { font-weight: 650; font-size: 14px; margin-bottom: 4px; }
+  #stepcard .t .pg { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 6px; }
+  #stepcard ul { margin: 0; padding-left: 18px; font-size: 13px; color: #2d3542; }
+  #stepcard .nav { display: flex; flex-direction: column; gap: 6px; }
+  .dstage { display: inline-block; font-size: 11px; font-weight: 600; color: #0b4fc2; background: var(--accent-soft); border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
+  .info h3 { margin: 0 0 2px; font-size: 16px; }
+  .info .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .info p { margin: 6px 0; font-size: 13px; }
+  .info dl { margin: 8px 0; display: grid; grid-template-columns: 92px 1fr; gap: 4px 8px; font-size: 12.5px; }
+  .info dt { color: var(--muted); }
+  .info dd { margin: 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef2f6; color: var(--muted); margin-right: 4px; }
+  .note { font-size: 12px; color: var(--muted); }
+  .kv { font-size: 12.5px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .kv b { font-weight: 600; }
+  #tip { position: fixed; pointer-events: none; background: rgba(20,26,36,.9); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 30; display: none; white-space: nowrap; }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .lbl { position: absolute; transform: translate(0, -50%); display: flex; align-items: center; font-size: 11.5px; white-space: nowrap; }
+  .lbl span { background: rgba(255,255,255,.9); border: 1px solid #cfd6de; padding: 1px 6px; border-radius: 5px; color: #1d2430; }
+  .dim { position: absolute; transform: translate(-50%, -50%); background: #fff7e6; border: 1px solid #f0b75a; color: #7a4a00; font-size: 11.5px; font-weight: 650; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .mobtog { display: none; }
+  @media (max-width: 1100px) {
+    #left, #right { width: 300px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.15); }
+    #right { transform: translateX(100%); }
+    #left.open, #right.open { transform: none; }
+    #right.closed { transform: translateX(100%); }
+    #stepcard { left: 10px; right: 10px; bottom: 10px; }
+    .mobtog { display: inline-block; }
+    header { gap: 6px; padding: 0 8px; }
+    header .btn { padding: 6px 9px; }
+    header .ttl { display: none; }
+  }
+  @media (max-width: 560px) { header .bt { display: none; } }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; background: var(--bg); color: var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../connector-3d/vendor/three.module.min.js", "three/addons/": "../connector-3d/vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="loading">Loading 3D model…</div>
+<div id="stage"></div>
+<svg id="leaders" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></svg>
+<div id="labels"></div>
+<div id="tip"></div>
+
+<header>
+  <button class="btn mobtog" id="tgLeft">☰<span class="bt"> Steps</span></button>
+  <div style="min-width:0" class="ttl">
+    <h1>Straight-through joint · 11 kV 1-core XLPE · cold shrink + resin</h1>
+    <div class="sub">3M QS1000 92-AG6x2-1 RPM quick splice · IEC 60502-4 · 12 kV U<sub>max</sub> · BIL 95 kV · from the instruction sheet</div>
+  </div>
+  <div class="grow"></div>
+  <button class="btn" id="btnDetach" title="Take off the next layer (press again to go further)">⇤ Take apart</button>
+  <button class="btn primary" id="btnAttach" title="Put back the last layer taken off">Put back ⇥</button>
+  <button class="btn on" id="hdrLabels" title="Show or hide the part labels">🏷<span class="bt"> Labels</span></button>
+  <button class="btn on" id="tgRight" title="Show or hide the info panel">ⓘ<span class="bt"> Info</span></button>
+</header>
+
+<aside id="left">
+  <div class="sec">
+    <h2>Cable size</h2>
+    <select class="btn" id="size" style="width:100%"></select>
+    <p class="note" id="kitnote" style="margin:6px 0 0"></p>
+  </div>
+  <div class="sec">
+    <h2>Installation steps (instruction sheet)</h2>
+    <ul class="steps" id="steps"></ul>
+  </div>
+  <div class="sec">
+    <h2>View</h2>
+    <label class="sl">Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0"> <span id="exv">0%</span></label>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="tgSection" title="Cut the joint in half to see inside">✂ Cut-away</button>
+      <button class="btn" id="tgXray" title="Make the outer layers see-through">◌ X-ray</button>
+      <button class="btn on" id="tgLabels">Labels</button>
+      <button class="btn on" id="tgDims">Dimensions</button>
+      <button class="btn on" id="tgAutoCam" title="Move the camera to suit each step">Auto camera</button>
+    </div>
+    <div class="row">
+      <span class="note" style="width:100%">Camera</span>
+      <button class="btn" data-cam="overview">Overview</button>
+      <button class="btn" data-cam="joint">Joint centre</button>
+      <button class="btn" data-cam="end">Cable end</button>
+      <button class="btn" data-cam="top">Top</button>
+    </div>
+    <div class="row">
+      <span class="note" style="width:100%">Show the path of…</span>
+      <button class="btn" id="hlCurrent">⚡ Current</button>
+      <button class="btn" id="hlEarth">⏚ Screen / earth</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">Drag to rotate · right-drag or two fingers to pan · scroll or pinch to zoom · click a part for details.</p>
+  </div>
+  <div class="sec">
+    <h2>Parts <span style="text-transform:none;letter-spacing:0;font-weight:400">(tick to show / hide)</span></h2>
+    <div id="partlist"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="showAll">Show all</button></div>
+  </div>
+</aside>
+
+<aside id="right">
+  <div class="sec info" id="info"></div>
+  <div class="sec">
+    <h2>Key figures for this size</h2>
+    <div class="kv" id="figs"></div>
+  </div>
+  <div class="sec note">
+    Dimensions A, B, C, D and X follow the instruction sheet for the chosen size. Cable layer thicknesses and the shapes of the tapes are approximate. For learning only: always follow the printed instructions and your safety rules when working on real cables.
+  </div>
+</aside>
+
+<div id="stepcard">
+  <div class="body"><div class="t" id="scTitle"></div><ul id="scText"></ul></div>
+  <div class="nav">
+    <button class="btn primary" id="next">Next ›</button>
+    <button class="btn" id="prev">‹ Back</button>
+    <button class="btn" id="play" title="Play every step in turn">▶ Play all</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const $ = id => document.getElementById(id);
+
+/* ---------------------------------------------------------------- sizes (instruction sheet p.1–3) */
+const SIZES = {
+  '70-95': { label: '70 – 95 mm²', kit: '92-AG612-1 RPM', ins: '17.7 – 26.0', A: 470, B: 235, C: 170, D: 40, X: 25, cL: 135, connD: 24, cd: 11.4, insD: 20.5 },
+  '150': { label: '150 mm²', kit: '92-AG622-1 RPM', ins: '22.3 – 33.2', A: 480, B: 240, C: 175, D: 40, X: 25, cL: 140, connD: 30, cd: 14.2, insD: 24 },
+  '240': { label: '240 mm²', kit: '92-AG622-1 RPM', ins: '22.3 – 33.2', A: 470, B: 235, C: 170, D: 40, X: 25, cL: 145, connD: 32, cd: 18.1, insD: 28.5 },
+  '500': { label: '500 mm²', kit: '92-AG632-1 RPM', ins: '26.1 – 45.0', A: 670, B: 335, C: 270, D: 50, X: 30, cL: 230, connD: 48, cd: 26.5, insD: 38 },
+};
+const CAB_END = 850;
+
+/* ---------------------------------------------------------------- parts */
+const PARTS = {
+  connector: { name: 'Connector', group: 'kit', color: '#c5c9ce', mat: 'Tinned aluminium mechanical (shear-bolt) or compression connector',
+    desc: 'Joins the two conductors and carries the full load current. The cores are pushed hard against each other first so the conductor ends touch.', tip: 'Joint the conductors by standard jointing practice. Max length and diameter depend on the kit (see key figures).', page: 'p.2 (step 4)' },
+  altape: { name: 'Aluminium tape', group: 'kit', color: '#d9dde2', mat: 'Aluminium foil tape',
+    desc: 'Wrapped over the connector after any sharp edges are removed. It gives a smooth surface so there are no points where the electric field concentrates.', tip: 'Abrade and clean the connector first; no sharp edges.', page: 'p.3 (steps 5–6)' },
+  marker: { name: 'Marker tape', group: 'kit', color: '#f2c230', mat: 'PVC tape',
+    desc: 'Marks where the insulating tube must end, X mm from the end of the semi-conductive screen, so the tube overlaps the screen by the right amount.', tip: 'X = 25 mm (30 mm for 500 mm²). Remove it after the tube is installed.', page: 'p.3 (steps 7, 10)' },
+  lube: { name: 'Red lubricant', group: 'kit', color: '#c8202a', mat: 'Silicone lubricant',
+    desc: 'Lets the cold-shrink tube slide into place and fills tiny air gaps on the insulation surface. Ample lubricant goes at the step between the screen and the insulation.', tip: 'Apply from 30 mm on one semi-conductive screen to 30 mm on the other.', page: 'p.3 (steps 8–9)' },
+  splicebody: { name: 'Insulating tube (splice body)', group: 'kit', color: '#26282b', mat: 'Cold-shrink silicone/EPDM rubber with built-in layers',
+    desc: 'The heart of the joint: it rebuilds the cable insulation over the connector. It is made of an outer semi-conductive jacket, a thick insulation layer, a conductive electrode over the connector (a Faraday cage), and stress-control material at each end where the cable screen stops. It is supplied stretched on a spiral core and shrinks when the cord is pulled. Use cut-away view to see the layers.',
+    tip: 'Park it on one cable end first. Align its edge with the marker tape and pull the cord anticlockwise; check after 50 mm and realign if needed.', page: 'p.2–3 (steps 3, 10)' },
+  mastic: { name: 'Black mastic', group: 'kit', color: '#2d2d2f', mat: 'Semi-conductive sealing mastic',
+    desc: 'Fills the step at each end of the insulating tube between the copper tape and the semi-conductive screen, and seals the ends of the copper screen sleeve, so no voids or moisture paths are left.', tip: 'Wrap it at the tube ends (step 11), then a band over the sleeve ends (step 14).', page: 'p.3–4 (steps 11, 14)' },
+  sleeve: { name: 'Copper screen sleeve', group: 'kit', color: '#d6b24a', mat: 'Tinned copper mesh sleeve',
+    desc: 'Restores the metallic screen across the joint: it connects the copper tape screen of one cable to the other, so fault and charging currents can pass through the joint.', tip: 'Park it on the other cable end first. Centre it over the tube and stretch it both ways over the copper tape.', page: 'p.2–3 (steps 3, 12)' },
+  cfspring: { name: 'Constant force spring', group: 'kit', color: '#d4d8dc', mat: 'Stainless spring steel',
+    desc: 'Clamps the copper screen sleeve onto the copper tape screen at each end and keeps the pressure on as the cable heats and cools.', tip: 'One at each end, over the sleeve on the copper tape.', page: 'p.4 (step 13)' },
+  vinyl: { name: 'Scotch 1710 vinyl tape', group: 'kit', color: '#1b1b1c', mat: 'PVC tape',
+    desc: 'A half-lapped layer that binds the springs, mastic and sleeve and gives a clean surface for the resin.', tip: '50 % overlap, starting and ending on the inner sheath.', page: 'p.4 (step 15)' },
+  spacer: { name: 'P3F spacer tape', group: 'kit', color: '#e8e8e2', mat: 'Open-mesh spacer tape',
+    desc: 'Three layers of open mesh that hold a gap round the joint. The resin fills this gap, so the joint ends up with an even, void-free resin wall.', tip: '3 layers, 50 % overlap, ending 50 mm over the outer sheath at both ends.', page: 'p.4 (step 16)' },
+  valve: { name: 'Injection valve', group: 'kit', color: '#7d848c', mat: 'Plastic valve',
+    desc: 'The point where resin is pumped into the joint, at the centre.', tip: 'Fix it at the centre with IE77 envelope tape.', page: 'p.4 (step 17)' },
+  envelope: { name: 'IE77 envelope tape', group: 'kit', color: '#cfd5da', mat: 'Sealing film tape',
+    desc: 'Two layers that form a closed envelope over the spacer tape, so the resin stays in.', tip: '2 layers, 50 % overlap, from the valve outwards, 50 mm onto the cable jacket.', page: 'p.4 (step 18)' },
+  restrict: { name: 'Restricting tape & vents', group: 'kit', color: '#f2f2ef', mat: 'Restricting tape',
+    desc: 'One half-lapped layer that holds the envelope tight against the resin pressure. A bleed vent is pierced at each end so air can escape while resin goes in.', tip: 'Pierce a bleed vent at both ends.', page: 'p.5 (step 19)' },
+  resin: { name: 'Scotchcast resin', group: 'kit', color: '#c98d3a', mat: 'Two-part cast resin',
+    desc: 'Pumped in through the valve until it flows out of both vents. It fills the spacer tape and sets into a hard, waterproof outer jacket that protects the joint mechanically.', tip: 'Use the E-4 resin pressure gun. Seal each vent as resin oozes out. Do not move the joint for about 1 hour.', page: 'p.5 (steps 20–21)' },
+  gun: { name: 'E-4 resin pressure gun', group: 'tool', color: '#b03a2e', mat: 'Tool', desc: 'Pushes the resin into the injection valve.', page: 'p.5 (step 20)' },
+  conductor: { name: 'Conductor', group: 'cable', color: '#c8773a', mat: 'Stranded copper or aluminium', desc: 'Carries the load current. Exposed only where it goes into the connector (X/2 each side).', page: 'p.2' },
+  insulation: { name: 'XLPE insulation', group: 'cable', color: '#f0ede2', mat: 'Cross-linked polyethylene', desc: 'The main insulation. Keep it clean and smooth; the insulating tube seals onto it.', page: 'p.2–3' },
+  semicon: { name: 'Semi-conductive screen', group: 'cable', color: '#1b1b1c', mat: 'Semi-conductive polymer layer', desc: 'Cut back so D mm is left beyond the copper tape. The tube’s stress control sits over its edge.', page: 'p.2' },
+  coppertape: { name: 'Copper tape screen', group: 'cable', color: '#d48a50', mat: 'Copper tape', desc: '40 mm left exposed beyond the inner sheath. The copper screen sleeve is clamped onto it.', page: 'p.2' },
+  innersheath: { name: 'Inner sheath', group: 'cable', color: '#4a4f56', mat: 'PVC', desc: '25 mm left exposed beyond the outer sheath. The vinyl tape starts and ends on it.', page: 'p.2' },
+  sheath: { name: 'Outer sheath', group: 'cable', color: '#1d1e20', mat: 'PVC/PE jacket', desc: 'Cut back to dimension B from the joint centre. The last 50 mm is abraded to remove any conductive coating and to help the resin and tapes grip.', page: 'p.2 (step 1)' },
+  offcut: { name: 'Removed during preparation', group: 'off', color: '#e0a070', mat: '—', desc: 'Cable layers cut away to dimensions A, B, C and D.', page: 'p.2 (step 2)' },
+};
+const GROUPS = { kit: 'Kit parts', cable: 'Cable', tool: 'Tools', off: 'Removed in preparation' };
+
+/* ---------------------------------------------------------------- steps */
+const STEPS = [
+  { t: 'Finished joint', pg: 'p.1, 5', cam: 'overview', text: [
+    'A straight-through joint for 1-core 11 kV XLPE cable: cold-shrink insulating tube, copper screen sleeve, then a resin-filled outer jacket.',
+    'Press Next to build it step by step, or Take apart to peel the layers off one at a time.',
+    'Turn on Cut-away to see inside, or change the cable size on the left.'] },
+  { t: 'Prepare the cable ends', pg: 'p.2 step 1', cam: 'overview', dims: ['d50'], text: [
+    'Cut the cable ends back if needed to remove damaged or wet parts, and lay them in their final position.',
+    'Abrade the cable jacket for 50 mm to remove all traces of conductive coating.'] },
+  { t: 'Remove the cable jackets', pg: 'p.2 step 2', cam: 'end', dims: ['dA', 'dB', 'dC', 'dD', 'd25', 'd40'], text: [
+    'Strip each cable to the table for its size: outer sheath at B, 25 mm of inner sheath, 40 mm of copper tape, D of semi-conductive screen, then insulation to X/2.'] },
+  { t: 'Park the splice body and sleeve', pg: 'p.2 step 3', cam: 'wide', text: [
+    'Slide the copper screen sleeve over one cable end, and the splice body (insulating tube) over the other.',
+    'The pulling cord of the splice body points away from the joint.'] },
+  { t: 'Fit the connector', pg: 'p.2 step 4', cam: 'joint', dims: ['dX2'], text: [
+    'Insert the conductors into the connector and joint them by standard jointing practice.',
+    'Push the cores hard against each other first so the conductor ends touch.'] },
+  { t: 'Clean, smooth and tape the connector', pg: 'p.3 steps 5–6', cam: 'joint', text: [
+    'Abrade and clean the connector, XLPE insulation and semi-conductive screen with a cleaning wipe.',
+    'Make sure the connector has no sharp edges, then wrap aluminium tape over it.'] },
+  { t: 'Marker tape', pg: 'p.3 step 7', cam: 'end', dims: ['dXm'], text: [
+    'Put marker tape on the semi-conductive screen X mm from its end: 25 mm (30 mm for 500 mm²).'] },
+  { t: 'Red lubricant', pg: 'p.3 steps 8–9', cam: 'joint', dims: ['dL30'], text: [
+    'Apply plenty of red lubricant at the step between the semi-conductive screen and the insulation.',
+    'Spread red lubricant over the whole surface, starting and ending 30 mm onto the semi-conductive screen.'] },
+  { t: 'Install the insulating tube', pg: 'p.3 step 10', cam: 'joint', text: [
+    'Line the tube up with the marker tape edge and pull the cord anticlockwise.',
+    'After about 50 mm, check and realign if needed, then carry on unwinding the cord.',
+    'Remove the marker tape when the tube is on.'] },
+  { t: 'Black mastic at the tube ends', pg: 'p.3 step 11', cam: 'end', text: [
+    'Wrap black mastic at each end of the tube, between the copper tape screen and the semi-conductive screen.'] },
+  { t: 'Copper screen sleeve', pg: 'p.3 step 12', cam: 'joint', text: [
+    'Centre the copper screen sleeve over the insulating tube and stretch it both ways to cover the copper tape.'] },
+  { t: 'Springs and mastic bands', pg: 'p.4 steps 13–14', cam: 'end', text: [
+    'Secure the sleeve onto the copper tape screen at both ends with a constant force spring.',
+    'Apply a band of black mastic over the sleeve at both ends of the insulating tube.'] },
+  { t: 'Scotch 1710 vinyl tape', pg: 'p.4 step 15', cam: 'overview', text: [
+    'Wrap one layer helically, 50 % overlap, starting and ending on the inner sheath and covering the springs.'] },
+  { t: 'P3F spacer tape', pg: 'p.4 step 16', cam: 'overview', dims: ['dS50'], text: [
+    'Wrap 3 layers helically, 50 % overlap, over the whole joint, ending 50 mm over the outer sheath at both ends.'] },
+  { t: 'Injection valve and envelope tape', pg: 'p.4 steps 17–18', cam: 'overview', text: [
+    'Fix the injection valve at the centre with IE77 envelope tape.',
+    'Wrap 2 layers of envelope tape, 50 % overlap, from the valve outwards, overlapping the cable jacket by 50 mm.'] },
+  { t: 'Restricting tape and vents', pg: 'p.5 step 19', cam: 'overview', text: [
+    'Wrap one half-lapped layer of restricting tape over the whole envelope tape.',
+    'Pierce a bleed vent at both ends.'] },
+  { t: 'Inject the resin', pg: 'p.5 steps 20–21', cam: 'overview', text: [
+    'Inject resin with the Scotchcast E-4 resin pressure gun until it flows out of the vents.',
+    'Seal each bleed vent with IE77 tape as resin oozes out, and carry on until it comes out of the other vent.',
+    'Done. Do not move the joint until the resin sets, about 1 hour.'] },
+];
+const LAST = STEPS.length - 1;
+
+// take-apart stages (outermost first)
+const DSTAGES = [
+  { t: 'Joint complete', text: ['Press Take apart to peel the layers off one at a time, from the outside in.'] },
+  { t: 'Restricting tape off', text: ['The outer restricting tape and its bleed vents.'] },
+  { t: 'Envelope tape and valve off', text: ['The IE77 envelope that held the resin in, and the injection valve.'] },
+  { t: 'Resin off', text: ['The hard resin jacket. In practice it is cut away; it cannot be reused.'] },
+  { t: 'Spacer tape off', text: ['The open mesh that kept the gap for the resin.'] },
+  { t: 'Vinyl tape off', text: ['The 1710 vinyl tape that binds the screen parts.'] },
+  { t: 'Springs and mastic bands off', text: ['The constant force springs and the mastic bands at the sleeve ends.'] },
+  { t: 'Copper screen sleeve off', text: ['The tinned copper mesh that carries the screen across the joint.'] },
+  { t: 'Black mastic off', text: ['The mastic that filled the steps at the tube ends.'] },
+  { t: 'Insulating tube off', text: ['The cold-shrink splice body. Now the aluminium tape, lubricant and screen cut-backs show.'] },
+  { t: 'Aluminium tape off', text: ['The connector can be seen.'] },
+  { t: 'Connector off', text: ['Only the prepared cable ends are left. To build the joint again, follow the steps from 4.'] },
+];
+const DMAX = DSTAGES.length - 1;
+const STAGE_OF = { restrict: 1, envelope: 2, valve: 2, resin: 3, spacer: 4, vinyl: 5, cfspring: 6, band: 6, sleeve: 7, mastic: 8, splicebody: 9, altape: 10, connector: 11 };
+
+/* ---------------------------------------------------------------- renderer */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+$('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(600, 1200, 1500); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); fill.position.set(-600, -300, 800); scene.add(fill);
+const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 2, 20000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = true;
+controls.minDistance = 60; controls.maxDistance = 5000;
+const grid = new THREE.GridHelper(4000, 40, 0xaab3bd, 0xcdd3da); grid.position.y = -160; scene.add(grid);
+
+/* ---------------------------------------------------------------- textures */
+function canvasTex(draw, w = 256, h = 256) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function diag(ctx, w, h, n, style, lw, flip) {
+  ctx.save(); if (flip) { ctx.scale(-1, 1); ctx.translate(-w, 0); }
+  ctx.strokeStyle = style; ctx.lineWidth = lw;
+  for (let i = -n; i < 2 * n; i++) { const x = i * w / n; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w, h); ctx.stroke(); }
+  ctx.restore();
+}
+const TEX = {
+  copper: canvasTex((c, w, h) => { c.fillStyle = '#dc9861'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(110,50,15,.55)', 10); diag(c, w, h, 1, 'rgba(255,220,180,.35)', 3); }),
+  strands: canvasTex((c, w, h) => { c.fillStyle = '#c97a3e'; c.fillRect(0, 0, w, h); diag(c, w, h, 4, 'rgba(90,40,10,.6)', 6); diag(c, w, h, 4, 'rgba(255,210,160,.35)', 2); }),
+  vinyl: canvasTex((c, w, h) => { c.fillStyle = '#9a9a9a'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(0,0,0,.7)', 5); }),
+  mesh: canvasTex((c, w, h) => { c.fillStyle = '#f3f3ee'; c.fillRect(0, 0, w, h); diag(c, w, h, 6, 'rgba(120,120,110,.55)', 5); diag(c, w, h, 6, 'rgba(120,120,110,.55)', 5, true); }),
+  sleeve: canvasTex((c, w, h) => { c.fillStyle = '#e2c464'; c.fillRect(0, 0, w, h); diag(c, w, h, 8, 'rgba(120,90,20,.6)', 4); diag(c, w, h, 8, 'rgba(120,90,20,.6)', 4, true); }),
+  envelope: canvasTex((c, w, h) => { c.fillStyle = '#e4e8eb'; c.fillRect(0, 0, w, h); diag(c, w, h, 1, 'rgba(90,100,110,.35)', 4); }),
+  restrict: canvasTex((c, w, h) => { c.fillStyle = '#f6f6f3'; c.fillRect(0, 0, w, h); diag(c, w, h, 2, 'rgba(30,30,30,.85)', 6); diag(c, w, h, 2, 'rgba(30,30,30,.4)', 2); }),
+  abraded: canvasTex((c, w, h) => { c.fillStyle = '#55595e'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(200,205,210,.35)'; c.lineWidth = 1; for (let i = 0; i < 160; i++) { const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 18, y + 6); c.stroke(); } }),
+};
+
+/* ---------------------------------------------------------------- materials */
+const secU = { value: 0 };
+const MATS = {
+  conductor: { color: 0xffffff, metal: 0.85, rough: 0.38, cap: '#c27a44', map: 'strands' },
+  xlpe: { color: 0xf0ede2, rough: 0.42, cap: '#ebe5d2' },
+  semi: { color: 0x1b1b1c, rough: 0.6, cap: '#333336' },
+  copper: { color: 0xffffff, metal: 0.65, rough: 0.4, cap: '#cf8a52', map: 'copper' },
+  inner: { color: 0x4a4f56, rough: 0.6, cap: '#5d636b' },
+  sheath: { color: 0x1d1e20, rough: 0.62, cap: '#3a3c40' },
+  abraded: { color: 0xffffff, rough: 0.9, cap: '#3a3c40', map: 'abraded' },
+  connector: { color: 0xc5c9ce, metal: 0.85, rough: 0.33, cap: '#b9bec4' },
+  altape: { color: 0xdfe3e8, metal: 0.95, rough: 0.22, cap: '#c9ced4' },
+  marker: { color: 0xf2c230, rough: 0.5, cap: '#e0b020' },
+  lube: { color: 0xc8202a, rough: 0.2, cap: '#c8202a' },
+  body: { color: 0x26282b, rough: 0.7, cap: '#1c1e21' },
+  bodyIns: { color: 0x5b6670, rough: 0.7, cap: '#7d8995' },
+  electrode: { color: 0x111214, rough: 0.7, cap: '#0d0e10' },
+  hik: { color: 0x8a4a28, rough: 0.7, cap: '#b0643a' },
+  mastic: { color: 0x2a2a2c, rough: 0.95, cap: '#2f2f31' },
+  sleeve: { color: 0xffffff, metal: 0.55, rough: 0.45, cap: '#d6b24a', map: 'sleeve' },
+  spring: { color: 0xd4d8dc, metal: 0.9, rough: 0.22, cap: '#c9cdd2' },
+  vinyl: { color: 0x2a2a2a, rough: 0.5, cap: '#2a2a2a', map: 'vinyl' },
+  spacer: { color: 0xffffff, rough: 0.9, cap: '#d8d8d0', map: 'mesh' },
+  resin: { color: 0xc98d3a, rough: 0.35, cap: '#c98d3a' },
+  envelope: { color: 0xffffff, rough: 0.4, cap: '#c4cbd1', map: 'envelope' },
+  restrict: { color: 0xffffff, rough: 0.55, cap: '#e8e8e4', map: 'restrict' },
+  valve: { color: 0x7d848c, rough: 0.45, cap: '#7d848c' },
+  spiral: { color: 0xf5f5f2, rough: 0.5, cap: '#f0f0ea' },
+  gun: { color: 0xb03a2e, rough: 0.45, metal: 0.2, cap: '#b03a2e' },
+  gunMetal: { color: 0x9aa0a8, metal: 0.85, rough: 0.35, cap: '#9aa0a8' },
+};
+const hexToVec = h => { if (h.length === 4) h = '#' + [...h.slice(1)].map(c => c + c).join(''); const n = parseInt(h.slice(1), 16); return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+function makeMat(key) {
+  const d = MATS[key];
+  const m = new THREE.MeshStandardMaterial({ color: d.color, metalness: d.metal ?? 0, roughness: d.rough ?? 0.6, side: THREE.DoubleSide });
+  if (d.map) m.map = TEX[d.map];
+  const cap = hexToVec(d.cap);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSection = secU; sh.uniforms.uCap = { value: cap };
+    sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position;');
+    sh.fragmentShader = 'varying vec3 vObj; uniform float uSection; uniform vec3 uCap;\n' + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uSection > 0.5 && vObj.z > 0.0) discard;\n')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing && uSection > 0.5) { float hh = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.4 ? 0.8 : 1.0; gl_FragColor = vec4(uCap * hh, gl_FragColor.a); }');
+  };
+  m.customProgramCacheKey = () => 'j-' + key;
+  return m;
+}
+
+/* ---------------------------------------------------------------- geometry helpers */
+// Solid of revolution about the X axis. poly: counter-clockwise [r, x] points; a 3rd value true = smooth point.
+function revolve(poly, { seg = 64, period = 0 } = {}) {
+  const pts = poly.map(p => ({ r: p[0], y: p[1], s: !!p[2] }));
+  const n = pts.length, strips = [];
+  let start = pts.findIndex(p => !p.s); if (start < 0) start = 0;
+  let cur = [pts[start]];
+  for (let k = 1; k <= n; k++) { const p = pts[(start + k) % n]; cur.push(p); if (!p.s || k === n) { strips.push(cur); cur = [p]; } }
+  const geos = strips.filter(s => s.length > 1).map(s => {
+    const g = new THREE.LatheGeometry(s.map(p => new THREE.Vector2(p.r, p.y)), seg);
+    if (period) {
+      let len = 0, rmax = 0;
+      for (let i = 1; i < s.length; i++) len += Math.hypot(s[i].r - s[i - 1].r, s[i].y - s[i - 1].y);
+      s.forEach(p => rmax = Math.max(rmax, p.r));
+      const uRep = Math.max(1, Math.round(2 * Math.PI * rmax / period)), vRep = len / period;
+      const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uRep, uv.getY(i) * vRep);
+    }
+    return g;
+  });
+  const g = mergeGeometries(geos); geos.forEach(x => x.dispose());
+  g.rotateZ(-Math.PI / 2); g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+const ringX = (r0, r1, x0, x1) => [[r0, x0], [r1, x0], [r1, x1], [r0, x1]];
+// shell between inner(x) and outer(x), x0 < x1
+function shell(x0, x1, inner, outer, step = 2, opts) {
+  const xs = []; for (let x = x0; x < x1; x += step) xs.push(x); xs.push(x1);
+  const n = xs.length, poly = [[inner(xs[0]), xs[0]], [outer(xs[0]), xs[0]]];
+  for (let i = 1; i < n - 1; i++) poly.push([outer(xs[i]), xs[i], true]);
+  poly.push([outer(xs[n - 1]), xs[n - 1]], [inner(xs[n - 1]), xs[n - 1]]);
+  for (let i = n - 2; i >= 1; i--) poly.push([inner(xs[i]), xs[i], true]);
+  return revolve(poly, opts);
+}
+const lookup = arr => a => { a = Math.abs(a); const i = Math.floor(a), f = a - i; const g = k => arr[Math.min(arr.length - 1, k)]; return g(i) * (1 - f) + g(i + 1) * f; };
+const at = (arr, i) => arr[Math.min(arr.length - 1, Math.abs(i))];
+const maxF = (arr, w) => arr.map((_, i) => { let m = -1e9; for (let k = -w; k <= w; k++) m = Math.max(m, at(arr, i + k)); return m; });
+const blur = (arr, w) => arr.map((_, i) => { let s = 0; for (let k = -w; k <= w; k++) s += at(arr, i + k); return s / (2 * w + 1); });
+
+/* ---------------------------------------------------------------- scene */
+const root = new THREE.Group(); scene.add(root);
+const PATHS = { current: new Set(['conductor', 'connector', 'altape']), earth: new Set(['coppertape', 'sleeve', 'cfspring', 'semicon']) };
+const XRAY_HIDE = new Set(['bodyIns', 'electrode', 'hik']);
+const XRAY = new Set(['restrict', 'envelope', 'resin', 'spacer', 'vinyl', 'sleeve', 'splicebody', 'mastic', 'cfspring']);
+let pieces = [], DIMS = {}, S, G;
+
+function add(geo, matKey, part, o = {}) {
+  const mesh = new THREE.Mesh(geo, makeMat(matKey));
+  if (o.pos) mesh.position.copy(o.pos);
+  root.add(mesh);
+  const pc = { mesh, part, stagePart: o.stagePart || part, inAt: o.inAt ?? 1, outAt: o.outAt ?? 99, onlyAt: o.onlyAt,
+    entry: o.entry || V3(), exit: o.exit || null, explode: V3(0, (o.lvl || 0) * 85, 0), dIn: o.dIn || 0, dOut: o.dOut || 0,
+    base: mesh.position.clone(), off: V3(), op: 1, shown: true, anchor: o.anchor || null,
+    xray: XRAY_HIDE.has(matKey) ? 0 : XRAY.has(part) ? 0.15 : 1,
+    paths: new Set(Object.keys(PATHS).filter(k => PATHS[k].has(part))) };
+  mesh.userData.piece = pc; pieces.push(pc); return pc;
+}
+
+function build(sizeKey) {
+  pieces.forEach(pc => { pc.mesh.geometry.dispose(); pc.mesh.material.dispose(); root.remove(pc.mesh); });
+  pieces = [];
+  Object.values(DIMS).forEach(d => { d.line.geometry.dispose(); root.remove(d.line); d.el.remove(); });
+  DIMS = {};
+  S = SIZES[sizeKey];
+  const { B, C, D, X, cL } = S;
+  const rc = S.cd / 2, ri = S.insD / 2, rs = ri + 1, rcu = rs + 0.35, rin = rcu + 1.8, ro = rin + 2.6, rconn = S.connD / 2;
+  const hc = cL / 2, xh = hc + 5, sc = C - D, th = sc + X;               // th: end of insulating tube (marker edge)
+  const Rt = rconn + 11;
+  G = { B, C, D, X, rc, ri, rs, rcu, rin, ro, rconn, hc, xh, th, Rt };
+  const N = B + 80;
+  const core = a => a < hc ? rconn : a < xh ? rc : a < sc ? ri : a < C ? rs : a < C + 40 ? rcu : a < B ? rin : ro;
+  const arr = f => Array.from({ length: N + 1 }, (_, a) => f(a));
+  const coreA = arr(core);
+  const tubeO = a => a <= th - 45 ? Rt : a <= th ? Rt + (rs + 4 - Rt) * (a - (th - 45)) / 45 : 0;
+  const mastO = a => a < th ? rs + 3.5 : a <= C + 6 ? rs + 3.5 + (rcu + 1.2 - rs - 3.5) * (a - th) / (C + 6 - th) : 0;
+  const sbase = arr(a => a < th ? tubeO(a) : a < C + 6 ? mastO(a) : a <= C + 36 ? rcu : coreA[a]);
+  const sleeveI = blur(sbase, 6).map((v, a) => Math.max(v, sbase[a] + 0.3)), sleeveO = sleeveI.map(v => v + 1.5);
+  const springO = arr(a => a >= C + 15 && a <= C + 32 ? sleeveO[a] + 1.4 : 0);
+  const bandO = arr(a => a >= th - 28 && a <= th + 12 ? sleeveO[a] + 3 : 0);
+  const vbase = arr(a => Math.max(coreA[a], a <= C + 36 ? sleeveO[a] : 0, bandO[a], springO[a]));
+  const vinylI = blur(maxF(vbase, 8), 12).map((v, a) => Math.max(v, vbase[a] + 0.2)), vinylO = vinylI.map(v => v + 0.9);
+  const sbase2 = arr(a => a <= B - 12 ? vinylO[a] : coreA[a]);
+  const spacerO = blur(maxF(sbase2.map(v => v + 6), 20), 40).map((v, a) => Math.max(v, sbase2[a] + 3.5));
+  const envI = arr(a => a <= B + 50 ? spacerO[a] : ro).map((v, a, A) => v);
+  const envO = blur(envI, 5).map((v, a) => Math.max(v, envI[a]) + 0.9);
+  const restrO = blur(envO, 4).map((v, a) => Math.max(v, envO[a]) + 0.9);
+  const L = { core: lookup(coreA), sleeveI: lookup(sleeveI), sleeveO: lookup(sleeveO), vinylI: lookup(vinylI), vinylO: lookup(vinylO),
+    sbase2: lookup(sbase2), spacerO: lookup(spacerO), envI: lookup(envI), envO: lookup(envO), restrO: lookup(restrO), bandO: lookup(bandO), sleeve: lookup(sleeveO) };
+  G.L = L;
+
+  // ---- cable layers, both sides (s = -1 left, +1 right)
+  [-1, 1].forEach(s => {
+    const seg = (x0, x1) => s > 0 ? [x0, x1] : [-x1, -x0];
+    const R = (r0, r1, a0, a1) => { const [x0, x1] = seg(a0, a1); return ringX(r0, r1, x0, x1); };
+    const lab = s > 0;
+    add(revolve(R(0, rc, 1.5, CAB_END), { period: 6 }), 'conductor', 'conductor', { anchor: lab && V3(xh - 2, rc, 0) });
+    add(revolve(R(rc, ri, xh, CAB_END)), 'xlpe', 'insulation', { anchor: lab && V3((xh + sc) / 2, ri, 0) });
+    add(revolve(R(ri, rs, sc, CAB_END)), 'semi', 'semicon', { anchor: lab && V3(sc + 8, rs, 0) });
+    add(revolve(R(rs, rcu, C, CAB_END), { period: 9 }), 'copper', 'coppertape', { anchor: lab && V3(C + 20, rcu, 0) });
+    add(revolve(R(rcu, rin, C + 40, CAB_END)), 'inner', 'innersheath', { anchor: lab && V3(C + 52, rin, 0) });
+    add(revolve(R(rin, ro, B, B + 50), { period: 30 }), 'abraded', 'sheath');
+    add(revolve(R(rin, ro, B + 50, CAB_END)), 'sheath', 'sheath', { anchor: lab && V3(B + 160, ro, 0) });
+    // offcuts (removed at step 2, outer first)
+    const offO = (r0, r1, a1, mat, k) => add(revolve(R(r0, r1, 1.5, a1), mat === 'copper' ? { period: 9 } : {}), mat, 'offcut', { outAt: 2, entry: V3(0, 140 + k * 25, 0), dOut: k * 0.25 });
+    offO(rin, ro, B, 'sheath', 0); offO(rcu, rin, C + 40, 'inner', 1); offO(rs, rcu, C, 'copper', 2); offO(ri, rs, sc, 'semi', 3); offO(rc, ri, xh, 'xlpe', 4);
+    // marker tape on the semi-conductive screen
+    add(revolve(R(rs, rs + 0.8, th, th + 10)), 'marker', 'marker', { inAt: 6, outAt: 8, dOut: 1.6, anchor: lab && V3(th + 5, rs + 0.8, 0), lvl: 1 });
+    // ample lubricant at the screen step
+    add(revolve(R(ri, ri + 1.2, sc - 6, sc + 0.5)), 'lube', 'lube', { inAt: 7 });
+    // stress control (hi-K) inside the tube ends, black mastic at the tube ends, springs, mastic bands
+    const [h0, h1] = seg(th - 70, th - 1.5);
+    add(shell(h0, h1, x => L.core(x) + 0.4, x => L.core(x) + 3.2, 1), 'hik', 'splicebody', { inAt: 8, dIn: 0.8, lvl: 2 });
+    const [m0, m1] = seg(th, C + 6);
+    add(shell(m0, m1, x => L.core(x), x => mastO(Math.abs(x)), 1), 'mastic', 'mastic', { inAt: 9, anchor: lab && V3(C, rs + 2, 0), lvl: 3 });
+    const [p0, p1] = seg(C + 15, C + 32);
+    add(revolve(ringX(rcu + 1.8, rcu + 3.2, p0, p1), { seg: 48 }), 'spring', 'cfspring', { inAt: 11, entry: V3(0, 60, 0), anchor: lab && V3(C + 24, rcu + 3.2, 0), lvl: 5 });
+    const [b0, b1] = seg(th - 28, th + 12);
+    add(shell(b0, b1, x => L.sleeveO(x), x => L.bandO(x), 1), 'mastic', 'mastic', { stagePart: 'band', inAt: 11, dIn: 0.6, lvl: 5 });
+  });
+
+  // ---- connector (shear-bolt type) and aluminium tape
+  add(revolve([[rc + 0.5, -hc], [rconn - 2, -hc], [rconn, -hc + 4], [rconn, hc - 4], [rconn - 2, hc], [rc + 0.5, hc]]), 'connector', 'connector', { inAt: 4, entry: V3(0, 150, 0), anchor: V3(hc * 0.5, rconn, 0) });
+  for (let i = 0; i < 4; i++) {
+    const x = -hc + cL * (i + 0.5) / 4, g = new THREE.CylinderGeometry(rconn * 0.28, rconn * 0.28, 4, 6);
+    g.translate(x, rconn + 1, 0);
+    add(g, 'connector', 'connector', { inAt: 4, entry: V3(0, 150, 0) });
+  }
+  add(revolve([[rconn - 0.5, -hc - 2], [rconn + 0.6, -hc - 2], [rconn + 0.6, hc + 2], [rconn - 0.5, hc + 2]], { period: 12 }), 'altape', 'altape', { inAt: 5, anchor: V3(-hc * 0.4, rconn + 0.6, 0), lvl: 1 });
+  // red lubricant film over the whole surface, 30 mm onto each screen
+  const lubeEnd = sc + 30;
+  add(shell(-lubeEnd, lubeEnd, x => L.core(x) + (Math.abs(x) < hc + 3 ? 0.6 : 0), x => L.core(x) + (Math.abs(x) < hc + 3 ? 1.0 : 0.35), 1), 'lube', 'lube', { inAt: 7, anchor: V3(sc - 20, ri + 0.35, 0), lvl: 1 });
+
+  // ---- insulating tube (splice body): jacket, insulation, electrode
+  const tubeIn = x => L.core(x) + (Math.abs(x) < hc + 3 ? 1.2 : 0.4);
+  add(shell(-th, th, tubeIn, x => tubeO(Math.abs(x))), 'body', 'splicebody', { inAt: 8, dIn: 0.8, anchor: V3(th * 0.45, Rt, 0), lvl: 2 });
+  add(shell(-th + 1.5, th - 1.5, x => tubeIn(x) + 0.3, x => tubeO(Math.abs(x)) - 1.5), 'bodyIns', 'splicebody', { inAt: 8, dIn: 0.8, lvl: 2 });
+  add(revolve(ringX(rconn + 1.6, rconn + 3.6, -hc - 12, hc + 12)), 'electrode', 'splicebody', { inAt: 8, dIn: 0.8, lvl: 2 });
+  // parked splice body on the left cable, on its spiral core (steps 3–7)
+  const pc0 = -(B + th + 40), pr0 = ro + 2.5, pr1 = Rt * 1.18;
+  add(revolve([[pr0, pc0 - th * 0.85], [pr1 - 4, pc0 - th * 0.85], [pr1, pc0 - th * 0.85 + 30, true], [pr1, pc0 + th * 0.85 - 30, true], [pr1 - 4, pc0 + th * 0.85], [pr0, pc0 + th * 0.85]]), 'body', 'splicebody',
+    { inAt: 3, outAt: 8, entry: V3(-250, 0, 0), exit: V3(-pc0, 0, 0) });
+  const helix = new THREE.Curve(); const hl = th * 1.85, turns = hl / 9;
+  helix.getPoint = (t, v = V3()) => { const a = t * turns * Math.PI * 2; return v.set(pc0 - hl / 2 + t * hl, Math.sin(a) * (pr0 + 1.2), Math.cos(a) * (pr0 + 1.2)); };
+  add(new THREE.TubeGeometry(helix, Math.round(turns * 24), 1.3, 6), 'spiral', 'splicebody', { inAt: 3, outAt: 8, entry: V3(-250, 0, 0), exit: V3(-pc0, 0, 0) });
+  const cord = new THREE.CatmullRomCurve3([V3(pc0 - hl / 2, pr0, 0), V3(pc0 - hl / 2 - 30, pr0 + 6, 0), V3(pc0 - hl / 2 - 60, -10, 4), V3(pc0 - hl / 2 - 70, -50, 8)]);
+  add(new THREE.TubeGeometry(cord, 30, 1.3, 6), 'spiral', 'splicebody', { inAt: 3, outAt: 8, entry: V3(-250, 0, 0), exit: V3(-pc0, 0, 0) });
+
+  // ---- copper screen sleeve (installed) and parked on the right cable (steps 3–9)
+  const sl = C + 36;
+  add(shell(-sl, sl, x => L.sleeveI(x), x => L.sleeveO(x), 2, { period: 10 }), 'sleeve', 'sleeve', { inAt: 10, dIn: 0.8, anchor: V3(th * 0.7, L.sleeveO(th * 0.7), 0), lvl: 4 });
+  const ps0 = B + 110;
+  add(revolve([[ro + 0.5, ps0 - 60], [ro + 6, ps0 - 60], [ro + 6, ps0 + 60], [ro + 0.5, ps0 + 60]], { period: 6 }), 'sleeve', 'sleeve', { inAt: 3, outAt: 10, entry: V3(250, 0, 0), exit: V3(-ps0, 0, 0) });
+
+  // ---- vinyl, spacer, resin, envelope, valve, restricting tape, vents
+  add(shell(-(B - 12), B - 12, x => L.vinylI(x), x => L.vinylO(x), 2, { period: 18 }), 'vinyl', 'vinyl', { inAt: 12, anchor: V3(C + 25, L.vinylO(C + 25), 0), lvl: 6 });
+  add(shell(-(B + 50), B + 50, x => L.sbase2(x) + 0.05, x => L.spacerO(x), 2, { period: 16 }), 'spacer', 'spacer', { inAt: 13, anchor: V3(B + 20, L.spacerO(B + 20), 0), lvl: 7 });
+  add(shell(-(B + 49), B + 49, x => L.sbase2(x) + 0.15, x => L.spacerO(x) - 0.35, 2), 'resin', 'resin', { inAt: 16, dIn: 0.9, anchor: V3(-B * 0.2, L.spacerO(B * 0.2), 0), lvl: 8 });
+  add(shell(-(B + 56), B + 56, x => L.envI(x) + 0.02, x => L.envO(x), 2, { period: 20 }), 'envelope', 'envelope', { inAt: 14, dIn: 0.6, anchor: V3(-B * 0.6, L.envO(B * 0.6), 0), lvl: 9 });
+  add(shell(-(B + 60), B + 60, x => L.envO(x) + 0.02, x => L.restrO(x), 2, { period: 16 }), 'restrict', 'restrict', { inAt: 15, anchor: V3(B * 0.55, L.restrO(B * 0.55), 0), lvl: 10 });
+  const top = L.spacerO(0);
+  const valveG = new THREE.LatheGeometry([[0, 0], [9, 0], [9, 2], [3.5, 3], [3.5, 26], [5, 26], [5, 32], [0, 32]].map(p => new THREE.Vector2(p[0], p[1])), 32);
+  add(valveG, 'valve', 'valve', { inAt: 14, entry: V3(0, 80, 0), pos: V3(0, top - 1, 0), anchor: V3(0, top + 30, 0), lvl: 9 });
+  [-1, 1].forEach(s => {
+    const x = s * (B + 32), r = L.restrO(B + 32);
+    const g = new THREE.ConeGeometry(3.5, 12, 12); g.rotateZ(-s * 0.7); g.translate(x, r + 3, 0);
+    add(g, 'restrict', 'restrict', { inAt: 15, lvl: 10 });
+    const blob = new THREE.SphereGeometry(6, 16, 12); blob.scale(1.3, 0.8, 1); blob.translate(x, r + 4, 0);
+    add(blob, 'resin', 'resin', { inAt: 16, dIn: 1.6, lvl: 10 });
+  });
+  // resin pressure gun (only while injecting)
+  const gy = top + 34;
+  add(new THREE.CylinderGeometry(4, 4, 30, 16).translate(0, gy + 15, 0), 'gunMetal', 'gun', { onlyAt: LAST, entry: V3(0, 220, 0) });
+  add(new THREE.CylinderGeometry(24, 24, 150, 32).translate(0, gy + 105, 0), 'gun', 'gun', { onlyAt: LAST, entry: V3(0, 220, 0), anchor: V3(24, gy + 120, 0) });
+  add(new THREE.BoxGeometry(70, 12, 16).translate(30, gy + 190, 0), 'gunMetal', 'gun', { onlyAt: LAST, entry: V3(0, 220, 0) });
+  add(new THREE.BoxGeometry(14, 80, 14).rotateZ(-0.35).translate(52, gy + 150, 0), 'gunMetal', 'gun', { onlyAt: LAST, entry: V3(0, 220, 0) });
+
+  grid.position.y = -ro - 140;
+
+  // ---- dimension lines (below the joint)
+  const dim = (k, a, b, lvl, txt) => {
+    const y = -(ro + 18 + lvl * 22);
+    const pts = [V3(a, y, 0), V3(b, y, 0), V3(a, y - 6, 0), V3(a, y + 6, 0), V3(b, y - 6, 0), V3(b, y + 6, 0)];
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.LineSegments(g, dimMat); line.renderOrder = 10; line.visible = false; root.add(line);
+    const el = document.createElement('div'); el.className = 'dim'; el.textContent = txt; el.style.display = 'none'; labelsEl.appendChild(el);
+    DIMS[k] = { line, el, mid: V3((a + b) / 2, y, 0) };
+  };
+  dim('dA', -B, B, 3, `A = ${S.A} mm`); dim('dB', 0, B, 2, `B = ${B}`); dim('dC', 0, C, 1, `C = ${C}`);
+  dim('dD', sc, C, 0, `D = ${D}`); dim('d40', C, C + 40, 0, '40'); dim('d25', C + 40, B, 0, '25');
+  dim('d50', B, B + 50, 0, '50 abraded'); dim('dX2', -xh, 0, 0, 'X/2'); dim('dXm', sc, th, 0, `X = ${X}`);
+  dim('dL30', sc, lubeEnd, 0, '30'); dim('dS50', B, B + 50, 1, '50');
+  [-1, 1].forEach(s => { if (s < 0) dim('dD2', -C, -sc, 0, `D = ${D}`); });
+  DIMS.dD2.alsoFor = 'dD';
+
+  // ---- key figures panel
+  $('figs').innerHTML = [['Kit', S.kit], ['Cable insulation Ø range', S.ins + ' mm'], ['A (between sheath cuts)', S.A + ' mm'], ['B (centre to sheath cut)', B + ' mm'],
+    ['C (centre to copper tape end)', C + ' mm'], ['D (semicon screen left)', D + ' mm'], ['Inner sheath left', '25 mm'], ['Copper tape left', '40 mm'],
+    ['Marker tape X', X + ' mm'], ['Lubricant onto screen', '30 mm'], ['Jacket abraded', '50 mm'], ['Spacer tape onto sheath', '50 mm'],
+    ['Connector length max', { '70-95': 135, '150': 145, '240': 145, '500': 238 }[sizeKey] + ' mm'], ['Connector Ø max', { '70-95': 26, '150': 33.2, '240': 33.2, '500': 52 }[sizeKey] + ' mm'],
+    ['Resin setting time', '≈ 1 hour']].map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+  $('kitnote').textContent = `Kit ${S.kit} · insulation Ø ${S.ins} mm`;
+}
+
+/* ---------------------------------------------------------------- state & animation */
+const ui = { step: 0, dstage: 0, section: false, xray: false, labels: true, dims: true, autoCam: true, hidden: new Set(), isolate: null, selected: null, hl: null, size: '150' };
+const stepOf = s => (s === 0 ? LAST : s);
+const installed = (pc, s) => pc.onlyAt ? s === pc.onlyAt : (pc.inAt <= stepOf(s) && stepOf(s) < pc.outAt);
+const explodeU = { v: 0 };
+const peelVec = st => V3(0, 150 + (DMAX - st) * 70, 0);
+const tweens = []; let now = performance.now() / 1000;
+function tween(obj, key, to, dur, delay = 0, done) {
+  for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj && tweens[i].key === key) tweens.splice(i, 1);
+  tweens.push({ obj, key, to, dur, start: now + delay, from: null, done });
+}
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function runTweens() {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i]; if (now < tw.start) continue;
+    if (tw.from === null) tw.from = tw.obj[tw.key];
+    const t = tw.dur > 0 ? Math.min(1, (now - tw.start) / tw.dur) : 1;
+    tw.obj[tw.key] = tw.from + (tw.to - tw.from) * ease(t);
+    if (t >= 1) { tweens.splice(i, 1); tw.done && tw.done(); }
+  }
+}
+let prevStage = 0;
+function applyState(animate = true) {
+  const s = ui.step, k = stepOf(s), ds = k === LAST ? ui.dstage : 0, from = k === LAST ? prevStage : 0;
+  const sdelay = st => !st ? 0 : ds > from ? (st > from && st <= ds ? (st - from - 1) * 0.6 : 0) : (st > ds && st <= from ? (from - st) * 0.6 : 0);
+  pieces.forEach(pc => {
+    const inst = installed(pc, s), d = animate ? 1.1 : 0, st = STAGE_OF[pc.stagePart];
+    let tgt = inst ? (st && ds >= st ? peelVec(st) : V3()) : (pc.exit && pc.shown ? pc.exit : pc.entry);
+    const delay = animate ? (inst ? pc.dIn : pc.dOut) + sdelay(st) : 0;
+    if (inst && !pc.shown) { pc.off.copy(pc.entry); pc.op = 0; pc.shown = true; }
+    if (inst) { ['x', 'y', 'z'].forEach(a => tween(pc.off, a, tgt[a], d, delay)); tween(pc, 'op', 1, d * 0.6, delay); }
+    else if (pc.shown) { ['x', 'y', 'z'].forEach(a => tween(pc.off, a, tgt[a], d, delay)); tween(pc, 'op', 0, d, delay + (pc.exit ? d * 0.4 : 0), () => { pc.shown = false; }); }
+  });
+  prevStage = ds;
+}
+function syncPieces() {
+  pieces.forEach(pc => {
+    let vis = pc.shown && !ui.hidden.has(pc.part) && (!ui.isolate || ui.isolate === pc.part);
+    const xr = ui.xray ? pc.xray : 1;
+    pc.mesh.visible = vis && pc.op > 0.01 && xr > 0;
+    pc.mesh.position.copy(pc.base).add(pc.off).addScaledVector(pc.explode, explodeU.v);
+    const o = pc.op * xr, m = pc.mesh.material, tr = o < 0.995;
+    if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+    m.opacity = o; m.depthWrite = !tr || xr === 1;
+    const hl = ui.selected === pc.part || (ui.hl && pc.paths.has(ui.hl));
+    m.emissive.setHex(hl ? (ui.selected === pc.part ? 0x1f6feb : ui.hl === 'current' ? 0xff7a00 : 0x00b050) : 0);
+    m.emissiveIntensity = hl ? (ui.selected === pc.part ? 0.55 : 1.1) : 0;
+  });
+}
+
+/* ---------------------------------------------------------------- labels & dims */
+const labelsEl = $('labels'), leadersEl = $('leaders');
+const dimMat = new THREE.LineBasicMaterial({ color: 0xd97706, depthTest: false, transparent: true });
+const labelEls = new Map();
+const labelFor = k => { if (!labelEls.has(k)) { const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = `<span>${PARTS[k].name}</span>`; labelsEl.appendChild(el); labelEls.set(k, el); } return labelEls.get(k); };
+const tmpV = V3();
+const project = v => { tmpV.copy(v).project(camera); return { x: (tmpV.x + 1) / 2 * innerWidth, y: (1 - tmpV.y) / 2 * innerHeight, ok: tmpV.z < 1 && tmpV.z > -1 }; };
+const occRay = new THREE.Raycaster(); let occT = 0; const hiddenLbl = new Set();
+function checkOcclusion() {
+  hiddenLbl.clear();
+  const meshes = pieces.filter(pc => pc.mesh.visible && pc.op > 0.5 && !(ui.xray && pc.xray < 1)).map(pc => pc.mesh);
+  pieces.forEach(pc => {
+    if (!pc.anchor || !pc.mesh.visible) return;
+    const w = pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v);
+    const dir = w.clone().sub(camera.position), dist = dir.length(); dir.normalize();
+    occRay.set(camera.position, dir); occRay.far = dist - 0.6;
+    const h = occRay.intersectObjects(meshes, false).find(h => !(ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3));
+    if (h && h.object.userData.piece.part !== pc.part) hiddenLbl.add(pc);
+  });
+}
+function updateLabels() {
+  const placed = [], seen = new Set();
+  if (performance.now() - occT > 250) { occT = performance.now(); if (ui.labels) checkOcclusion(); }
+  if (ui.labels) pieces.forEach(pc => {
+    if (!pc.anchor || !pc.mesh.visible || seen.has(pc.part) || hiddenLbl.has(pc) || (ui.isolate && ui.isolate !== pc.part)) return;
+    const p = project(pc.anchor.clone().add(pc.off).addScaledVector(pc.explode, explodeU.v));
+    if (!p.ok) return; seen.add(pc.part); placed.push({ k: pc.part, ax: p.x, ay: p.y });
+  });
+  placed.sort((a, b) => a.ax - b.ax);
+  // labels above the joint, fanned out left to right without overlaps
+  const rowY = [], GAP = 21;
+  placed.forEach(L => { L.y = L.ay - 40; });
+  placed.sort((a, b) => a.y - b.y);
+  let svg = '';
+  const boxes = [];
+  placed.forEach(L => {
+    const el = labelFor(L.k); el.style.display = 'flex';
+    const w = el.offsetWidth || 120;
+    let x = L.ax + 10, y = L.y;
+    for (let tries = 0; tries < 30; tries++) {
+      const hit = boxes.find(b => x < b.x + b.w + 6 && x + w + 6 > b.x && Math.abs(y - b.y) < GAP);
+      if (!hit) break; y -= GAP;
+    }
+    boxes.push({ x, y, w });
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    svg += `<line x1="${L.ax}" y1="${L.ay}" x2="${x}" y2="${y}" stroke="#1f6feb" stroke-width="1" opacity=".7"/><circle cx="${L.ax}" cy="${L.ay}" r="3" fill="#1f6feb" stroke="#fff" stroke-width="1.2"/>`;
+  });
+  leadersEl.innerHTML = svg;
+  labelEls.forEach((el, k) => { if (!seen.has(k)) el.style.display = 'none'; });
+  const list = STEPS[ui.step].dims || [];
+  Object.entries(DIMS).forEach(([k, d]) => {
+    const on = !!(ui.dims && (list.includes(k) || (d.alsoFor && list.includes(d.alsoFor))) && explodeU.v < 0.05);
+    d.line.visible = on;
+    if (!on) { d.el.style.display = 'none'; return; }
+    const p = project(d.mid); d.el.style.display = p.ok ? 'block' : 'none'; d.el.style.left = p.x + 'px'; d.el.style.top = p.y + 'px';
+  });
+}
+
+/* ---------------------------------------------------------------- camera */
+const camAnim = { k: 1, p0: V3(), p1: V3(), t0: V3(), t1: V3() };
+function camFor(name) {
+  const f = G.B / 240;
+  const C = {
+    overview: [[220 * f, 330 * f, 900 * f], [0, 0, 0]],
+    joint: [[160 * f, 150, 520 * f], [40, 0, 0]],
+    end: [[G.C + 120, 120, 360], [G.C + 10, 0, 0]],
+    top: [[0, 1500 * f, 60], [0, 0, 0]],
+    peel: [[300 * f, 900, 2100 * f], [0, 520, 0]],
+    wide: [[260 * f, 420 * f, 1350 * f], [0, 0, 0]],
+  }[name];
+  return C && { p: V3(...C[0]), t: V3(...C[1]) };
+}
+function goCam(name, instant = false) {
+  const c = camFor(name); if (!c) return;
+  if (instant) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); return; }
+  camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.p1.copy(c.p); camAnim.t1.copy(c.t); camAnim.k = 0;
+}
+function runCam(dt) { if (camAnim.k >= 1) return; camAnim.k = Math.min(1, camAnim.k + dt / 1.2); const e = ease(camAnim.k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e); }
+controls.addEventListener('start', () => { camAnim.k = 1; });
+
+/* ---------------------------------------------------------------- UI */
+const sizeSel = $('size');
+Object.entries(SIZES).forEach(([k, s]) => { const o = document.createElement('option'); o.value = k; o.textContent = `${s.label} · ${s.kit}`; sizeSel.appendChild(o); });
+sizeSel.value = ui.size;
+sizeSel.onchange = () => { ui.size = sizeSel.value; build(ui.size); applyState(false); goCam(STEPS[ui.step].cam || 'overview'); refreshPartList(); };
+
+const stepsEl = $('steps');
+STEPS.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = `<span class="n">${i === 0 ? '★' : i}</span><span>${s.t}</span>`; li.onclick = () => setStep(i); stepsEl.appendChild(li); });
+function setStep(i, animate = true) {
+  ui.step = Math.max(0, Math.min(LAST, i)); ui.dstage = 0;
+  [...stepsEl.children].forEach((li, k) => { li.classList.toggle('cur', k === ui.step); li.classList.toggle('done', ui.step > 0 && k > 0 && k < ui.step); });
+  const s = STEPS[ui.step];
+  $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}<span class="pg">${s.pg}</span>`;
+  $('scText').innerHTML = s.text.map(t => `<li>${t}</li>`).join('');
+  $('prev').disabled = ui.step === 0; $('next').textContent = ui.step === LAST ? 'Finish ✓' : ui.step === 0 ? 'Start ›' : 'Next ›';
+  applyState(animate);
+  if (ui.autoCam && animate) goCam(s.cam);
+  refreshPartList(); updateDetachButtons(); if (ui.selected) renderInfo();
+}
+$('next').onclick = () => { stopPlay(); setStep(ui.step === LAST ? 0 : ui.step + 1); };
+$('prev').onclick = () => { stopPlay(); setStep(ui.step - 1); };
+let playTimer = null;
+function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; $('play').textContent = '▶ Play all'; } }
+$('play').onclick = () => {
+  if (playTimer) return stopPlay();
+  $('play').textContent = '■ Stop'; setStep(1);
+  playTimer = setInterval(() => { if (ui.step >= LAST) { stopPlay(); setStep(0); } else setStep(ui.step + 1); }, 3200);
+};
+function updateDetachButtons() {
+  const fin = ui.step === 0;
+  $('btnDetach').classList.toggle('on', fin && ui.dstage > 0);
+  $('btnDetach').disabled = fin && ui.dstage >= DMAX;
+  $('btnAttach').classList.toggle('primary', !(fin && ui.dstage === 0));
+  $('btnAttach').disabled = fin && ui.dstage === 0;
+  $('btnDetach').innerHTML = `⇤<span class="bt"> Take apart</span>${fin && ui.dstage > 0 ? ` (${ui.dstage}/${DMAX})` : ''}`;
+  $('btnAttach').innerHTML = `<span class="bt">Put back </span>⇥`;
+}
+function setStage(n) {
+  stopPlay();
+  if (ui.step !== 0) setStep(0, false);
+  ui.dstage = Math.max(0, Math.min(DMAX, n));
+  applyState(true); updateDetachButtons();
+  if (ui.autoCam) goCam(ui.dstage ? 'peel' : 'overview');
+  const d = DSTAGES[ui.dstage];
+  $('scTitle').innerHTML = `${d.t}<span class="dstage">taken apart ${ui.dstage}/${DMAX}</span>`;
+  $('scText').innerHTML = [...d.text, ui.dstage ? (ui.dstage < DMAX ? 'Press <b>Take apart</b> again for the next layer, or <b>Put back</b> to refit the last one.' : 'Fully taken apart. Press <b>Put back</b> to refit the layers one at a time.') : '']
+    .filter(Boolean).map(t => `<li>${t}</li>`).join('');
+  if (ui.selected) renderInfo();
+}
+$('btnDetach').onclick = () => setStage(ui.step !== 0 ? 1 : ui.dstage + 1);
+$('btnAttach').onclick = () => { if (ui.step !== 0) { setStep(0); return; } setStage(ui.dstage - 1); };
+
+const toggle = (id, key, after) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle('on', ui[key]); after && after(); }; };
+toggle('tgSection', 'section', () => { secU.value = ui.section ? 1 : 0; });
+toggle('tgXray', 'xray'); toggle('tgDims', 'dims'); toggle('tgAutoCam', 'autoCam');
+const syncLabels = () => { $('tgLabels').classList.toggle('on', ui.labels); $('hdrLabels').classList.toggle('on', ui.labels); };
+$('tgLabels').onclick = $('hdrLabels').onclick = () => { ui.labels = !ui.labels; syncLabels(); };
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => goCam(b.dataset.cam));
+$('explode').oninput = e => { explodeU.v = +e.target.value; $('exv').textContent = Math.round(explodeU.v * 100) + '%'; };
+const hlBtn = (id, key) => $(id).onclick = () => {
+  ui.hl = ui.hl === key ? null : key; $('hlCurrent').classList.toggle('on', ui.hl === 'current'); $('hlEarth').classList.toggle('on', ui.hl === 'earth');
+  if (ui.hl && !ui.xray && !ui.section) $('tgXray').click();
+  showPathInfo();
+};
+hlBtn('hlCurrent', 'current'); hlBtn('hlEarth', 'earth');
+$('tgLeft').onclick = () => $('left').classList.toggle('open');
+const isMob = () => innerWidth <= 1100;
+ui.info = !isMob();
+function setInfo(on) {
+  ui.info = on;
+  $('right').classList.toggle('open', on && isMob()); $('right').classList.toggle('closed', !on);
+  document.body.classList.toggle('noinfo', !on); $('tgRight').classList.toggle('on', on);
+}
+$('tgRight').onclick = () => setInfo(!ui.info);
+setInfo(ui.info);
+
+function refreshPartList() {
+  const el = $('partlist'); el.innerHTML = '';
+  Object.entries(GROUPS).forEach(([g, title]) => {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = title; el.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'parts'; el.appendChild(ul);
+    Object.entries(PARTS).filter(([, p]) => p.group === g).forEach(([k, p]) => {
+      const present = pieces.some(pc => pc.part === k && installed(pc, ui.step));
+      const li = document.createElement('li');
+      li.className = (ui.selected === k ? 'sel ' : '') + (present ? '' : 'absent');
+      li.innerHTML = `<input type="checkbox" ${ui.hidden.has(k) ? '' : 'checked'}><span class="sw" style="background:${p.color}"></span><span class="nm">${p.name}</span>`;
+      const cb = li.querySelector('input');
+      cb.onclick = e => { e.stopPropagation(); cb.checked ? ui.hidden.delete(k) : ui.hidden.add(k); };
+      li.onclick = () => select(k);
+      ul.appendChild(li);
+    });
+  });
+}
+$('showAll').onclick = () => { ui.hidden.clear(); ui.isolate = null; refreshPartList(); renderInfo(); };
+
+function renderInfo() {
+  const el = $('info'), k = ui.selected;
+  if (!k) {
+    el.innerHTML = `<h3>How this joint works</h3>
+      <p>A <b>straight-through joint</b> connects two lengths of 11 kV cable and must rebuild every layer of the cable across the gap.</p>
+      <p><b>Conductor:</b> the connector joins the two conductors; aluminium tape smooths it.</p>
+      <p><b>Insulation & field control:</b> the cold-shrink insulating tube rebuilds the insulation. Inside it, a conductive electrode screens the connector and stress-control material spreads the field where each cable screen stops.</p>
+      <p><b>Screen:</b> the copper screen sleeve, clamped by constant force springs, carries the metallic screen across the joint.</p>
+      <p><b>Outer protection:</b> tapes form a mould that is filled with resin, giving a hard, waterproof jacket.</p>
+      <p class="note">Click any part in 3D, or in the parts list, for details.</p>`;
+    return;
+  }
+  const p = PARTS[k];
+  const steps = [...new Set(pieces.filter(pc => pc.part === k).map(pc => pc.onlyAt || pc.inAt))].filter(s => s > 1 && s < 99);
+  const st = STAGE_OF[k];
+  const off = ui.step === 0 && st && ui.dstage >= st;
+  el.innerHTML = `<h3>${p.name}</h3>
+    <div class="meta"><span class="tag">${GROUPS[p.group]}</span></div>
+    <p>${p.desc}</p>
+    <dl><dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
+    ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}<dt>Sheet</dt><dd>${p.page}</dd></dl>
+    <div class="row"><button class="btn" id="iFocus">Zoom to</button><button class="btn ${ui.isolate === k ? 'on' : ''}" id="iIso">Show only this</button><button class="btn" id="iHide">${ui.hidden.has(k) ? 'Show' : 'Hide'}</button><button class="btn" id="iClose" title="Clear selection">✕</button></div>
+    ${st ? `<div class="row" style="margin-top:6px"><button class="btn primary" id="iTake">${off ? '↺ Put it back' : '⇤ Take this layer off'}</button></div>
+      <p class="note">Layers come off from the outside in, so any layers over this one come off first.</p>` : ''}`;
+  el.querySelectorAll('[data-step]').forEach(a => a.onclick = e => { e.preventDefault(); setStep(+a.dataset.step); });
+  $('iFocus').onclick = () => focusPart(k);
+  $('iIso').onclick = () => { ui.isolate = ui.isolate === k ? null : k; renderInfo(); };
+  $('iHide').onclick = () => { ui.hidden.has(k) ? ui.hidden.delete(k) : ui.hidden.add(k); refreshPartList(); renderInfo(); };
+  $('iClose').onclick = () => select(null);
+  if ($('iTake')) $('iTake').onclick = () => setStage(off ? st - 1 : st);
+}
+function showPathInfo() {
+  if (!ui.hl) { renderInfo(); return; }
+  select(null, false);
+  $('info').innerHTML = ui.hl === 'current'
+    ? `<h3>⚡ Current path</h3><p>Load current flows from one <b>conductor</b> through the <b>connector</b> into the other conductor. The <b>aluminium tape</b> over the connector carries no load current; it only smooths the surface.</p><p>A poorly made connector heats up, so follow the connector maker’s jointing practice.</p>`
+    : `<h3>⏚ Screen / earth path</h3><p>Each cable’s <b>copper tape screen</b> is joined to the other by the <b>copper screen sleeve</b>, clamped at each end by a <b>constant force spring</b>. The <b>semi-conductive screen</b> and the tube’s outer jacket keep the electric field inside the insulation.</p><p>This keeps the screen continuous for fault current and keeps the outside of the joint at earth potential.</p>`;
+}
+function select(k, rerender = true) {
+  ui.selected = k;
+  if (k && ui.hl) { ui.hl = null; $('hlCurrent').classList.remove('on'); $('hlEarth').classList.remove('on'); }
+  if (rerender) renderInfo();
+  refreshPartList();
+  if (k && !ui.info) setInfo(true);
+}
+function focusPart(k) {
+  const b = new THREE.Box3(); pieces.filter(pc => pc.part === k && pc.mesh.visible).forEach(pc => b.expandByObject(pc.mesh));
+  if (b.isEmpty()) return;
+  const c = b.getCenter(V3()), r = Math.min(b.getSize(V3()).length() * 0.5, 600);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camAnim.p0.copy(camera.position); camAnim.t0.copy(controls.target); camAnim.t1.copy(c); camAnim.p1.copy(c).addScaledVector(dir, Math.max(150, r * 2.2)); camAnim.k = 0;
+}
+
+/* ---------------------------------------------------------------- picking */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(pieces.filter(pc => pc.mesh.visible && pc.op > 0.5 && !(ui.xray && pc.xray < 1)).map(pc => pc.mesh), false);
+  for (const h of hits) { if (ui.section && h.object.worldToLocal(h.point.clone()).z > 0.3) continue; return h.object.userData.piece; }
+  return null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const pc = pick(e); select(pc ? pc.part : null); });
+let hoverT = 0;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.buttons) { tip.style.display = 'none'; return; }
+  const t = performance.now(); if (t - hoverT < 40) return; hoverT = t;
+  const pc = pick(e);
+  if (pc) { tip.textContent = PARTS[pc.part].name; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; renderer.domElement.style.cursor = 'pointer'; }
+  else { tip.style.display = 'none'; renderer.domElement.style.cursor = ''; }
+});
+renderer.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+/* ---------------------------------------------------------------- go */
+build(ui.size);
+setStep(0, false);
+goCam('overview', true);
+renderInfo();
+$('loading').remove();
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000); last = t; now = t / 1000;
+  runTweens(); runCam(dt); controls.update(); syncPieces(); renderer.render(scene, camera); updateLabels();
+});
+window.__dbg = { ui, setStep, setStage, goCam, explodeU, get pieces() { return pieces; } };
+</script>
+</body>
+</html>
