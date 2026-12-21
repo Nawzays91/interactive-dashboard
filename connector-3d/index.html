@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Cable accessories · 3D models</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e6eaef; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  iframe.off { visibility: hidden; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- One page, three models, each in its own frame.
+     Only the frame on show draws; the others are paused, and each loads the first time it is opened. -->
+<iframe id="connector" title="Screened separable connector, 3D model" class="off"></iframe>
+<iframe id="joint" title="Straight-through joint, 3D model" class="off"></iframe>
+<iframe id="gis" title="GIS plug-in termination, 3D model" class="off"></iframe>
+<script>
+const SRC = { connector: 'connector.html', joint: '../joint-3d/index.html', gis: '../gis-3d/index.html' };
+const TITLE = { connector: 'Screen separable connector 11kV 3C · 3D model', joint: 'Straight through Joint 11kV 1C · 3D model', gis: 'Plug-In Termination 33kV 1C · 3D model' };
+let cur = null;
+function show(m) {
+  if (!SRC[m]) m = 'connector';
+  if (m === cur) return;
+  for (const k in SRC) {
+    const f = document.getElementById(k), on = k === m;
+    if (on && !f.getAttribute('src')) f.src = SRC[k] + '?v=' + Math.floor(Date.now() / 60000); // always the newest version, not a cached copy
+    f.classList.toggle('off', !on);
+    try { f.contentWindow && f.contentWindow.postMessage({ active: on }, '*'); } catch (e) {}
+  }
+  cur = m; document.title = TITLE[m];
+  if (location.hash !== '#' + m) history.replaceState(null, '', '#' + m);
+  document.getElementById(m).focus();
+}
+addEventListener('message', e => { if (e.data && e.data.model) show(e.data.model); });
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
