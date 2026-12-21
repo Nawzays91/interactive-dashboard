@@ -318,10 +318,11 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
         <button class="go" type="button" id="tnbGo">Use this layout</button>
       </div>
       <div class="chips" id="chips">
-        <button class="chip" type="button" data-q="straight1">⚠ Link box 1 missing</button>
-        <button class="chip" type="button" data-q="worst">⚠ Start open + link box 1 missing</button>
-        <button class="chip" type="button" data-q="worst2">⚠ Start open + both link boxes missing</button>
-        <button class="chip" type="button" data-q="solid">⚠ Both link boxes straight</button>
+        <button class="chip" type="button" data-q="straight1">⚠ LB 1.1 not cross-bonded</button>
+        <button class="chip" type="button" data-q="stolen1">⚠ LB 1.1 stolen</button>
+        <button class="chip" type="button" data-q="stolen2">⚠ LB 1.1 and 1.2 stolen</button>
+        <button class="chip" type="button" data-q="worst">⚠ Start stolen + LB 1.1 not cross-bonded</button>
+        <button class="chip" type="button" data-q="solid">⚠ Both LB not cross-bonded</button>
         <button class="chip reset" type="button" data-q="reset">↺ All correct</button>
       </div>
       <div id="routeBox"></div>
@@ -419,9 +420,9 @@ function solve(A, b) {           // complex Gaussian elimination with partial pi
 
 /* ---------- joints ---------- */
 const OPTS = {
-  term:  [["ok","Bonded and earthed (correct)"],["noearth","Bonded, earth lead missing"],["open","Open: not bonded or earthed"]],
-  earth: [["ok","Cross-bonded and earthed, 6+1 (correct)"],["noearth","Cross-bonded and bonded, earth lead missing"],["xbonly","Cross-bonded only, star/earth link removed"],["open","Open: links removed"]],
-  xb:    [["ok","Cross-bonded (correct)"],["straight","Not cross-bonded (straight / missing)"],["open","Links removed (open)"],["earthed","Cross-bonded but also earthed"]]
+  xb:    [["ok"],["straight"],["open"],["earthed"]],
+  earth: [["ok"],["straight"],["open"],["noearth"]],
+  term:  [["ok"],["open"],["noearth"]]
 };
 function layout(s) {
   const minors = [];
@@ -478,9 +479,9 @@ function compute(s, condOverride) {
       if (cd === "ok") earthed.push(jn.ends[0]);
     } else if (jn.type === "earth") {
       // 6+1 link box between major sections: sheaths cross-bonded (transposed) and the star point earthed
-      if (cd !== "open") for (let c=0;c<3;c++) uni(Rend(jn.a,c), Lend(jn.b,(c+1)%3));
-      if (cd === "ok" || cd === "noearth") for (let c=1;c<3;c++) uni(Rend(jn.a,c), Rend(jn.a,0));
-      if (cd === "ok") earthed.push(Rend(jn.a,0));
+      if (cd !== "open") for (let c=0;c<3;c++) uni(Rend(jn.a,c), Lend(jn.b, cd === "straight" ? c : (c+1)%3));
+      if (cd === "ok" || cd === "noearth" || cd === "straight") for (let c=1;c<3;c++) uni(Rend(jn.a,c), Rend(jn.a,0));
+      if (cd === "ok" || cd === "straight") earthed.push(Rend(jn.a,0));
     } else {
       if (cd === "ok" || cd === "earthed") for (let c=0;c<3;c++) uni(Rend(jn.a,c), Lend(jn.b,(c+1)%3));
       if (cd === "straight") for (let c=0;c<3;c++) uni(Rend(jn.a,c), Lend(jn.b,c));
@@ -560,19 +561,20 @@ const vStatus = v => v > state.limit ? "bad" : v > 0.9*state.limit ? "warn" : "o
 const iStatus = i => i > 0.05*state.I ? "bad" : i > 0.02*state.I ? "warn" : "ok";
 let last = null, lastNormal = null;
 
+const STOLEN = ["Link box missing / stolen (vandalism)","Box and links gone, sheaths left open. Under load the open end stays at about one minor section (V<sub>R</sub>+V<sub>Y</sub>), but the SVLs and earth are gone, so fault and surge voltages are no longer limited."];
 const DESC = {
   xb: { ok:["Cross-bonded (correct)","Sheaths swap to the next cable, so the voltages cancel."],
-        straight:["Not cross-bonded / link box missing","Links fitted straight, or a straight joint fitted instead. The voltage keeps climbing."],
-        open:["Links removed / box stolen","Sheaths left open. Under load the open end stays at V<sub>R</sub>+V<sub>Y</sub> (about one minor section), but the SVLs are gone, so fault and surge voltages are no longer limited."],
-        earthed:["Cross-bonded but also earthed","Wrongly connected to earth, so current flows."] },
-  term:{ ok:["Bonded and earthed (correct)","Sheaths joined together and to earth."],
-        noearth:["Earth lead missing","Sheaths joined, but the earth cable is broken, stolen or missing."],
-        open:["Open: not bonded, not earthed","Everything disconnected, so each sheath floats."] }
+        straight:["Not cross-bonded (links straight)","Links fitted straight, or a straight joint fitted instead of a cross-bond joint. The voltage keeps climbing."],
+        open: STOLEN,
+        earthed:["Cross-bonded but also earthed","Earth terminal wrongly connected to the sheaths, so current flows."] },
+  earth:{ ok:["Cross-bonded and earthed (correct)","Sheaths swap to the next cable and are connected to earth."],
+        straight:["Not cross-bonded (links straight)","Links fitted straight but still earthed. Every sheath is at earth here, so the result is the same as correct."],
+        open: STOLEN,
+        noearth:["Earth lead missing / stolen","Still cross-bonded, but the earth cable is broken, stolen or missing, so this point is no longer held at 0 V."] },
+  term:{ ok:["Bonded and earthed (correct)","3 sheaths on the busbar and connected to earth."],
+        open: STOLEN,
+        noearth:["Earth lead missing / stolen","Sheaths still on the busbar, but the earth cable is broken, stolen or missing."] }
 };
-DESC.earth = { ok:["Cross-bonded and earthed (correct)","Link box 6+1: sheaths swap to the next cable and are also connected to earth."],
-  noearth:["Earth lead missing","Sheaths cross-bonded and joined, but the earth cable is broken, stolen or missing."],
-  xbonly:["Cross-bonded only, not earthed","Star/earth links removed: it acts as a plain cross-bond, so the next major section is not reset to 0 V."],
-  open:["Links removed","Sheaths disconnected at this box."] };
 const short = (jn) => jn.type==="xb" ? jn.name.replace("Link box ","LB ") : jn.type==="earth" ? "6+1 X+E" : (jn.x===0 ? "Start 3+1" : "End 3+1");
 
 /* ---------- icons ---------- */
@@ -591,7 +593,7 @@ function icon(type, cond) {
     const cross = P("M3 4 L37 11", R) + P("M3 11 L37 18", Y) + P("M3 18 L37 4", B);
     if (cond==="ok") g = cross + P("M20 18 V24 M11 24 H29 M14 29 H26 M17 34 H23", K, 2.5);
     if (cond==="noearth") g = cross + P("M20 18 V24 M11 24 H29 M14 29 H26 M17 34 H23", "var(--text-secondary)", 2.5) + P("M9 38 L31 20", X, 3);
-    if (cond==="xbonly") g = cross + P("M14 26 L26 38 M26 26 L14 38", X, 2.5);
+    if (cond==="straight") g = P("M3 4 H37", R) + P("M3 11 H37", Y) + P("M3 18 H37", B) + P("M20 18 V24 M11 24 H29 M14 29 H26 M17 34 H23", K, 2.5) + P("M31 25 L37 31 M37 25 L31 31", X, 2.5);
     if (cond==="open") g = P("M3 8 H14 M26 8 H37", R) + P("M3 18 H14 M26 18 H37", Y) + P("M3 28 H14 M26 28 H37", B);
   } else {
     if (cond==="ok") g = bus + ground(10);
@@ -759,8 +761,9 @@ document.querySelectorAll("[data-q]").forEach(btn => btn.onclick = () => {
   const first = joints[0], lb1 = joints.find(j=>j.type==="xb"), lb2 = lb1 && joints.filter(j=>j.type==="xb" && j.sec===lb1.sec)[1];
   state.cond = {};
   if (q==="straight1" && lb1) state.cond[lb1.id] = "straight";
+  if (q==="stolen1" && lb1) state.cond[lb1.id] = "open";
+  if (q==="stolen2" && lb1) { state.cond[lb1.id] = "open"; if (lb2) state.cond[lb2.id] = "open"; }
   if (q==="worst") { state.cond[first.id] = "open"; if (lb1) state.cond[lb1.id] = "straight"; }
-  if (q==="worst2") { state.cond[first.id] = "open"; if (lb1) state.cond[lb1.id] = "straight"; if (lb2) state.cond[lb2.id] = "straight"; }
   if (q==="solid") { if (lb1) state.cond[lb1.id] = "straight"; if (lb2) state.cond[lb2.id] = "straight"; }
   render();
 });
@@ -904,7 +907,7 @@ function drawChart(r, lim) {
 }
 
 /* ---------- help, CSV, theme ---------- */
-$("condGuide").innerHTML = [["xb","ok"],["xb","straight"],["xb","open"],["xb","earthed"],["earth","ok"],["earth","xbonly"],["term","noearth"],["term","open"]].map(([t,c]) =>
+$("condGuide").innerHTML = [["xb","ok"],["xb","straight"],["xb","open"],["xb","earthed"],["earth","ok"],["earth","noearth"],["term","noearth"],["term","open"]].map(([t,c]) =>
   `<div class="cbox">${icon(t,c)}<div><b>${DESC[t][c][0]}</b><span>${DESC[t][c][1]}</span></div></div>`).join("");
 $("csvBtn").onclick = () => {
   if (!last) return; const s = state;
