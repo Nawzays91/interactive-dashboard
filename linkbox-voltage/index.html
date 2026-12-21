@@ -562,7 +562,7 @@ let last = null, lastNormal = null;
 const DESC = {
   xb: { ok:["Cross-bonded (correct)","Sheaths swap to the next cable, so the voltages cancel."],
         straight:["Not cross-bonded / link box missing","Links fitted straight, or a straight joint fitted instead. The voltage keeps climbing."],
-        open:["Links removed","Sheaths disconnected at this box."],
+        open:["Links removed / box stolen","Sheaths left open. Under load the open end stays at V<sub>R</sub>+V<sub>Y</sub> (about one minor section), but the SVLs are gone, so fault and surge voltages are no longer limited."],
         earthed:["Cross-bonded but also earthed","Wrongly connected to earth, so current flows."] },
   term:{ ok:["Bonded and earthed (correct)","Sheaths joined together and to earth."],
         noearth:["Earth lead missing","Sheaths joined, but the earth cable is broken, stolen or missing."],
