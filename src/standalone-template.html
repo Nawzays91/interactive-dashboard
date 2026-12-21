@@ -161,6 +161,13 @@ button.bar:hover{background:var(--soft)}
 .bar.on .bl{font-weight:700}
 .bn{font-size:14px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .bp{font-size:13px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar.wa{grid-template-columns:minmax(90px,30%) 1fr 2.6em 2.6em 3.6em 4.4em}
+.bar.wc{grid-template-columns:minmax(90px,34%) 1fr 2.6em 2.8em 4.6em}
+.ba{font-size:13px;text-align:right;color:var(--muted);font-style:italic;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .chg{justify-self:end;font-size:11px;padding:1px 6px}
+.bar.bh{padding-block:0 2px}
+.bar.bh span{font-size:11px;font-weight:600;color:var(--muted);font-style:normal;line-height:1.15;text-align:right;white-space:normal}
+@media (max-width:560px){.bar.wa{grid-template-columns:minmax(72px,28%) 1fr 2.4em 3.4em 4.2em}.bar.wc{grid-template-columns:minmax(80px,32%) 1fr 2.4em 4.2em}.bar.wa .bp,.bar.wc .bp{display:none}}
 .empty{font-size:14px;color:var(--muted);margin:0}
 .tip{position:absolute;pointer-events:none;background:var(--top);color:var(--top-ink);border-radius:8px;padding:7px 10px;font-size:13px;z-index:20;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .tip span{display:block;color:#b5aca2}

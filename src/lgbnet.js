@@ -187,12 +187,38 @@ function syncMenu(k, opts) {
   btn.classList.toggle('has', vals.length > 0);
 }
 
+// ---------- change vs last year and annualised part year, for the bar charts ----------
+const dayOfY = (d) => (Date.parse(d) - Date.parse(`${d.slice(0, 4)}-01-01`)) / 864e5 + 1;
+function yoyChip(now, before, label) {
+  if (!before) return now ? Object.assign(mk('span', 'chg up', 'new'), { title: `None in ${label}` }) : null;
+  const c = ((now - before) / before) * 100, flat = Math.abs(c) < 0.5;
+  const e = mk('span', 'chg ' + (flat ? 'flat' : c > 0 ? 'up' : 'down'), `${flat ? '■' : c > 0 ? '▲' : '▼'} ${Math.abs(c).toFixed(c !== 0 && Math.abs(c) < 10 ? 1 : 0)}%`);
+  e.title = `${fmt.format(now)} vs ${fmt.format(before)} in ${label}`;
+  return e;
+}
+// Adds to each item: chip (change vs the same period of the year before) and, for a part year, ann (so far x days in year / days elapsed).
+function withYoY(list, key, P, prevRows) {
+  if (!P.prev && !(P.id !== 'all' && P.end.slice(5) !== '12-31')) return list;
+  const partial = P.id !== 'all' && P.end.slice(5) !== '12-31';
+  const y = P.id.slice(0, 4), f = partial ? dayOfY(`${y}-12-31`) / dayOfY(P.end) : 1;
+  const pm = new Map(); for (const r of prevRows || []) pm.set(r[key], (pm.get(r[key]) || 0) + 1);
+  const label = P.prev ? P.prev.label : '';
+  const out = list.map((o) => ({ ...o, ...(partial ? { ann: Math.round(o.n * f) } : {}), ...(P.prev ? { chip: yoyChip(o.n, pm.get(o.v) || 0, label) } : {}) }));
+  out.head = { n: partial ? `${y} so far` : y, ann: 'Annualised', chg: P.prev ? `vs ${label.replace(/^same period of /, '')}` : '' };
+  return out;
+}
+
 // ---------- bars ----------
 function bars(host, list, key, sub) {
   host.replaceChildren();
   if (!list.length) { host.append(mk('p', 'empty', 'No breakdowns match these filters.')); return; }
   const max = list[0].n, sel = key ? G[key] : new Set();
   const tip = tooltip(host);
+  if (list.head) {  // column headings when the bars carry an annualised figure or a change
+    const h = mk('div', 'bar bh' + (list[0].ann != null ? ' wa' : ' wc'));
+    h.append(mk('span'), mk('span'), mk('span', 'bn', list.head.n), mk('span', 'bp', '%'), ...(list[0].ann != null ? [mk('span', 'ba', list.head.ann)] : []), mk('span', 'bc', list.head.chg));
+    host.insertBefore(h, tip.node);
+  }
   for (const r of list) {
     const on = sel.has(r.v);
     const b = mk(key ? 'button' : 'div', 'bar' + (sel.size && !on ? ' dim' : '') + (on ? ' on' : ''));
@@ -202,7 +228,8 @@ function bars(host, list, key, sub) {
     const t = mk('span', 'track'), f = mk('span', 'fill');
     f.style.width = (100 * r.n) / max + '%'; t.append(f);
     b.append(l, t, mk('span', 'bn', compact.format(r.n)), mk('span', 'bp', r.pct + '%'));
-    if (r.chip) { b.classList.add('wc'); b.append(r.chip); }
+    if (r.ann != null) { b.classList.add('wa'); b.append(mk('span', 'ba', '≈ ' + compact.format(r.ann))); }
+    if (r.chip !== undefined) { b.classList.add(r.ann != null ? 'wa' : 'wc'); b.append(r.chip || mk('span')); }
     b.addEventListener('pointermove', (ev) => tip.show(ev, [r.label || r.v, `${fmt.format(r.n)} breakdowns · ${r.pct}%`]));
     b.addEventListener('pointerleave', () => tip.hide());
     host.insertBefore(b, tip.node);
@@ -793,12 +820,16 @@ function draw() {
   const stateList = counts(inP.filter((r) => match(r, 's')), 's');
   drawMap(stateList);
   stateTable(ROWS.filter((r) => match(r, 's')));
-  bars($('g-c-e'), counts(inP.filter((r) => match(r, 'e')), 'e').slice(0, 10), 'e');
-  bars($('g-c-c'), counts(inP.filter((r) => match(r, 'c')), 'c').slice(0, 10), 'c');
-  bars($('g-c-i'), counts(inP.filter((r) => match(r, 'i')), 'i'), 'i');
-  bars($('g-c-kv'), counts(inP.filter((r) => match(r, 'kv')), 'kv').map((r) => ({ ...r, label: kvLabel(r.v) })), 'kv');
+  const inPrev = P.prev ? ROWS.filter((r) => inRange(r, P.prev)) : null;
+  const yoy = (k, list) => withYoY(list, k, P, inPrev && inPrev.filter((r) => match(r, k)));
+  bars($('g-c-e'), yoy('e', counts(inP.filter((r) => match(r, 'e')), 'e').slice(0, 10)), 'e');
+  bars($('g-c-c'), yoy('c', counts(inP.filter((r) => match(r, 'c')), 'c').slice(0, 10)), 'c');
+  bars($('g-c-i'), yoy('i', counts(inP.filter((r) => match(r, 'i')), 'i')), 'i');
+  bars($('g-c-kv'), yoy('kv', counts(inP.filter((r) => match(r, 'kv')), 'kv').map((r) => ({ ...r, label: kvLabel(r.v) }))), 'kv');
   const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
-  bars($('g-c-st'), counts(inP.filter((r) => match(r, 'st')), 'st').slice(0, 10), 'st', (v) => stateOf.get(v));
+  bars($('g-c-st'), yoy('st', counts(inP.filter((r) => match(r, 'st')), 'st').slice(0, 10)), 'st', (v) => stateOf.get(v));
+  const pt = P.id !== 'all' && P.end.slice(5) !== '12-31';
+  document.querySelectorAll('.g-yoy-note').forEach((e) => { e.textContent = !P.prev && !pt ? '' : `${P.prev ? `▲ red = more than the ${P.prev.label}, ▼ green = fewer.` : ''}${pt ? ` ≈ annualised = so far × ${dayOfY(P.id + '-12-31')}/${dayOfY(P.end)} days (an estimate).` : ''}`; });
   stateSummary(rows, P);
   repeated(rows, P);
   records(rows);
