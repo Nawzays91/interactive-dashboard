@@ -309,7 +309,7 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
       </div>
       <div class="tnb">
         <h4>📏 Quick start: build the route from its length (TNB practice)</h4>
-        <div class="hint" style="margin-top:0">Drums are joined in pairs with a straight joint (no link box), so each minor section is up to 2 drums. Every 3 minor sections make one major section. Longer than 6 drums: the pattern repeats.</div>
+        <div class="hint" style="margin-top:0">Drums are joined in pairs with a straight joint (no link box), so each minor section is up to 2 drums. Every 3 minor sections make one major section. Longer than 6 drums: the pattern repeats. Between major sections the builder uses a 6+1 cross-bond and earth link box; the route ends use 3+1 earthing link boxes.</div>
         <div class="row2">
           <div><label for="tnbLen">Route length</label><div class="stepper"><input type="number" id="tnbLen" inputmode="decimal" min="1" value="2500"><span class="u">m</span></div></div>
           <div><label for="tnbDrum">Drum length (L)</label><div class="stepper"><input type="number" id="tnbDrum" inputmode="decimal" min="1" value="500"><span class="u">m</span></div></div>
@@ -351,6 +351,7 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
         <summary>📘 Help: cross-bonding, faults and the method</summary>
         <h3>What is cross-bonding?</h3>
         <p>The load current induces a voltage along each cable's metal sheath, and it grows with current and length. Cross-bonding splits a <b>major section</b> into 3 equal <b>minor sections</b> and swaps the sheaths at each link box, so the sheath runs beside R, then Y, then B. The three voltages then cancel at the earthed end and almost no current flows.</p>
+        <p>Link boxes used: a <b>6-way cross-bond link box</b> inside each major section, a <b>6+1 cross-bond and earth link box</b> between major sections (sheaths still swapped, star point earthed, so the route is cross-bonded continuously), and a <b>3+1 earthing link box</b> at each end of the route.</p>
         <svg viewBox="0 0 720 150" aria-hidden="true">
           <g font-size="12" fill="currentColor"><text x="20" y="20">Earthed</text><text x="640" y="20">Earthed</text><text x="220" y="20" text-anchor="middle">Link box 1</text><text x="460" y="20" text-anchor="middle">Link box 2</text>
           <text x="120" y="142" text-anchor="middle" fill="var(--text-secondary)">V_R</text><text x="340" y="142" text-anchor="middle" fill="var(--text-secondary)">V_R + V_Y</text><text x="570" y="142" text-anchor="middle" fill="var(--text-secondary)">V_R + V_Y + V_B ≈ 0</text></g>
@@ -418,7 +419,7 @@ function solve(A, b) {           // complex Gaussian elimination with partial pi
 /* ---------- joints ---------- */
 const OPTS = {
   term:  [["ok","Bonded and earthed (correct)"],["noearth","Bonded, earth lead missing"],["open","Open: not bonded or earthed"]],
-  earth: [["ok","Bonded and earthed (correct)"],["noearth","Bonded, earth lead missing"],["open","Open: not bonded or earthed"]],
+  earth: [["ok","Cross-bonded and earthed, 6+1 (correct)"],["noearth","Cross-bonded and bonded, earth lead missing"],["xbonly","Cross-bonded only, star/earth link removed"],["open","Open: links removed"]],
   xb:    [["ok","Cross-bonded (correct)"],["straight","Not cross-bonded (straight / missing)"],["open","Links removed (open)"],["earthed","Cross-bonded but also earthed"]]
 };
 function layout(s) {
@@ -431,7 +432,7 @@ function layout(s) {
     if (k < minors.length-1) {
       const n = minors[k+1];
       if (n.sec === m.sec) { lbCount[m.sec] = (lbCount[m.sec]||0)+1; joints.push({type:"xb", a:k, b:k+1, x, name:`Link box ${m.sec+1}.${lbCount[m.sec]}`, sec:m.sec}); }
-      else joints.push({type:"earth", a:k, b:k+1, x, name:`Earthing link box ${m.sec+1}/${n.sec+1}`, sec:m.sec});
+      else joints.push({type:"earth", a:k, b:k+1, x, name:`Cross-bond & earth link box ${m.sec+1}/${n.sec+1}`, sec:m.sec});
     }
   });
   joints.push({type:"term", a:minors.length-1, b:null, x, name:"End of route", sec: minors.length ? minors[minors.length-1].sec : 0});
@@ -475,7 +476,9 @@ function compute(s, condOverride) {
       if (cd !== "open") { for (let i=1;i<3;i++) uni(jn.ends[i], jn.ends[0]); }
       if (cd === "ok") earthed.push(jn.ends[0]);
     } else if (jn.type === "earth") {
-      if (cd !== "open") { for (let c=0;c<3;c++) uni(Rend(jn.a,c), Lend(jn.b,c)); for (let c=1;c<3;c++) uni(Rend(jn.a,c), Rend(jn.a,0)); }
+      // 6+1 link box between major sections: sheaths cross-bonded (transposed) and the star point earthed
+      if (cd !== "open") for (let c=0;c<3;c++) uni(Rend(jn.a,c), Lend(jn.b,(c+1)%3));
+      if (cd === "ok" || cd === "noearth") for (let c=1;c<3;c++) uni(Rend(jn.a,c), Rend(jn.a,0));
       if (cd === "ok") earthed.push(Rend(jn.a,0));
     } else {
       if (cd === "ok" || cd === "earthed") for (let c=0;c<3;c++) uni(Rend(jn.a,c), Lend(jn.b,(c+1)%3));
@@ -565,8 +568,11 @@ const DESC = {
         noearth:["Earth lead missing","Sheaths joined, but the earth cable is broken, stolen or missing."],
         open:["Open: not bonded, not earthed","Everything disconnected, so each sheath floats."] }
 };
-DESC.earth = DESC.term;
-const short = (jn) => jn.type==="xb" ? jn.name.replace("Link box ","LB ") : jn.type==="earth" ? "Earth" : (jn.x===0 ? "Start" : "End");
+DESC.earth = { ok:["Cross-bonded and earthed (correct)","6+1 link box: sheaths swap to the next cable and the star point is earthed."],
+  noearth:["Earth lead missing","Sheaths cross-bonded and joined, but the earth cable is broken, stolen or missing."],
+  xbonly:["Cross-bonded only, not earthed","Star/earth links removed: it acts as a plain cross-bond, so the next major section is not reset to 0 V."],
+  open:["Links removed","Sheaths disconnected at this box."] };
+const short = (jn) => jn.type==="xb" ? jn.name.replace("Link box ","LB ") : jn.type==="earth" ? "6+1 X+E" : (jn.x===0 ? "Start" : "End");
 
 /* ---------- icons ---------- */
 const P = (d, col, w=3) => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -580,6 +586,12 @@ function icon(type, cond) {
     if (cond==="straight") g = P("M3 8 H37", R) + P("M3 18 H37", Y) + P("M3 28 H37", B) + P("M30 30 L36 36 M36 30 L30 36", X, 2.5);
     if (cond==="open") g = P("M3 8 H14 M26 8 H37", R) + P("M3 18 H14 M26 18 H37", Y) + P("M3 28 H14 M26 28 H37", B);
     if (cond==="earthed") g += P("M20 18 V30 M14 30 H26 M16 34 H24 M18 38 H22", X, 2.5);
+  } else if (type === "earth") {
+    const cross = P("M3 4 L37 11", R) + P("M3 11 L37 18", Y) + P("M3 18 L37 4", B);
+    if (cond==="ok") g = cross + P("M20 18 V24 M11 24 H29 M14 29 H26 M17 34 H23", K, 2.5);
+    if (cond==="noearth") g = cross + P("M20 18 V24 M11 24 H29 M14 29 H26 M17 34 H23", "var(--text-secondary)", 2.5) + P("M9 38 L31 20", X, 3);
+    if (cond==="xbonly") g = cross + P("M14 26 L26 38 M26 26 L14 38", X, 2.5);
+    if (cond==="open") g = P("M3 8 H14 M26 8 H37", R) + P("M3 18 H14 M26 18 H37", Y) + P("M3 28 H14 M26 28 H37", B);
   } else {
     if (cond==="ok") g = bus + ground(10);
     if (cond==="noearth") g = bus + P("M20 10 V15 M11 15 H29 M14 20 H26 M17 25 H23", "var(--text-secondary)", 2.5) + P("M8 34 L32 4", X, 3);
@@ -690,7 +702,9 @@ function tnbShow() {
   const xb = st.reduce((a,c)=>a+Math.max(0,c-1),0), sj = t.n - t.minors.length;
   const desc = t.secs.map((s,i) => `Major ${i+1}: ${s.filter(v=>v>0).map(v=>fmt(v,0)).join(" + ")} m${s.filter(v=>v>0).length===1?" <b>(solid bonded, both ends earthed)</b>":s.filter(v=>v>0).length===2?" <b>(only 2 minors: does not fully cancel)</b>":""}`).join("<br>");
   const xbMinors = t.secs.filter(s => s.filter(v=>v>0).length > 1).flat(), longest = Math.max(0, ...xbMinors);
-  $("tnbOut").innerHTML = `<span class="rule">≤ ${t.n}L</span> · ${t.n} drum${t.n>1?"s":""}, ${sj} straight joint${sj===1?"":"s"}, ${xb} cross-bond link box${xb===1?"":"es"}<br>${desc}<br>${longest>0 ? `Longest cross-bonded minor ${fmt(longest,0)} m × ${fmt(E*1000)} V/km ≈ <b>${fmt(E*longest)} V</b> ${E*longest > state.limit ? "✕ over" : "✓ within"} the ${fmt(state.limit,0)} V limit` : `Solid bonded: no standing voltage, but sheath current flows (see the result above).`}`;
+  const lastN = t.secs[t.secs.length-1].filter(v=>v>0).length, nm = Math.ceil(t.minors.length/3)*3, eq = len/nm;
+  const tip = t.minors.length > 1 && lastN < 3 ? `<br>💡 Tip: ${nm} equal minor sections of ${fmt(eq,0)} m would give ${nm/3} full major section${nm>3?"s":""} that cancel, with no residual voltage (${fmt(E*eq)} V per minor).` : "";
+  $("tnbOut").innerHTML = `<span class="rule">≤ ${t.n}L</span> · ${t.n} drum${t.n>1?"s":""}, ${sj} straight joint${sj===1?"":"s"}, ${xb} cross-bond link box${xb===1?"":"es"} (6-way)${t.secs.length>1?`, ${t.secs.length-1} cross-bond &amp; earth link box${t.secs.length>2?"es":""} (6+1)`:""}, 2 earthing link boxes (3+1) at the ends<br>${desc}<br>${longest>0 ? `Longest cross-bonded minor ${fmt(longest,0)} m × ${fmt(E*1000)} V/km ≈ <b>${fmt(E*longest)} V</b> ${E*longest > state.limit ? "✕ over" : "✓ within"} the ${fmt(state.limit,0)} V limit` : `Solid bonded: no standing voltage, but sheath current flows (see the result above).`}${tip}`;
   return t;
 }
 $("tnbLen").oninput = tnbShow; $("tnbDrum").oninput = tnbShow;
@@ -722,7 +736,7 @@ let sheetJ = null;
 function openSheet(jid) {
   const jn = last.joints.find(j => j.id===jid); if (!jn) return; sheetJ = jid;
   $("sheetTitle").textContent = jn.name;
-  $("sheetSub").textContent = `${{xb:"Cross-bonding link box", earth:"Earthing link box", term:"Earthing link box at the route end"}[jn.type]} at ${fmt(jn.x,0)} m. Choose how it is actually connected:`;
+  $("sheetSub").textContent = `${{xb:"Cross-bonding link box (6-way)", earth:"Cross-bond and earth link box (6+1) between major sections", term:"Earthing link box at the route end (3+1)"}[jn.type]} at ${fmt(jn.x,0)} m. Choose how it is actually connected:`;
   const opts = OPTS[jn.type].map(([v]) => {
     const c = {...state.cond}; if (v==="ok") delete c[jid]; else c[jid] = v;
     const rr = compute(state, c), mv = Math.max(...rr.joints.map(j=>j.v)), mi = Math.max(...rr.joints.map(j=>j.i));
@@ -889,7 +903,7 @@ function drawChart(r, lim) {
 }
 
 /* ---------- help, CSV, theme ---------- */
-$("condGuide").innerHTML = [["xb","straight"],["xb","open"],["xb","earthed"],["term","noearth"],["term","open"],["xb","ok"]].map(([t,c]) =>
+$("condGuide").innerHTML = [["xb","ok"],["xb","straight"],["xb","open"],["xb","earthed"],["earth","ok"],["earth","xbonly"],["term","noearth"],["term","open"]].map(([t,c]) =>
   `<div class="cbox">${icon(t,c)}<div><b>${DESC[t][c][0]}</b><span>${DESC[t][c][1]}</span></div></div>`).join("");
 $("csvBtn").onclick = () => {
   if (!last) return; const s = state;
