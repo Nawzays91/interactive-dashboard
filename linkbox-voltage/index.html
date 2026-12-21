@@ -109,6 +109,13 @@ details.more { margin-top: 14px; border-top: 1px solid var(--border); padding-to
 details.more summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-secondary); }
 
 /* route */
+.tnb { border: 1px solid var(--border); background: var(--surface-2); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.tnb h4 { margin: 0 0 4px; font-size: 14.5px; }
+.tnb .row2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+.tnb .row2 > div { min-width: 0; } .tnb label { font-size: 12.5px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+.tnb .go { margin-top: 10px; width: 100%; border: 0; border-radius: 12px; padding: 11px; font-size: 15px; font-weight: 700; background: var(--accent); color: #fff; cursor: pointer; }
+.tnb .out { margin-top: 8px; font-size: 13px; line-height: 1.45; }
+.tnb .rule { font-weight: 700; color: var(--accent); }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: thin; }
 .chip { flex: none; border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
 .chip:hover { background: var(--surface-2); }
@@ -299,6 +306,16 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
         <span><i class="dot" style="background:var(--zone-warn)"></i>Near limit</span>
         <span><i class="dot" style="background:var(--zone-bad)"></i>Over limit</span>
         <span><i class="sw" style="background:var(--series-1)"></i>R</span><span><i class="sw" style="background:var(--series-2)"></i>Y</span><span><i class="sw" style="background:var(--series-3)"></i>B</span>
+      </div>
+      <div class="tnb">
+        <h4>📏 Quick start: build the route from its length (TNB practice)</h4>
+        <div class="hint" style="margin-top:0">Drums are joined in pairs with a straight joint (no link box), so each minor section is up to 2 drums. Every 3 minor sections make one major section. Longer than 6 drums: the pattern repeats.</div>
+        <div class="row2">
+          <div><label for="tnbLen">Route length</label><div class="stepper"><input type="number" id="tnbLen" inputmode="decimal" min="1" value="2500"><span class="u">m</span></div></div>
+          <div><label for="tnbDrum">Drum length (L)</label><div class="stepper"><input type="number" id="tnbDrum" inputmode="decimal" min="1" value="500"><span class="u">m</span></div></div>
+        </div>
+        <div class="out" id="tnbOut"></div>
+        <button class="go" type="button" id="tnbGo">Use this layout</button>
       </div>
       <div class="chips" id="chips">
         <button class="chip" type="button" data-q="straight1">⚠ Link box 1 missing</button>
@@ -656,6 +673,29 @@ function buildRoute() {
 }
 $("addSec").onclick = () => { state.secs.push([500,500,500]); state.cond = {}; buildRoute(); render(); };
 
+
+/* ---------- TNB layout from route length ---------- */
+function tnbLayout(len, drum) {
+  const n = Math.max(1, Math.ceil(len/drum - 1e-9));
+  const drums = Array.from({length:n}, (_,k) => k < n-1 ? drum : +(len - (n-1)*drum).toFixed(1));
+  const minors = []; for (let k = 0; k < n; k += 2) minors.push(drums[k] + (drums[k+1] || 0));
+  const secs = []; for (let k = 0; k < minors.length; k += 3) { const s = minors.slice(k, k+3); while (s.length < 3) s.push(0); secs.push(s); }
+  return { n, drums, minors, secs };
+}
+function tnbShow() {
+  const len = +$("tnbLen").value, drum = +$("tnbDrum").value;
+  if (!(len > 0 && drum > 0)) { $("tnbOut").textContent = "Enter a route length and drum length."; return null; }
+  const t = tnbLayout(len, drum), E = Math.max(...compute({...state, cond:{}}).E.map(cabs));
+  const st = t.secs.map(s => s.filter(v=>v>0).length);
+  const xb = st.reduce((a,c)=>a+Math.max(0,c-1),0), sj = t.n - t.minors.length;
+  const desc = t.secs.map((s,i) => `Major ${i+1}: ${s.filter(v=>v>0).map(v=>fmt(v,0)).join(" + ")} m${s.filter(v=>v>0).length===1?" <b>(solid bonded, both ends earthed)</b>":s.filter(v=>v>0).length===2?" <b>(only 2 minors: does not fully cancel)</b>":""}`).join("<br>");
+  const xbMinors = t.secs.filter(s => s.filter(v=>v>0).length > 1).flat(), longest = Math.max(0, ...xbMinors);
+  $("tnbOut").innerHTML = `<span class="rule">≤ ${t.n}L</span> · ${t.n} drum${t.n>1?"s":""}, ${sj} straight joint${sj===1?"":"s"}, ${xb} cross-bond link box${xb===1?"":"es"}<br>${desc}<br>${longest>0 ? `Longest cross-bonded minor ${fmt(longest,0)} m × ${fmt(E*1000)} V/km ≈ <b>${fmt(E*longest)} V</b> ${E*longest > state.limit ? "✕ over" : "✓ within"} the ${fmt(state.limit,0)} V limit` : `Solid bonded: no standing voltage, but sheath current flows (see the result above).`}`;
+  return t;
+}
+$("tnbLen").oninput = tnbShow; $("tnbDrum").oninput = tnbShow;
+$("tnbGo").onclick = () => { const t = tnbShow(); if (!t) return; state.secs = t.secs; state.cond = {}; buildRoute(); render(); $("routeBox").scrollIntoView({behavior:"smooth", block:"start"}); };
+
 function drawRoute(r) {
   state.secs.forEach((L,i) => {
     const box = $("route"+i); if (!box) return;
@@ -743,7 +783,7 @@ function render() {
   const worstJ = r.joints.reduce((a,b) => b.v > a.v ? b : a), worstN = rn.joints.reduce((a,b) => b.v > a.v ? b : a);
   const worstI = r.joints.reduce((a,b) => b.i > a.i ? b : a);
   const faults = r.joints.filter(j => j.cond !== "ok");
-  const Em = r.E.map(cabs), vkm = Math.max(...Em)*1000, maxLen = lim/Math.max(...Em), longest = Math.max(...s.secs.flat());
+  const Em = r.E.map(cabs), vkm = Math.max(...Em)*1000, maxLen = lim/Math.max(...Em), longest = Math.max(0, ...s.secs.filter(L => L.filter(v=>v>0).length > 1).flat());
   const vs = vStatus(worstJ.v), is = iStatus(worstI.i);
   const leftovers = r.joints.filter(j => j.earthed && j.res > 5);
   const overall = vs==="bad" || is==="bad" ? "bad" : (vs==="warn" || is==="warn" || leftovers.length || faults.length || r.floating.length) ? "warn" : "ok";
@@ -758,10 +798,15 @@ function render() {
   const pts = [];
   if (faults.length) pts.push(`With every link box correct it would be ${fmt(worstN.v)} V. The faults add <b>${fmt(worstJ.v - worstN.v)} V</b>.`);
   if (is!=="ok") pts.push(`<b>${fmt(worstI.i,0)} A</b> flows in the sheaths (${fmt(100*worstI.i/s.I,0)}% of the load), which heats the cable and lowers its rating.`);
-  leftovers.forEach(j => pts.push(`At ${j.name}, ${fmt(j.res)} V does not cancel${faults.length ? "" : ". Make the minor sections more equal"}.`));
+const nMin = s.secs.map(L => L.filter(v=>v>0).length), allThree = nMin.every(n => n===0 || n===3);
+  const soloEnd = j => r.minors.some(m => nMin[m.sec]===1 && Math.abs(m.x0 + m.l - j.x) < 0.01);
+  leftovers.filter(j => !soloEnd(j)).forEach(j => pts.push(`At ${j.name}, <b>${fmt(j.res)} V</b> residual voltage does not cancel${faults.length || !allThree ? "" : ". Make the minor sections more equal"}. It pushes current round the sheaths.`));
   if (longest > maxLen) pts.push(`A minor section is ${fmt(longest,0)} m. At ${fmt(vkm)} V/km, keep minor sections under <b>${fmt(maxLen,0)} m</b>.`);
   if (r.floating.length) pts.push(`Part of the sheath has no earth at all and floats. On site it can be higher than shown.`);
-  s.secs.forEach((L,i) => { const n = L.filter(v=>v>0).length; if (n>0 && n<3) pts.push(`Major section ${i+1} has only ${n} minor section${n>1?"s":""}, so its voltages cannot cancel.`); });
+  nMin.forEach((n,i) => {
+    if (n===1) pts.push(`Major section ${i+1} is one minor section earthed at both ends (solid bonded, TNB practice up to 2 drums): no standing voltage, but sheath current flows.`);
+    if (n===2) pts.push(`Major section ${i+1} has 2 minor sections and one cross-bond (TNB practice for 3 to 4 drums): the voltages only partly cancel.`);
+  });
   $("points").innerHTML = pts.map(p=>`<li><span>${p}</span></li>`).join("");
   $("faultbar").classList.toggle("on", faults.length>0);
   $("faultTxt").textContent = `⚠ ${faults.length} fault${faults.length>1?"s":""}: ` + faults.map(j => `${short(j)} ${DESC[j.type][j.cond][0].toLowerCase()}`).join(", ");
@@ -771,11 +816,12 @@ function render() {
   $("sKm").innerHTML = `${fmt(vkm)}<small>V/km</small>`;
   $("sKmD").textContent = s.form==="trefoil" ? "Same on all 3 cables" : `Middle cable ${fmt(Em[1]*1000)}`;
   $("sLen").innerHTML = `${fmt(maxLen,0)}<small>m</small>`;
-  $("sLenD").innerHTML = longest > maxLen ? `<b style="color:var(--critical)">Yours: ${fmt(longest,0)} m</b>` : `Yours: ${fmt(longest,0)} m ✓`;
+  $("sLenD").innerHTML = longest > maxLen ? `<b style="color:var(--critical)">Yours: ${fmt(longest,0)} m</b>` : (longest ? `Yours: ${fmt(longest,0)} m ✓` : "Solid bonded");
 
   drawRoute(r);
   drawChart(r, lim);
   drawTable(r, rn);
+  tnbShow();
 }
 
 function drawTable(r, rn) {
