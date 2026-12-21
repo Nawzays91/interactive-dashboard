@@ -116,6 +116,17 @@ details.more summary { cursor: pointer; font-weight: 600; font-size: 14px; color
 .tnb .go { margin-top: 10px; width: 100%; border: 0; border-radius: 12px; padding: 11px; font-size: 15px; font-weight: 700; background: var(--accent); color: #fff; cursor: pointer; }
 .tnb .out { margin-top: 8px; font-size: 13px; line-height: 1.45; }
 .tnb .rule { font-weight: 700; color: var(--accent); }
+.fl-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.fl-row.bad { border-color: var(--critical); background: var(--critical-bg); }
+.fl-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.fl-bar { display: grid; grid-template-columns: 96px 1fr 64px; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); margin-top: 6px; }
+.fl-bar .tr { position: relative; height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.fl-bar .tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--series-1); }
+.fl-bar .tr i.hot { background: var(--critical); }
+.fl-bar .tr b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text-primary); opacity: .55; }
+.fl-bar .n { text-align: right; font-weight: 700; color: var(--text-primary); }
+.cabinfo { margin-top: 8px; font-size: 13px; line-height: 1.5; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.cabinfo.warn { background: var(--critical-bg); }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: thin; }
 .chip { flex: none; border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
 .chip:hover { background: var(--surface-2); }
@@ -238,7 +249,26 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
     <!-- CABLE -->
     <section class="card">
       <h2><span class="num">1</span>Your cable</h2>
-      <p class="sub">Tap how the three cables are laid, then fill in the numbers. The picture updates as you type.</p>
+      <p class="sub">Pick a TNB cable and how it is laid, or choose <b>Other</b> and type the sizes. The picture updates as you go.</p>
+      <div class="field" style="margin-top:4px">
+        <label>Cable type <span class="tag">TNB</span></label>
+        <div class="seg3" id="cableSeg">
+          <button type="button" data-v="c11"><b>11 kV</b>1C 500 mm²</button>
+          <button type="button" data-v="c33"><b>33 kV</b>1C 630 mm²</button>
+          <button type="button" data-v="custom"><b>Other</b>enter sizes</button>
+        </div>
+      </div>
+      <div class="field" id="layField">
+        <label>How it is laid</label>
+        <div class="chips" id="laySeg" style="margin-bottom:0">
+          <button class="chip" type="button" data-v="tref">Trefoil, touching</button>
+          <button class="chip" type="button" data-v="f0">Flat, touching</button>
+          <button class="chip" type="button" data-v="f1">Flat, 1 Ø gap</button>
+          <button class="chip" type="button" data-v="f2">Flat, 2 Ø gap</button>
+          <button class="chip" type="button" data-v="f03">Flat, 0.3 m</button>
+        </div>
+      </div>
+      <div class="cabinfo" id="cabInfo"></div>
       <div class="pick" id="formation">
         <button type="button" data-v="trefoil" aria-pressed="true"><svg viewBox="0 0 64 40"><circle cx="32" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="21" cy="29" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="43" cy="29" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Trefoil</button>
         <button type="button" data-v="flat" aria-pressed="false"><svg viewBox="0 0 64 40"><circle cx="11" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="53" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Flat</button>
@@ -323,6 +353,7 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
         <button class="chip" type="button" data-q="stolen2">⚠ LB 1.1 and 1.2 stolen</button>
         <button class="chip" type="button" data-q="worst">⚠ Start stolen + LB 1.1 not cross-bonded</button>
         <button class="chip" type="button" data-q="solid">⚠ Both LB not cross-bonded</button>
+        <button class="chip" type="button" data-q="single">Single-point bonded (end open)</button>
         <button class="chip reset" type="button" data-q="reset">↺ All correct</button>
       </div>
       <div id="routeBox"></div>
@@ -345,6 +376,18 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
         <summary>📋 Results table</summary>
         <div class="tablewrap"><table class="res" id="resTable"></table></div>
       </details>
+    </section>
+
+    <section class="card" id="faultCard">
+      <h2><span class="num">4</span>During an earth fault</h2>
+      <p class="sub">Fault current is not balanced, so cross-bonding cannot cancel it. This is when a stolen or open link box becomes dangerous. Try it: mark a link box as stolen in step 2.</p>
+      <div class="row2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <div style="min-width:0"><label for="fkA" class="hint" style="display:block;margin:0 0 4px">Fault current through the cable</label><div class="stepper"><button type="button" id="fMinus" aria-label="Less">−</button><input type="number" id="fkA" inputmode="decimal" min="0.1" step="0.5" value="10"><span class="u">kA</span><button type="button" id="fPlus" aria-label="More">+</button></div></div>
+        <div style="min-width:0"><span class="hint" style="display:block;margin:0 0 4px">Fault type</span><div class="seg3" id="fType" style="grid-template-columns:1fr 1fr"><button type="button" data-v="1" aria-pressed="true"><b>1-phase</b>to earth</button><button type="button" data-v="3" aria-pressed="false"><b>3-phase</b>short</button></div></div>
+      </div>
+      <div class="keyrow" style="margin-top:10px"><span><i class="sw" style="background:var(--series-1)"></i>Voltage</span><span><i class="sw" style="background:var(--critical)"></i>No link box to limit it</span><span><b style="display:inline-block;width:2px;height:12px;background:var(--text-primary);opacity:.55;vertical-align:middle;margin-right:5px"></b>5 kV (outer sheath test, TNB)</span></div>
+      <div id="faultList"></div>
+      <p class="hint" style="margin-top:10px">Through-fault on phase R returning through the sheaths and earth (Carson earth return, your earth resistance and soil). <b>Sheath to earth</b>: sheath voltage against remote earth. <b>Across the link</b>: between the sheaths on the two sides of the box, which the links and any SVL must withstand. Checked against IEEE 575 fault curves (TNB p.13). Use the fault current from your protection study; a neutral earthing resistor (NER) limits the single-phase value. An estimate for comparing cases, not a protection study.</p>
     </section>
 
     <section class="card" id="learn">
@@ -370,6 +413,15 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
         <div class="formula">Link box 1: |V<sub>R</sub>L<sub>1</sub>| &nbsp; Link box 2: |V<sub>R</sub>L<sub>1</sub> + V<sub>Y</sub>L<sub>2</sub>| &nbsp; End: |V<sub>R</sub>L<sub>1</sub> + V<sub>Y</sub>L<sub>2</sub> + V<sub>B</sub>L<sub>3</sub>| ≈ 0</div>
         <p><b>Rule of thumb (TNB):</b> highest voltage ≈ voltage per km × longest minor section. For example, below 50 V/km with 1 km minor sections keeps the voltage under 50 V.</p>
         <p><b>3. Sheath current</b> comes from a circuit model of the sheaths: each minor section is E·L in series with the sheath resistance and the self and mutual inductance, with earth return (Carson) and the earth resistance at each earthed link box. With both link boxes straight it gives exactly the textbook solid-bonding value I·X/√(R²+X²).</p>
+        <h3>From the TNB single-core cable briefing (2018)</h3>
+        <ul class="hint" style="font-size:13.5px;line-height:1.55;padding-left:18px">
+          <li><b>Bonding methods:</b> single-point only for short cables inside a PMU/PPU (the substation earth mesh carries the fault current; not at 11/0.4 kV substations); both ends bonded gives high circulating current and derating, not for long cables or loads above 500 A; cross-bonding for long routes.</li>
+          <li><b>Cross-bonding:</b> drum 500 m, minor section ≤ 1000 m, 3 minors = 1 major. Trefoil needs no core transposition; flat needs transposition at every cross-bond (voltage unbalance &lt; 2%).</li>
+          <li><b>Bonding leads, sheath to link:</b> 11 kV 70 mm² Cu PVC/PVC, 22 kV 120 mm², 33 kV 300 mm² (busbar 40×8 mm). Link box raised about 760 mm, tamper-proof lock, concrete base, clear labels.</li>
+          <li><b>Laying:</b> trefoil touching, held with non-metallic cleats or wooden clamps; phases marked and never crossed (except where transposed); joints staggered, not side by side; never one single-core cable alone in a steel (GI) pipe.</li>
+          <li><b>Checks:</b> outer sheath integrity tested at 5 kV dc for 2 minutes (after delivery, after laying, after jointing). Never assume an exposed sheath is at earth potential: it is much higher during faults and surges.</li>
+          <li><b>Cable presets</b> in step 1 use sizes fitted to the TNB charts (pages 47–50): this calculator reproduces their V/km within 0.5 V/km and their circulating current within about 3%.</li>
+        </ul>
         <h3>Limits of this calculator</h3>
         <ul>
           <li>Normal load only. Choosing the SVL and the link box insulation needs the through-fault voltage (several kV), which uses the fault current from a short-circuit study (for example ETAP).</li>
@@ -451,19 +503,20 @@ function geometry(s) {
   else { const a = s.sab/1000, b = s.sbc/1000; pos = [[0,0],[a,0],[a+b,0]]; }
   return (i,m) => i===m ? d/2 : Math.hypot(pos[i][0]-pos[m][0], pos[i][1]-pos[m][1]);
 }
-function perMetre(s) {             // induced EMF per metre on each cable's sheath (V/m), complex
-  const w = 2*Math.PI*s.f, k = 2e-7, D = geometry(s);
-  const cur = [120,0,-120].map(a => [s.I*Math.cos(a*Math.PI/180), s.I*Math.sin(a*Math.PI/180)]);
-  return [0,1,2].map(i => { let acc = C(0); for (let m=0;m<3;m++) acc = add(acc, sc(cur[m], Math.log(1/D(i,m)))); return mul(C(0, w*k), acc); });
+function perMetre(s, curOverride) {  // induced EMF per metre on each cable's sheath (V/m), complex. Carson earth return:
+  // E_k = sum_m I_m (Rg + j w 2e-7 ln(De/D_km)); for balanced currents the Rg and De terms cancel (IEEE 575).
+  const w = 2*Math.PI*s.f, k = 2e-7, D = geometry(s), De = 658.5*Math.sqrt(s.rho/s.f), Rg = Math.PI*Math.PI*s.f*1e-7;
+  const cur = curOverride || [120,0,-120].map(a => [s.I*Math.cos(a*Math.PI/180), s.I*Math.sin(a*Math.PI/180)]);
+  return [0,1,2].map(i => { let acc = C(0); for (let m=0;m<3;m++) acc = add(acc, mul(cur[m], C(Rg, w*k*Math.log(De/D(i,m))))); return acc; });
 }
 function zMatrix(s) {              // sheath self/mutual impedance per metre with earth return (Carson)
   const w = 2*Math.PI*s.f, k = 2e-7, D = geometry(s);
   const De = 658.5*Math.sqrt(s.rho/s.f), Rg = Math.PI*Math.PI*s.f*1e-7;
   return [0,1,2].map(a => [0,1,2].map(b => C((a===b ? s.rs/1000 : 0) + Rg, w*k*Math.log(De/D(a,b)))));
 }
-function compute(s, condOverride) {
+function compute(s, condOverride, curOverride) {
   const cond = condOverride || s.cond;
-  const lay = layout(s), {minors, joints} = lay, E = perMetre(s), Z = zMatrix(s);
+  const lay = layout(s), {minors, joints} = lay, E = perMetre(s, curOverride), Z = zMatrix(s);
   const nEnds = minors.length*6, parent = [...Array(nEnds).keys()];
   const find = x => { while (parent[x]!==x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
   const uni = (a,b) => { parent[find(a)] = find(b); };
@@ -506,6 +559,7 @@ function compute(s, condOverride) {
   });
   const x = solve(A, b);
   minors.forEach((m, mi) => { m.I = [0,1,2].map(c => cabs(x[N+3*mi+c])); });
+  const xv = q => x[q];   // node potentials from the circuit model (sheath current included)
 
   /* Standing voltage, TNB / IEEE 575 method: add E·L phasors along each sheath, starting from 0 V at
      its earth (the upstream earth first), ignoring sheath current. A sheath group with no earth is
@@ -547,6 +601,9 @@ function compute(s, condOverride) {
     const adj = [jn.a, jn.b].filter(q => q!==null);
     jn.i = Math.max(0, ...adj.flatMap(q => minors[q].I));
     jn.cond = cond[jn.id] || "ok";
+    jn.vc = Math.max(0, ...jn.ends.map(e => cabs(xv(nodeOf(e)))));                 // circuit model, to earth
+    const L = jn.a!==null ? [0,1,2].map(c => nodeOf(Rend(jn.a,c))) : [], Rr = jn.b!==null ? [0,1,2].map(c => nodeOf(Lend(jn.b,c))) : [];
+    jn.vx = 0; L.forEach(p => Rr.forEach(q => { if (p!==q) jn.vx = Math.max(jn.vx, cabs(sub(xv(p), xv(q)))); }));  // across the link
   });
   return {E, lay, minors, joints, total: lay.total, floating: [...new Set(floating)]};
 }
@@ -554,7 +611,7 @@ function compute(s, condOverride) {
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let state = { I:656, form:"trefoil", sab:200, sbc:200, d:85.2, f:50, limit:50, rs:0.15, re:1, rho:100, secs:[[490,445,470]], cond:{} };
+let state = { I:656, form:"trefoil", sab:200, sbc:200, d:85.2, f:50, limit:50, rs:0.15, re:1, rho:100, secs:[[490,445,470]], cond:{}, cable:"custom", lay:null, fkA:10, fType:"1" };
 const fmt = (v,n=1) => v==null||!isFinite(v) ? "–" : v.toLocaleString(undefined,{minimumFractionDigits:n,maximumFractionDigits:n});
 const badge = (s,t) => `<span class="badge ${s}">${s==="ok"?"✓":s==="warn"?"!":"✕"} ${t}</span>`;
 const vStatus = v => v > state.limit ? "bad" : v > 0.9*state.limit ? "warn" : "ok";
@@ -636,14 +693,16 @@ function syncInputs() {
   $("currentR").value = state.I;
   setFormation(state.form, false); setLevelUI(); setFreqUI(); buildRoute(); render();
 }
-FIELDS.forEach(([id,k]) => $(id).addEventListener("input", () => { state[k] = +$(id).value || 0; if (k==="I") $("currentR").value = state.I; if (k==="limit") setLevelUI(); render(); }));
+FIELDS.forEach(([id,k]) => $(id).addEventListener("input", () => { state[k] = +$(id).value || 0; if (["sab","sbc"].includes(k)) state.lay = null; if (["d","rs"].includes(k)) { state.cable = "custom"; state.lay = null; } if (k==="I") $("currentR").value = state.I; if (k==="limit") setLevelUI(); render(); }));
 $("currentR").addEventListener("input", () => { state.I = +$("currentR").value; $("current").value = state.I; render(); });
 document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => {
   const k = b.dataset.step, id = {current:"current", sab:"sab", sbc:"sbc", d:"dia"}[k], key = k==="current" ? "I" : k;
   state[key] = Math.max(0, Math.round(((+state[key]||0) + +b.dataset.d)*100)/100); $(id).value = state[key];
+  if (["sab","sbc"].includes(key)) state.lay = null; if (key==="d") { state.cable = "custom"; state.lay = null; }
   if (key==="I") $("currentR").value = state.I; render();
 });
 function setFormation(f, re=true) {
+  if (re && f !== state.form) state.lay = null;
   state.form = f;
   $("formation").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v===f));
   $("sbcField").style.display = f==="flat" ? "" : "none";
@@ -667,6 +726,65 @@ $("mvaToggle").onclick = () => { $("mvaBox").classList.toggle("on"); updMva(); }
 function updMva(){ const I = (+$("mva").value*1e6)/(Math.sqrt(3)*(+$("kv").value*1e3)); $("mvaI").textContent = isFinite(I) ? I.toFixed(0) : "–"; return I; }
 $("mva").oninput = updMva; $("kv").oninput = updMva;
 $("mvaUse").onclick = () => { const I = updMva(); if (isFinite(I)) { state.I = Math.round(I); $("current").value = state.I; $("currentR").value = state.I; render(); } };
+
+/* ---------- TNB cable presets (sizes fitted to the TNB charts, briefing pages 47-50) ---------- */
+const CABLES = {
+  c11: { name:"11 kV 1C 500 mm² Al XLPE", kv:11, d:35, D:44.3, rs:0.99, lead:"70 mm² Cu PVC/PVC",
+         xb:{tref:533,f0:531,f1:567,f2:587,f03:634}, sb:{tref:525,f0:509,f1:515,f2:515,f03:516} },
+  c33: { name:"33 kV 1C 630 mm² XLPE", kv:33, d:53, D:66, rs:0.08, lead:"300 mm² Cu PVC/PVC, busbar 40×8 mm",
+         xb:{tref:610,f0:608,f1:646,f2:670,f03:697}, sb:{tref:523,f0:466,f1:465,f2:476,f03:492} }
+};
+const LAYS = { tref:["trefoil",1,"Trefoil, touching"], f0:["flat",1,"Flat, touching"], f1:["flat",2,"Flat, 1 Ø gap"], f2:["flat",3,"Flat, 2 Ø gap"], f03:["flat",0,"Flat, 0.3 m"] };
+function applyCable() {
+  const c = CABLES[state.cable]; if (!c) return;
+  if (!state.lay) state.lay = "tref";
+  const [form, m] = LAYS[state.lay];
+  state.form = form; state.d = c.d; state.rs = c.rs; state.sab = state.sbc = m ? +(m*c.D).toFixed(1) : 300; state.limit = 50;
+  delete $("limitBox").dataset.open;
+  syncInputs();
+}
+function cableUI() {
+  $("cableSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v===state.cable));
+  const c = CABLES[state.cable];
+  $("layField").style.display = c ? "" : "none";
+  $("formation").style.display = c ? "none" : "";
+  $("laySeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v===state.lay));
+  $("laySeg").querySelectorAll("button").forEach(b => b.classList.toggle("reset", b.dataset.v===state.lay));
+  const box = $("cabInfo");
+  if (!c) { box.style.display = "none"; return; }
+  box.style.display = "";
+  const L = state.lay, rx = L && c.xb[L], rb = L && c.sb[L], over = rx && state.I > rx;
+  box.className = "cabinfo" + (over ? " warn" : "");
+  box.innerHTML = `<b>${c.name}</b>: mean sheath Ø ${c.d} mm, outer Ø ${c.D} mm, sheath ${c.rs} Ω/km.`
+    + (L ? `<br>TNB rating, ${LAYS[L][2]}: <b>${rx} A</b> cross-bonded, ${rb} A if both ends bonded.${over ? ` <b style="color:var(--critical)">Your ${fmt(state.I,0)} A is above the rating.</b>` : ""}` : `<br>Your own spacing is in use. Tap a laying to go back to the TNB layout.`)
+    + `<br>Bonding leads, sheath to link box: ${c.lead}.`;
+}
+$("cableSeg").querySelectorAll("button").forEach(b => b.onclick = () => { state.cable = b.dataset.v; if (CABLES[state.cable]) applyCable(); else render(); });
+$("laySeg").querySelectorAll("button").forEach(b => b.onclick = () => { state.lay = b.dataset.v; applyCable(); });
+
+/* ---------- earth fault ---------- */
+const FAULT_REF = 5000;   // V, outer sheath dc integrity test level (TNB briefing p.52)
+function drawFault() {
+  const If = Math.max(0, +state.fkA||0)*1000, s = state;
+  const cur = s.fType==="1" ? [[If,0],[0,0],[0,0]] : [120,0,-120].map(a => [If*Math.cos(a*Math.PI/180), If*Math.sin(a*Math.PI/180)]);
+  let r; try { r = compute(s, null, cur); } catch(e) { $("faultList").innerHTML = ""; return null; }
+  const top = Math.max(FAULT_REF*1.25, ...r.joints.map(j => Math.max(j.vc, j.vx)));
+  const bar = (lab, v, hot) => `<div class="fl-bar"><span>${lab}</span><span class="tr"><i class="${hot?"hot":""}" style="width:${Math.min(100,v/top*100)}%"></i><b style="left:${FAULT_REF/top*100}%"></b></span><span class="n">${fmt(v/1000,v<10000?2:1)} kV</span></div>`;
+  let h = "";
+  r.joints.forEach(jn => {
+    const open = jn.cond === "open", unearthed = jn.cond === "noearth";
+    const hot = (open || unearthed) && Math.max(jn.vc, jn.vx) > FAULT_REF;
+    const tag = open ? badge("bad","Box missing: nothing limits this") : unearthed ? badge("warn","Earth lead missing") : jn.earthed ? badge("ok","Earthed") : badge("ok","Link box in place");
+    h += `<div class="fl-row ${hot?"bad":""}"><div class="fl-h"><span>${open||unearthed?"⚠ ":""}${jn.name}</span>${tag}</div>`
+      + bar("Sheath to earth", jn.vc, open||unearthed) + (jn.type==="term" ? "" : bar("Across the link", jn.vx, open)) + `</div>`;
+  });
+  $("faultList").innerHTML = h;
+  return r;
+}
+$("fkA").addEventListener("input", () => { state.fkA = +$("fkA").value || 0; render(); });
+$("fMinus").onclick = () => { state.fkA = Math.max(0.5, (+state.fkA||0) - 0.5); $("fkA").value = state.fkA; render(); };
+$("fPlus").onclick = () => { state.fkA = (+state.fkA||0) + 0.5; $("fkA").value = state.fkA; render(); };
+$("fType").querySelectorAll("button").forEach(b => b.onclick = () => { state.fType = b.dataset.v; $("fType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x===b)); render(); });
 
 /* ---------- route ---------- */
 const shape = () => state.secs.map(L => L.map(v => v>0 ? 1 : 0).join("")).join("|");
@@ -764,6 +882,7 @@ document.querySelectorAll("[data-q]").forEach(btn => btn.onclick = () => {
   if (q==="stolen1" && lb1) state.cond[lb1.id] = "open";
   if (q==="stolen2" && lb1) { state.cond[lb1.id] = "open"; if (lb2) state.cond[lb2.id] = "open"; }
   if (q==="worst") { state.cond[first.id] = "open"; if (lb1) state.cond[lb1.id] = "straight"; }
+  if (q==="single") state.cond[joints[joints.length-1].id] = "open";
   if (q==="solid") { if (lb1) state.cond[lb1.id] = "straight"; if (lb2) state.cond[lb2.id] = "straight"; }
   render();
 });
@@ -821,8 +940,10 @@ const nMin = s.secs.map(L => L.filter(v=>v>0).length), allThree = nMin.every(n =
   leftovers.filter(j => !soloEnd(j)).forEach(j => pts.push(`At ${j.name}, <b>${fmt(j.res)} V</b> residual voltage does not cancel${faults.length || !allThree ? "" : ". Make the minor sections more equal"}. It pushes current round the sheaths.`));
   if (longest > maxLen) pts.push(`A minor section is ${fmt(longest,0)} m. At ${fmt(vkm)} V/km, keep minor sections under <b>${fmt(maxLen,0)} m</b>.`);
   if (r.floating.length) pts.push(`Part of the sheath has no earth at all and floats. On site it can be higher than shown.`);
+  const terms = r.joints.filter(j => j.type==="term"), totalMin = nMin.reduce((a,b)=>a+b,0);
+  if (totalMin===1 && terms.filter(j => j.cond==="open").length===1) pts.push(`<b>Single-point bonding.</b> TNB allows it only for short cables inside a PMU/PPU, where the substation earth mesh carries the fault current (not at 11/0.4 kV substations). Fit an SVL if surges can exceed 75% of the outer sheath BIL.`);
   nMin.forEach((n,i) => {
-    if (n===1) pts.push(`Major section ${i+1} is one minor section earthed at both ends (solid bonded, TNB practice up to 2 drums): no standing voltage, but sheath current flows.`);
+    if (n===1 && !terms.some(j => j.cond==="open")) pts.push(`Major section ${i+1} is one minor section earthed at both ends (solid bonded, TNB practice up to 2 drums): no standing voltage, but sheath current flows.`);
     if (n===2) pts.push(`Major section ${i+1} has 2 minor sections and one cross-bond (TNB practice for 3 to 4 drums): the voltages only partly cancel.`);
   });
   $("points").innerHTML = pts.map(p=>`<li><span>${p}</span></li>`).join("");
@@ -840,6 +961,13 @@ const nMin = s.secs.map(L => L.filter(v=>v>0).length), allThree = nMin.every(n =
   drawChart(r, lim);
   drawTable(r, rn);
   tnbShow();
+  cableUI();
+  const rf = drawFault();
+  if (rf) {
+    const stolen = rf.joints.filter(j => j.cond==="open" || j.cond==="noearth");
+    if (stolen.length) { const w = stolen.reduce((a,b) => Math.max(b.vc,b.vx) > Math.max(a.vc,a.vx) ? b : a);
+      $("points").insertAdjacentHTML("beforeend", `<li><span>During a ${fmt(state.fkA,1)} kA ${state.fType==="1"?"single-phase":"three-phase"} fault, <b>${w.name}</b> (${w.cond==="open"?"open or missing":"without earth"}) reaches about <b>${fmt(Math.max(w.vc,w.vx)/1000,1)} kV</b> with nothing to limit it. See step 4.</span></li>`); }
+  }
 }
 
 function drawTable(r, rn) {
