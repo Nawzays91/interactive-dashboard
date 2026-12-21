@@ -309,7 +309,7 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
       </div>
       <div class="tnb">
         <h4>📏 Quick start: build the route from its length (TNB practice)</h4>
-        <div class="hint" style="margin-top:0">Drums are joined in pairs with a straight joint (no link box), so each minor section is up to 2 drums. Every 3 minor sections make one major section. Longer than 6 drums: the pattern repeats. Between major sections the builder uses a 6+1 cross-bond and earth link box; the route ends use 3+1 earthing link boxes.</div>
+        <div class="hint" style="margin-top:0">Drums are joined in pairs with a straight joint (no link box), so each minor section is up to 2 drums. Every 3 minor sections make one major section. Longer than 6 drums: the pattern repeats. Cross-bonding is done in a 6+1 link box (earthed as well between major sections); the route ends use 3+1 termination link boxes.</div>
         <div class="row2">
           <div><label for="tnbLen">Route length</label><div class="stepper"><input type="number" id="tnbLen" inputmode="decimal" min="1" value="2500"><span class="u">m</span></div></div>
           <div><label for="tnbDrum">Drum length (L)</label><div class="stepper"><input type="number" id="tnbDrum" inputmode="decimal" min="1" value="500"><span class="u">m</span></div></div>
@@ -351,7 +351,8 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
         <summary>📘 Help: cross-bonding, faults and the method</summary>
         <h3>What is cross-bonding?</h3>
         <p>The load current induces a voltage along each cable's metal sheath, and it grows with current and length. Cross-bonding splits a <b>major section</b> into 3 equal <b>minor sections</b> and swaps the sheaths at each link box, so the sheath runs beside R, then Y, then B. The three voltages then cancel at the earthed end and almost no current flows.</p>
-        <p>Link boxes used: a <b>6-way cross-bond link box</b> inside each major section, a <b>6+1 cross-bond and earth link box</b> between major sections (sheaths still swapped, star point earthed, so the route is cross-bonded continuously), and a <b>3+1 earthing link box</b> at each end of the route.</p>
+        <p><b>TNB link boxes (11 and 22 kV).</b> Cross-bonding is made in a <b>link box 6+1</b>: 6 terminals for the sheaths of both sides, links that swap R→Y→B, and 1 earth terminal. Inside a major section the earth terminal is not connected to the sheaths; between major sections the same 6+1 box is <b>cross-bonded and earthed</b>, so the route stays cross-bonded continuously. Each route end has a <b>termination link box 3+1</b>: the 3 sheaths on one busbar and 1 earth.</p>
+        <p>Bonding leads from sheath to link: <b>70 mm² Cu PVC/PVC</b> for 11 kV, <b>120 mm² Cu PVC/PVC</b> for 22 kV. Busbar and links 25 × 6 mm (≈120 mm²).</p>
         <svg viewBox="0 0 720 150" aria-hidden="true">
           <g font-size="12" fill="currentColor"><text x="20" y="20">Earthed</text><text x="640" y="20">Earthed</text><text x="220" y="20" text-anchor="middle">Link box 1</text><text x="460" y="20" text-anchor="middle">Link box 2</text>
           <text x="120" y="142" text-anchor="middle" fill="var(--text-secondary)">V_R</text><text x="340" y="142" text-anchor="middle" fill="var(--text-secondary)">V_R + V_Y</text><text x="570" y="142" text-anchor="middle" fill="var(--text-secondary)">V_R + V_Y + V_B ≈ 0</text></g>
@@ -568,11 +569,11 @@ const DESC = {
         noearth:["Earth lead missing","Sheaths joined, but the earth cable is broken, stolen or missing."],
         open:["Open: not bonded, not earthed","Everything disconnected, so each sheath floats."] }
 };
-DESC.earth = { ok:["Cross-bonded and earthed (correct)","6+1 link box: sheaths swap to the next cable and the star point is earthed."],
+DESC.earth = { ok:["Cross-bonded and earthed (correct)","Link box 6+1: sheaths swap to the next cable and are also connected to earth."],
   noearth:["Earth lead missing","Sheaths cross-bonded and joined, but the earth cable is broken, stolen or missing."],
   xbonly:["Cross-bonded only, not earthed","Star/earth links removed: it acts as a plain cross-bond, so the next major section is not reset to 0 V."],
   open:["Links removed","Sheaths disconnected at this box."] };
-const short = (jn) => jn.type==="xb" ? jn.name.replace("Link box ","LB ") : jn.type==="earth" ? "6+1 X+E" : (jn.x===0 ? "Start" : "End");
+const short = (jn) => jn.type==="xb" ? jn.name.replace("Link box ","LB ") : jn.type==="earth" ? "6+1 X+E" : (jn.x===0 ? "Start 3+1" : "End 3+1");
 
 /* ---------- icons ---------- */
 const P = (d, col, w=3) => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -704,7 +705,7 @@ function tnbShow() {
   const xbMinors = t.secs.filter(s => s.filter(v=>v>0).length > 1).flat(), longest = Math.max(0, ...xbMinors);
   const lastN = t.secs[t.secs.length-1].filter(v=>v>0).length, nm = Math.ceil(t.minors.length/3)*3, eq = len/nm;
   const tip = t.minors.length > 1 && lastN < 3 ? `<br>💡 Tip: ${nm} equal minor sections of ${fmt(eq,0)} m would give ${nm/3} full major section${nm>3?"s":""} that cancel, with no residual voltage (${fmt(E*eq)} V per minor).` : "";
-  $("tnbOut").innerHTML = `<span class="rule">≤ ${t.n}L</span> · ${t.n} drum${t.n>1?"s":""}, ${sj} straight joint${sj===1?"":"s"}, ${xb} cross-bond link box${xb===1?"":"es"} (6-way)${t.secs.length>1?`, ${t.secs.length-1} cross-bond &amp; earth link box${t.secs.length>2?"es":""} (6+1)`:""}, 2 earthing link boxes (3+1) at the ends<br>${desc}<br>${longest>0 ? `Longest cross-bonded minor ${fmt(longest,0)} m × ${fmt(E*1000)} V/km ≈ <b>${fmt(E*longest)} V</b> ${E*longest > state.limit ? "✕ over" : "✓ within"} the ${fmt(state.limit,0)} V limit` : `Solid bonded: no standing voltage, but sheath current flows (see the result above).`}${tip}`;
+  $("tnbOut").innerHTML = `<span class="rule">≤ ${t.n}L</span> · ${t.n} drum${t.n>1?"s":""}, ${sj} straight joint${sj===1?"":"s"}, ${xb+t.secs.length-1} link box${xb+t.secs.length-1===1?"":"es"} 6+1 (${xb} cross-bond${t.secs.length>1?`, ${t.secs.length-1} cross-bonded and earthed`:""}), 2 termination link boxes 3+1 at the ends<br>${desc}<br>${longest>0 ? `Longest cross-bonded minor ${fmt(longest,0)} m × ${fmt(E*1000)} V/km ≈ <b>${fmt(E*longest)} V</b> ${E*longest > state.limit ? "✕ over" : "✓ within"} the ${fmt(state.limit,0)} V limit` : `Solid bonded: no standing voltage, but sheath current flows (see the result above).`}${tip}`;
   return t;
 }
 $("tnbLen").oninput = tnbShow; $("tnbDrum").oninput = tnbShow;
@@ -736,7 +737,7 @@ let sheetJ = null;
 function openSheet(jid) {
   const jn = last.joints.find(j => j.id===jid); if (!jn) return; sheetJ = jid;
   $("sheetTitle").textContent = jn.name;
-  $("sheetSub").textContent = `${{xb:"Cross-bonding link box (6-way)", earth:"Cross-bond and earth link box (6+1) between major sections", term:"Earthing link box at the route end (3+1)"}[jn.type]} at ${fmt(jn.x,0)} m. Choose how it is actually connected:`;
+  $("sheetSub").textContent = `${{xb:"Link box 6+1, cross-bonding (earth terminal not connected to the sheaths)", earth:"Link box 6+1 between major sections, cross-bonded and earthed", term:"Termination link box 3+1 at the route end (3 sheaths on a busbar + earth)"}[jn.type]} at ${fmt(jn.x,0)} m. Choose how it is actually connected:`;
   const opts = OPTS[jn.type].map(([v]) => {
     const c = {...state.cond}; if (v==="ok") delete c[jid]; else c[jid] = v;
     const rr = compute(state, c), mv = Math.max(...rr.joints.map(j=>j.v)), mi = Math.max(...rr.joints.map(j=>j.i));
