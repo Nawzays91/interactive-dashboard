@@ -72,8 +72,9 @@ table.sec input { padding: 5px 6px; }
 .rm:hover { color: var(--critical); }
 details.adv summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-@media (max-width: 1150px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+@media (max-width: 1250px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
 .tile .k { color: var(--text-secondary); font-size: 13px; }
 .tile .v { font-size: 28px; font-weight: 650; letter-spacing: -.01em; margin-top: 2px; }
@@ -105,7 +106,7 @@ table.res th { color: var(--text-secondary); font-weight: 600; font-size: 12.5px
 table.res th:nth-child(-n+3), table.res td:nth-child(-n+3) { text-align: left; }
 table.res tr.sechead td { background: var(--surface-2); font-weight: 600; text-align: left; font-size: 13px; }
 table.res tr.fault td { background: var(--fault-row); }
-table.res select { width: 100%; min-width: 170px; max-width: 290px; padding: 5px 6px; font-size: 13px; }
+table.res select { width: 100%; min-width: 225px; max-width: 290px; padding: 5px 6px; font-size: 13px; }
 table.res td:nth-child(2) { white-space: normal; }
 table.res tr.fault select { border-color: var(--critical); }
 .jn { font-weight: 600; }
@@ -202,9 +203,13 @@ table.guide th { color: var(--text-secondary); font-size: 12.5px; }
     <section class="card">
       <h2><span class="step">3</span>Design limit</h2>
       <div class="field">
-        <label for="limit">Maximum allowed standing voltage</label>
+        <label for="level">Network</label>
+        <select id="level"><option value="50">Distribution: limit 50 V (TNB)</option><option value="65">Transmission: limit 65 V (TNB)</option><option value="custom">Other limit</option></select>
+      </div>
+      <div class="field">
+        <label for="limit">Maximum standing voltage</label>
         <div class="inrow"><input type="number" id="limit" min="1" step="1"><span class="unit">V</span></div>
-        <div class="hint">65 V is a common design figure. Check the limit in your utility's specification.</div>
+        <div class="hint">TNB: above 50 V at the metal screen counts as dangerous (TNB Electrical Safety Handbook). Design limits are 50 V for distribution and 65 V for transmission.</div>
       </div>
       <details class="adv">
         <summary>Sheath and earth data (for sheath current)</summary>
@@ -229,10 +234,11 @@ table.guide th { color: var(--text-secondary); font-size: 12.5px; }
     <div id="verdict" class="verdict"></div>
 
     <div class="tiles">
-      <div class="tile"><div class="k">Highest sheath voltage to earth</div><div class="v" id="tMax">–</div><div class="d" id="tMaxD"></div></div>
-      <div class="tile"><div class="k">Same route with every link box correct</div><div class="v" id="tNorm">–</div><div class="d" id="tNormD"></div></div>
+      <div class="tile"><div class="k">Highest standing voltage</div><div class="v" id="tMax">–</div><div class="d" id="tMaxD"></div></div>
+      <div class="tile"><div class="k">Same route, every link box correct</div><div class="v" id="tNorm">–</div><div class="d" id="tNormD"></div></div>
       <div class="tile"><div class="k">Highest sheath current</div><div class="v" id="tCur">–</div><div class="d" id="tCurD"></div></div>
       <div class="tile"><div class="k">Induced voltage per km</div><div class="v" id="tKm">–</div><div class="d" id="tKmD"></div></div>
+      <div class="tile"><div class="k">Longest minor section allowed</div><div class="v" id="tLen">–</div><div class="d" id="tLenD"></div></div>
     </div>
 
     <section class="card">
@@ -248,7 +254,7 @@ table.guide th { color: var(--text-secondary); font-size: 12.5px; }
         <button class="chip" type="button" data-q="reset">↺ All correct</button>
       </div>
       <div class="tablewrap"><table class="res" id="resTable"></table></div>
-      <p class="note" style="margin:8px 0 0">Voltage = highest of the sheath ends at that link box, to earth. Current = highest sheath current in the minor sections next to it.</p>
+      <p class="note" style="margin:8px 0 0">Standing voltage = highest sheath-to-earth voltage at that link box, worked out the TNB way: add up the induced voltage (phasors) along each sheath from its earth. "Left over" = what does not cancel at an earth, which drives sheath current. Current = highest sheath current in the minor sections next to it.</p>
     </section>
 
     <section class="card">
@@ -266,10 +272,10 @@ table.guide th { color: var(--text-secondary); font-size: 12.5px; }
       <p class="sub">A wrong link box causes one of two problems: the sheath <b>voltage rises</b> because there is no earth to hold it down, or a large <b>current flows</b> around the sheaths because the induced voltages no longer cancel.</p>
       <table class="guide">
         <tr><th>Condition</th><th>What is wrong on site</th><th>Usual effect</th></tr>
-        <tr><td>Not cross-bonded: links straight through</td><td>Link box missing (a straight joint fitted instead), or links fitted straight instead of crossed</td><td>Voltages no longer cancel. If both ends are earthed, a large sheath current flows (heating, lower rating). If an earth is also missing, the voltage rises to about twice the normal value.</td></tr>
+        <tr><td>Not cross-bonded: links straight through</td><td>Link box missing (a straight joint fitted instead), or links fitted straight instead of crossed</td><td>The sheath stays beside the same phase for two minor sections, so its voltage keeps climbing, to about twice the normal value at the next link box. The voltages no longer cancel, so if both ends are earthed a large sheath current also flows (heating, lower rating).</td></tr>
         <tr><td>Links removed (open)</td><td>Links taken out and not refitted</td><td>No sheath current. The sheath voltage at the open link box stays about the same as normal.</td></tr>
-        <tr><td>Cross-bonded but also earthed</td><td>Cross-bond link box wrongly connected to earth</td><td>Current flows through the earth connection, and the cancellation is lost.</td></tr>
-        <tr><td>Bonded, earth lead missing</td><td>Earth cable stolen, broken or never connected at an earthing link box</td><td>The sheaths float, held only by the earths further along. Combined with another fault, the voltage can climb well above the limit.</td></tr>
+        <tr><td>Cross-bonded but also earthed</td><td>Cross-bond link box wrongly connected to earth</td><td>That link box is held at 0 V, the sections after it no longer cancel, and current flows through the earth connection.</td></tr>
+        <tr><td>Bonded, earth lead missing</td><td>Earth cable stolen, broken or never connected at an earthing link box</td><td>If every other link box is correct, little changes because the voltages still cancel. Combined with another fault, the voltage can climb well above the limit.</td></tr>
         <tr><td>Open: not bonded, not earthed</td><td>Earthing link box left completely disconnected</td><td>Each sheath floats on its own. This is the worst case for voltage rise.</td></tr>
       </table>
     </section>
@@ -302,12 +308,14 @@ table.guide th { color: var(--text-secondary); font-size: 12.5px; }
         <p><b>1. Induced voltage per metre.</b> Each sheath picks up a voltage from the magnetic field of all three phase currents (IEEE 575 method), with balanced currents I∠120°, I∠0° and I∠−120°:</p>
         <div class="formula">E<sub>k</sub> = jω·2×10⁻⁷ · Σ<sub>m</sub> I<sub>m</sub> · ln(D<sub>e</sub> / D<sub>km</sub>) &nbsp; [V/m], &nbsp; D<sub>kk</sub> = d/2</div>
         <p>For trefoil this gives |E| = ω·2×10⁻⁷·I·ln(2S/d) on every cable. For flat formation, the IEEE 575 result has the outer cables higher than the middle one.</p>
-        <p><b>2. The sheath circuit.</b> Each sheath in each minor section is modelled as its induced voltage E·L in series with its impedance: sheath resistance, its own inductance, and the mutual inductance to the other two sheaths, with earth return by Carson's method. The link boxes join these pieces exactly as wired: crossed, straight, open, or bonded to earth through the earth resistance. A small capacitance to earth along the oversheath holds any part that has no earth at all. The whole network is solved at once, giving the voltage at every sheath end and the current in every sheath.</p>
-        <p><b>Checks:</b> with every link box correct and equal lengths, the link box voltage equals E × L and the sheath current is about 0 A. With both link boxes straight (solid bonding), the sheath current equals the textbook value I·X/√(R²+X²).</p>
+        <p><b>2. Standing voltage (TNB method).</b> Start at 0 V at the earth and add E·L for each minor section the sheath runs along, as phasors, following the sheath through each link box exactly as it is wired. With correct cross-bonding the sheath runs beside R, then Y, then B, giving V<sub>R</sub>, then V<sub>R</sub>+V<sub>Y</sub>, then back to 0 at the earthed end. Where a sheath is earthed at both ends, the upstream earth is the reference, and anything that does not cancel shows as "left over" at the far earth. Sheath current is ignored, which gives the conservative design value.</p>
+        <div class="formula">Link box 1: |V<sub>R</sub>·L<sub>1</sub>| &nbsp; Link box 2: |V<sub>R</sub>·L<sub>1</sub> + V<sub>Y</sub>·L<sub>2</sub>| &nbsp; End: |V<sub>R</sub>·L<sub>1</sub> + V<sub>Y</sub>·L<sub>2</sub> + V<sub>B</sub>·L<sub>3</sub>| ≈ 0</div>
+        <p><b>Rule of thumb (TNB):</b> the highest voltage ≈ voltage per km × longest minor section. For example, below 50 V/km with 1 km minor sections keeps the voltage under 50 V.</p>
+        <p><b>3. Sheath current.</b> Worked out separately with a circuit model of the sheaths: each minor section is E·L in series with the sheath resistance and the self and mutual inductance between sheaths, with earth return by Carson's method and the earth resistance at each earthed link box. As a check, with both link boxes straight (solid bonding) it gives exactly the textbook value I·X/√(R²+X²).</p>
         <p>Differences from the "Calculation of Induced Sheath Voltage" workbook:</p>
         <ul>
           <li>The workbook's phase-angle formula for the middle cable has the wrong sign. That only affected flat formation with unequal gaps.</li>
-          <li>The workbook measures voltage from the earthed start only. Here both earthed ends are included, so uneven lengths also show their small circulating current.</li>
+          <li>Otherwise the standing voltages are the same as the workbook's. The sheath current and the link box faults are new.</li>
         </ul>
       </details>
       <details>
@@ -325,7 +333,7 @@ table.guide th { color: var(--text-secondary); font-size: 12.5px; }
 
 <script>
 const $ = id => document.getElementById(id);
-let state = { I:656, form:"trefoil", sab:200, sbc:200, d:85.2, f:50, limit:65, rs:0.15, re:1, rho:100, secs:[[490,445,470]], cond:{} };
+let state = { I:656, form:"trefoil", sab:200, sbc:200, d:85.2, f:50, limit:50, rs:0.15, re:1, rho:100, secs:[[490,445,470]], cond:{} };
 
 /* ---------- complex helpers ---------- */
 const C = (re, im=0) => [re, im];
@@ -438,8 +446,36 @@ function compute(s, condOverride) {
     }
   });
   const x = solve(A, b);
-  const Vend = e => x[nodeOf(e)];
-  minors.forEach((m, mi) => { m.V = [0,1,2].map(c => [Vend(Lend(mi,c)), Vend(Rend(mi,c))]); m.I = [0,1,2].map(c => cabs(x[N+3*mi+c])); });
+  minors.forEach((m, mi) => { m.I = [0,1,2].map(c => cabs(x[N+3*mi+c])); });
+
+  /* Standing voltage, TNB / IEEE 575 method: add E·L phasors along each sheath, starting from 0 V at
+     its earth (the upstream earth first), ignoring sheath current. A sheath group with no earth is
+     centred on earth along its length. */
+  const earthNodes = new Set(earthed.map(e => nodeOf(e)));
+  const earthPos = new Map(); joints.forEach(jn => jn.ends.forEach(e => { const q = nodeOf(e); if (earthNodes.has(q) && !earthPos.has(q)) earthPos.set(q, jn.x); }));
+  const adj = Array.from({length:N}, () => []);
+  minors.forEach((m, mi) => { for (let c=0;c<3;c++) { const a = nodeOf(Lend(mi,c)), z = nodeOf(Rend(mi,c)), emf = sc(E[c], m.l);
+    adj[a].push([z, emf]); adj[z].push([a, sc(emf,-1)]); } });
+  const pot = new Array(N).fill(null), resid = new Map();
+  const bfs = (src, list) => { pot[src] = C(0); const q = [src]; list && list.push(src);
+    while (q.length) { const u = q.shift(); for (const [v, emf] of adj[u]) { const val = add(pot[u], emf);
+      if (earthNodes.has(v)) { if (v !== src && !(earthNodes.has(src) && earthPos.get(v) <= earthPos.get(src))) resid.set(v, Math.max(resid.get(v)||0, cabs(val))); continue; }
+      if (pot[v] !== null) continue; pot[v] = val; q.push(v); list && list.push(v); } } };
+  [...earthNodes].sort((a,b) => earthPos.get(a) - earthPos.get(b)).forEach(src => bfs(src));
+  for (let q0=0; q0<N; q0++) if (pot[q0] === null) {      // floating group
+    const list = []; bfs(q0, list); const inG = new Set(list); let acc = C(0), tl = 0;
+    minors.forEach((m, mi) => { for (let c=0;c<3;c++) { const a = nodeOf(Lend(mi,c)); if (inG.has(a)) { acc = add(acc, sc(add(pot[a], sc(add(pot[a], sc(E[c], m.l)), 1)), m.l/2)); tl += m.l; } } });
+    const mean = sc(acc, 1/tl); list.forEach(v => pot[v] = sub(pot[v], mean));
+  }
+  minors.forEach((m, mi) => {
+    m.V = [0,1,2].map(c => { const a = nodeOf(Lend(mi,c)), z = nodeOf(Rend(mi,c)), emf = sc(E[c], m.l);
+      const ea = earthNodes.has(a), ez = earthNodes.has(z);
+      if (ea && ez) return [C(0), emf];                   // a minor section between two earths
+      if (ez) return [pot[a], add(pot[a], emf)];          // arriving at an earth: show the leftover, as the workbook does
+      if (ea) return [sub(pot[z], emf), pot[z]];
+      return [pot[a], pot[z]]; });
+  });
+  const Vend = e => pot[nodeOf(e)];
   // floating groups (no earth anywhere)
   const g = new Map(); const gp = [...Array(N).keys()]; const gf = q => { while (gp[q]!==q) q = gp[q] = gp[gp[q]]; return q; };
   minors.forEach((m, mi) => { for (let c=0;c<3;c++) { const a = gf(nodeOf(Lend(mi,c))), z = gf(nodeOf(Rend(mi,c))); if (a!==z) gp[a] = z; } });
@@ -447,6 +483,8 @@ function compute(s, condOverride) {
   const floating = []; minors.forEach((m, mi) => { for (let c=0;c<3;c++) if (!grounded.has(gf(nodeOf(Lend(mi,c))))) floating.push(mi); });
   joints.forEach(jn => {
     jn.v = Math.max(0, ...jn.ends.map(e => cabs(Vend(e))));
+    jn.earthed = jn.ends.some(e => earthNodes.has(nodeOf(e)));
+    jn.res = Math.max(0, ...jn.ends.map(e => resid.get(nodeOf(e)) || 0));
     const adj = [jn.a, jn.b].filter(q => q!==null);
     jn.i = Math.max(0, ...adj.flatMap(q => minors[q].I));
     jn.cond = cond[jn.id] || "ok";
@@ -465,7 +503,7 @@ function buildSections() {
 }
 function syncInputs() {
   $("current").value = state.I; $("sab").value = state.sab; $("sbc").value = state.sbc; $("dia").value = state.d; $("freq").value = state.f;
-  $("limit").value = state.limit; $("rs").value = state.rs; $("re").value = state.re; $("rho").value = state.rho;
+  $("limit").value = state.limit; $("level").value = [50,65].includes(state.limit) ? String(state.limit) : "custom"; $("rs").value = state.rs; $("re").value = state.re; $("rho").value = state.rho;
   setFormation(state.form, false); buildSections(); render();
 }
 function setFormation(f, rerender=true) {
@@ -478,6 +516,8 @@ function setFormation(f, rerender=true) {
 $("formation").querySelectorAll("button").forEach(b => b.onclick = () => setFormation(b.dataset.v));
 [["current","I"],["sab","sab"],["sbc","sbc"],["dia","d"],["freq","f"],["limit","limit"],["rs","rs"],["re","re"],["rho","rho"]].forEach(([id,key]) =>
   $(id).addEventListener("input", () => { state[key] = +$(id).value || 0; render(); }));
+$("level").onchange = () => { const v = $("level").value; if (v !== "custom") { state.limit = +v; $("limit").value = v; render(); } else $("limit").focus(); };
+$("limit").addEventListener("input", () => { const v = String(+$("limit").value); $("level").value = (v==="50"||v==="65") ? v : "custom"; });
 $("addSec").onclick = () => { state.secs.push([500,500,500]); buildSections(); render(); };
 $("mvaToggle").onclick = () => { const b=$("mvaBox"); b.style.display = b.style.display==="none" ? "" : "none"; updMva(); };
 function updMva(){ const I = (+$("mva").value*1e6)/(Math.sqrt(3)*(+$("kv").value*1e3)); $("mvaI").textContent = isFinite(I)? I.toFixed(0) : "–"; return I; }
@@ -526,19 +566,24 @@ function render() {
   const Em = r.E.map(cabs);
   $("tKm").innerHTML = `${fmt(Math.max(...Em)*1000)}<small>V/km</small>`;
   $("tKmD").textContent = s.form==="trefoil" ? "Same on all three cables (trefoil)" : `Outer cables ${fmt(Math.max(Em[0],Em[2])*1000)}, middle ${fmt(Em[1]*1000)} V/km`;
+  const maxLen = lim / Math.max(...Em), longest = Math.max(...s.secs.flat());
+  $("tLen").innerHTML = `${fmt(maxLen,0)}<small>m</small>`;
+  $("tLenD").innerHTML = `${badge(longest > maxLen ? "bad" : "ok", longest > maxLen ? "Longest is " + fmt(longest,0) + " m" : "Longest is " + fmt(longest,0) + " m")} = ${fmt(lim,0)} V ÷ ${fmt(Math.max(...Em)*1000)} V/km`;
 
   // verdict
-  const pts = [];
+  const pts = []; const Em2 = r.E.map(cabs), maxLen2 = lim / Math.max(...Em2);
   const vs = vStatus(worstJ.v), is = iStatus(worstI.i);
   if (vs==="ok") pts.push(`The highest sheath voltage is <b>${fmt(worstJ.v)} V</b> (${worstJ.name}), below the ${fmt(lim,0)} V limit.`);
   if (vs==="warn") pts.push(`The highest sheath voltage is <b>${fmt(worstJ.v)} V</b> (${worstJ.name}), within 10% of the ${fmt(lim,0)} V limit.`);
   if (vs==="bad") pts.push(`The sheath voltage reaches <b>${fmt(worstJ.v)} V</b> at ${worstJ.name}, <b>over</b> the ${fmt(lim,0)} V limit. This is a touch-voltage risk at the link box.`);
   if (faults.length) pts.push(`Faults selected: ${faults.map(j=>`<b>${j.name}</b>: ${optLabel(j.type,j.cond).toLowerCase()}`).join("; ")}. With every link box correct, the highest voltage would be ${fmt(worstN.v)} V and the highest sheath current ${fmt(Math.max(...rn.joints.map(j=>j.i)),0)} A.`);
-  if (is!=="ok") pts.push(`A sheath current of <b>${fmt(worstI.i,0)} A</b> flows (${fmt(100*worstI.i/s.I,0)}% of the load current) near ${worstI.name}. It heats the cable, adds losses and lowers the cable rating.${faults.length ? "" : " It comes from uneven minor section lengths."}`);
+  if (is!=="ok") pts.push(`A sheath current of <b>${fmt(worstI.i,0)} A</b> flows (${fmt(100*worstI.i/s.I,0)}% of the load current) near ${worstI.name}. It heats the cable, adds losses and lowers the cable rating.${faults.length ? "" : " It comes from minor sections of unequal length."}`);
+  r.joints.filter(j => j.earthed && j.res > 5).forEach(j => pts.push(`At <b>${j.name}</b> the sheath voltages do not cancel: <b>${fmt(j.res)} V</b> is left over at the earth. This drives a sheath current around the loop.`));
+  if (Math.max(...s.secs.flat()) > maxLen2) pts.push(`At ${fmt(Math.max(...Em2)*1000)} V/km, a minor section longer than <b>${fmt(maxLen2,0)} m</b> exceeds ${fmt(lim,0)} V (TNB rule: voltage per km × minor section length ≤ limit).`);
   if (r.floating.length) pts.push(`Part of the sheath has <b>no earth connection at all</b>, so it floats. The voltage shown assumes it centres on earth; on site it can be higher.`);
   s.secs.forEach((L,i) => { if (L.filter(v=>v>0).length<3 && L.some(v=>v>0)) pts.push(`Major section ${i+1} has fewer than 3 minor sections, so its voltages cannot cancel.`); });
   if (!faults.length) {
-    s.secs.forEach((L,i) => { const nz = L.filter(v=>v>0); if (nz.length===3) { const mx=Math.max(...nz), mn=Math.min(...nz); if ((mx-mn)/mx > 0.15) pts.push(`Major section ${i+1}: the minor sections are uneven (${L.join(" / ")} m). Equal lengths cancel better.`); } });
+    s.secs.forEach((L,i) => { const nz = L.filter(v=>v>0); if (nz.length===3) { const mx=Math.max(...nz), mn=Math.min(...nz); if ((mx-mn)/mx > 0.15) pts.push(`Major section ${i+1}: the minor sections are uneven (${L.join(" / ")} m). Equal lengths cancel fully.`); } });
     if (s.form==="trefoil") pts.push(`Trefoil is assumed. If the cables are laid flat, the outer cables are about 25–30% higher.`);
   }
   const overall = (vs==="bad" || is==="bad") ? "bad" : (vs==="warn" || is==="warn" || r.floating.length || faults.length || pts.length>2) ? "warn" : "ok";
@@ -553,16 +598,17 @@ function render() {
 
 function drawTable(r, rn, vStatus, iStatus) {
   const typeName = {term:"Earthing link box (route end)", earth:"Earthing link box", xb:"Cross-bonding link box"};
-  let h = `<thead><tr><th>Link box</th><th>Condition</th><th>Chainage</th><th>Voltage (V)</th><th>If correct (V)</th><th>Current (A)</th><th>Status</th></tr></thead><tbody>`;
+  let h = `<thead><tr><th>Link box</th><th>Condition</th><th>Chainage</th><th>Standing voltage (V)</th><th>If correct (V)</th><th>Current (A)</th><th>Status</th></tr></thead><tbody>`;
   let sec = -1;
   r.joints.forEach((jn, k) => {
     if (jn.type!=="term" || k===0) { if (jn.sec !== sec && jn.type!=="earth") { sec = jn.sec; const L = state.secs[sec]; h += `<tr class="sechead"><td colspan="7">Major section ${sec+1} · ${L.join(" / ")} m</td></tr>`; } }
     const nv = rn.joints[k].v, st = vStatus(jn.v), it = iStatus(jn.i);
-    const worst = st==="bad"||it==="bad" ? "bad" : st==="warn"||it==="warn" ? "warn" : "ok";
-    const label = st==="bad" ? "Voltage over limit" : it==="bad" ? "High current" : st==="warn" ? "Voltage near limit" : it==="warn" ? "Some current" : "OK";
+    const rs = jn.earthed && jn.res > 10 ? "bad" : jn.earthed && jn.res > 5 ? "warn" : "ok";
+    const worst = [st,it,rs].includes("bad") ? "bad" : [st,it,rs].includes("warn") ? "warn" : "ok";
+    const label = st==="bad" ? "Voltage over limit" : it==="bad" ? "High current" : rs==="bad" ? "Not cancelling" : st==="warn" ? "Voltage near limit" : rs==="warn" ? "Slightly uneven" : it==="warn" ? "Some current" : "OK";
     h += `<tr class="${jn.cond!=="ok"?"fault":""}"><td><div class="jn">${jn.name}</div><div class="jt">${typeName[jn.type]}</div></td>
       <td><select data-j="${jn.id}" aria-label="Condition of ${jn.name}">${OPTS[jn.type].map(([v,t])=>`<option value="${v}" ${v===jn.cond?"selected":""}>${t}</option>`).join("")}</select></td>
-      <td>${fmt(jn.x,0)} m</td><td><b>${fmt(jn.v)}</b></td><td>${fmt(nv)}</td><td>${fmt(jn.i,0)}</td><td>${badge(worst,label)}</td></tr>`;
+      <td>${fmt(jn.x,0)} m</td><td>${jn.earthed ? `<b>0</b> <span class="jt">earthed${jn.res>0.05?`, ${fmt(jn.res)} V left over`:""}</span>` : `<b>${fmt(jn.v)}</b>`}</td><td>${rn.joints[k].earthed ? "0" : fmt(nv)}</td><td>${fmt(jn.i,0)}</td><td>${badge(worst,label)}</td></tr>`;
   });
   $("resTable").innerHTML = h + "</tbody>";
   $("resTable").querySelectorAll("select").forEach(sel => sel.onchange = () => { if (sel.value==="ok") delete state.cond[sel.dataset.j]; else state.cond[sel.dataset.j] = sel.value; render(); });
@@ -591,7 +637,7 @@ function drawChart(r, lim) {
     g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="${f?"var(--critical)":"var(--text-secondary)"}" stroke-opacity="${f?0.8:isE?0.55:0.3}" stroke-dasharray="${isE&&!f?"":"3 4"}" stroke-width="${f?1.5:1}"/>`;
     if (jn.type==="xb" || f) g += `<text x="${x}" y="${m.t-7}" text-anchor="middle" font-size="11" font-weight="${f?700:400}" fill="${f?"var(--critical)":"var(--text-secondary)"}">${f?"⚠ ":""}${jn.name.replace("Link box ","LB ").replace("Earthing link box ","E ").replace("Start of route","Start").replace("End of route","End")}</text>`;
   });
-  g += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(lim)}" y2="${ys(lim)}" stroke="var(--critical)" stroke-width="2" stroke-dasharray="7 5"/><text x="${W-m.r-4}" y="${ys(lim)-6}" text-anchor="end" font-size="12" font-weight="600" fill="var(--critical)">Limit ${fmt(lim,0)} V</text>`;
+  g += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(lim)}" y2="${ys(lim)}" stroke="var(--critical)" stroke-width="2" stroke-dasharray="7 5"/><text x="${m.l+6}" y="${ys(lim)-6}" text-anchor="start" font-size="12" font-weight="600" fill="var(--critical)">Limit ${fmt(lim,0)} V</text>`;
   g += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(0)}" y2="${ys(0)}" stroke="var(--text-secondary)" stroke-opacity=".6"/>`;
   for (let c=2;c>=0;c--) {
     const d = pts[c].map(seg => seg.map((p,i)=>`${i?"L":"M"}${xs(p.x).toFixed(1)} ${ys(p.v).toFixed(1)}`).join("")).join("");
