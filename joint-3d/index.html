@@ -101,10 +101,10 @@
   #edgeR { right: 330px; border-right: 0; border-radius: 8px 0 0 8px; }
   #left { transition: transform .2s; }
   body.noleft #left { transform: translateX(-100%); }
-  body.noleft #edgeL { left: 0; }
-  body.noinfo #edgeR { right: 0; }
+  #edgeL.shut { left: 0; }
+  #edgeR.shut { right: 0; }
   body.noleft #stepcard { left: 14px; }
-  @media (max-width: 1100px) { .edgetab { display: none; } body.noleft #left.open { transform: none; } body.noleft #stepcard { left: 10px; } }
+  @media (max-width: 1100px) { #edgeL { left: 300px; } #edgeR { right: 300px; } #edgeL.shut { left: 0; } #edgeR.shut { right: 0; } body.noleft #left.open { transform: none; } body.noleft #stepcard { left: 10px; } }
   @media (max-width: 1100px) {
     #left, #right { width: 300px; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.15); }
     #right { transform: translateX(100%); }
@@ -885,14 +885,22 @@ document.querySelectorAll('#left .sec').forEach((sec, i) => {
 // tab on the step card: hide / show it
 $('cardTab').onclick = () => { const off = document.body.classList.toggle('nocard'); $('cardTab').textContent = off ? '▴ Show steps' : '▾ Hide'; $('cardTab').title = off ? 'Show the step card' : 'Hide the step card'; };
 // edge tabs: hide / show the left and right panels
-function setLeftPanel(on) {
-  document.body.classList.toggle('noleft', !on);
-  $('edgeL').textContent = on ? '‹' : '›'; $('edgeL').title = on ? 'Hide the steps panel' : 'Show the steps panel';
+// on wide screens the left panel is hidden with body.noleft; on narrow ones it slides in with #left.open
+const leftShown = () => isMob() ? $('left').classList.contains('open') : !document.body.classList.contains('noleft');
+function syncEdges() {
+  const l = leftShown(), r = isMob() ? $('right').classList.contains('open') : ui.info;
+  $('edgeL').classList.toggle('shut', !l); $('edgeL').textContent = l ? '‹' : '›'; $('edgeL').title = l ? 'Hide the steps panel' : 'Show the steps panel';
+  $('edgeR').classList.toggle('shut', !r); $('edgeR').textContent = r ? '›' : '‹'; $('edgeR').title = r ? 'Hide the info panel' : 'Show the info panel';
 }
-$('edgeL').onclick = () => setLeftPanel(document.body.classList.contains('noleft'));
-const syncEdgeR = () => { $('edgeR').textContent = ui.info ? '›' : '‹'; $('edgeR').title = ui.info ? 'Hide the info panel' : 'Show the info panel'; };
-$('edgeR').onclick = () => { setInfo(!ui.info); syncEdgeR(); };
-$('tgRight').addEventListener('click', syncEdgeR); syncEdgeR();
+$('edgeL').onclick = () => {
+  if (isMob()) $('left').classList.toggle('open');
+  else document.body.classList.toggle('noleft');
+};
+$('edgeR').onclick = () => setInfo(!(isMob() ? $('right').classList.contains('open') : ui.info));
+// keep the tabs right however a panel is opened or closed (header buttons, picking a step on a phone, resizing)
+const edgeObs = new MutationObserver(syncEdges);
+[$('left'), $('right'), document.body].forEach(el => edgeObs.observe(el, { attributes: true, attributeFilter: ['class'] }));
+addEventListener('resize', syncEdges); syncEdges();
 
 /* ---------------------------------------------------------------- cross section: a cut straight across the cable, moved with a slider */
 const SLICE = { n: V3(1, 0, 0), range: () => [-(G.B + 120), G.B + 120], t0: 0.5, size: 240, center: v => V3(v, 0, 0),
