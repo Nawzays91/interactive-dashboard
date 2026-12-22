@@ -116,7 +116,7 @@ def main():
     site = (ROOT / "src" / "standalone-template.html").read_text(encoding="utf-8")
     site = site.replace("__LOGO__", logo_html())
     site = site.replace("__LGBNET_PANEL__", (ROOT / "src" / "lgbnet-panel.html").read_text(encoding="utf-8"))
-    site = site.replace("__LGBNET_JS__", (ROOT / "src" / "lgbnet.js").read_text(encoding="utf-8"))
+    site = site.replace("__LGBNET_JS__", (ROOT / "src" / "lgbnet.js").read_text(encoding="utf-8").replace("// __REPORT_JS__", (ROOT / "src" / "lgbnet-report.js").read_text(encoding="utf-8")))
     site = site.replace("__LGBNET__", (ROOT / "data" / "lgbnet.json").read_text(encoding="utf-8"))
     site = site.replace("__DATA__", data).replace("__GEO__", geo).replace("__UPDATED__", updated).replace("__CHAT__", CHAT_URL)
     (ROOT / "index.html").write_text(site, encoding="utf-8")

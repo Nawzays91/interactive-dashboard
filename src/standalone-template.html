@@ -193,6 +193,9 @@ button.bar:hover{background:var(--soft)}
 .rtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 360px;justify-content:flex-end}
 .dl{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--good);color:#fff;cursor:pointer;white-space:nowrap}
 .dl svg{width:18px;height:18px}
+.rep-btn{background:var(--brick);min-height:40px}
+.rep-btn[disabled]{opacity:.6;cursor:progress}
+@media (max-width:600px){.rep-btn{width:100%;justify-content:center}}
 th.ck,td.ck{width:34px;padding-right:0}
 th.ck input,td.ck input{width:18px;height:18px;accent-color:var(--brick);cursor:pointer;margin:0}
 tr.picked td{background:color-mix(in srgb,var(--brick) 9%,var(--panel))}

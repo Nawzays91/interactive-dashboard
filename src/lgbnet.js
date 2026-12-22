@@ -865,6 +865,8 @@ async function loadLive() {
 }
 
 let started = false;
+// __REPORT_JS__
+
 window.startLgbnet = () => {
   if (started) return;
   started = true;
@@ -872,6 +874,7 @@ window.startLgbnet = () => {
   FILTERS.forEach(makeMenu);
   $('g-period').addEventListener('change', (e) => { G.period = e.target.value; draw(); });
   $('g-reset').addEventListener('click', () => { FILTERS.forEach((k) => G[k].clear()); draw(); });
+  $('g-report').addEventListener('click', downloadReport);
   $('g-st-back').addEventListener('click', () => { G.s.clear(); draw(); });
   $('g-sum-close').addEventListener('click', () => { G.s.clear(); draw(); });
   $('g-sum-copy').addEventListener('click', () => {
@@ -905,7 +908,7 @@ window.startLgbnet = () => {
   loadLive();
 };
 window.refreshLgbnet = loadLive;
-window.lgbnetTest = { decode, cleanG, parseCSV };
+window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 }
 
 // ===== tabs =====
