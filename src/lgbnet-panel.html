@@ -3,7 +3,7 @@
   <div class="in">
     <div>
       <h1>Medium-voltage breakdowns</h1>
-      <p class="lede" id="g-lede">Loading…</p>
+      <div class="verdict" id="g-lede">Loading…</div>
       <p class="status"><span class="live" id="g-live"><i class="dot"></i><span id="g-status">Saved copy, __UPDATED__</span></span></p>
     </div>
     <div class="kpis">
@@ -21,17 +21,24 @@
     <label class="psel"><small>Period</small><select id="g-period" aria-label="Period"></select></label>
     <div class="ms" id="g-f-s" data-label="State"></div>
     <div class="ms" id="g-f-st" data-label="Station"></div>
+    <button type="button" class="more-btn" aria-expanded="false" aria-controls="g-fmore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>More filters</span></button>
+    <div class="fmore" id="g-fmore">
     <div class="ms" id="g-f-i" data-label="Installation"></div>
     <div class="ms" id="g-f-e" data-label="Equipment"></div>
     <div class="ms" id="g-f-c" data-label="Failure cause"></div>
     <div class="ms" id="g-f-kv" data-label="Voltage"></div>
+    </div>
     <button type="button" class="reset" id="g-reset" hidden>Clear all</button>
     <span class="showing" id="g-showing"></span>
+    <button type="button" class="dl rep-btn" id="g-report" title="A PDF report card of the period and filters in view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Generate report (PDF)</span></button>
   </div>
+  <div class="in fsub"><div class="chips" aria-label="Filters in use"></div><p class="key" id="g-key"></p></div>
+  <div class="in jump-row"><nav class="jump" aria-label="Sections"><a href="#g-sec-trend">Trend</a><a href="#g-sec-where">Where</a><a href="#g-sec-what">What fails</a><a href="#g-sec-act">Where to act</a><a href="#g-sec-rec">Records</a></nav></div>
 </nav>
 
 <main>
   <div class="in">
+    <div class="grp" id="g-sec-trend"><h2>Trend</h2><p>How this year compares with the years before, month by month.</p></div>
     <section class="card" id="g-trend-card">
       <div class="ch">
         <div><h2>Breakdown trend by month</h2><p class="note">Each line is a year, so the same months can be compared. Uses every year, whatever the Period filter says. <span id="g-partial"></span></p></div>
@@ -41,6 +48,7 @@
       <div class="insights" id="g-insights"></div>
     </section>
 
+    <div class="grp" id="g-sec-where"><h2>Where</h2><p>Breakdowns by state. Click a state on the map or in the table for its summary.</p></div>
     <div class="row map-row g-map-row">
       <section class="card">
         <div class="ch"><div><h2 id="g-map-title">Breakdowns by state</h2><p class="note" id="g-map-note">In the selected period. Click a state for its summary and to filter; click again to remove it.</p></div>
@@ -96,17 +104,20 @@
       </div>
     </section>
 
+    <div class="grp" id="g-sec-what"><h2>What fails</h2><p>Equipment, cause, installation and voltage. Click a bar to filter the whole page.</p></div>
     <div class="row">
-      <section class="card"><div class="ch"><div><h2>By equipment</h2><p class="note">Top 10 in the selected period. Click to filter.</p></div></div><div class="chart" id="g-c-e"></div></section>
-      <section class="card"><div class="ch"><div><h2>By failure cause</h2><p class="note">Top 10 in the selected period. Click to filter.</p></div></div><div class="chart" id="g-c-c"></div></section>
+      <section class="card"><div class="ch"><div><h2>By equipment</h2><p class="note">Top 10 in the selected period.</p></div></div><div class="chart" id="g-c-e"></div></section>
+      <section class="card"><div class="ch"><div><h2>By failure cause</h2><p class="note">Top 10 in the selected period.</p></div></div><div class="chart" id="g-c-c"></div></section>
     </div>
 
     <div class="row">
-      <section class="card">
-        <div class="ch"><div><h2>By installation</h2><p class="note">Click to filter.</p></div></div><div class="chart" id="g-c-i"></div>
-        <div class="ch" style="margin-top:22px"><div><h2>By voltage</h2></div></div><div class="chart" id="g-c-kv"></div>
-      </section>
-      <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Percent of breakdowns in view. Click to filter.</p></div></div><div class="chart" id="g-c-st"></div></section>
+      <section class="card"><div class="ch"><div><h2>By installation</h2></div></div><div class="chart" id="g-c-i"></div></section>
+      <section class="card"><div class="ch"><div><h2>By voltage</h2></div></div><div class="chart" id="g-c-kv"></div></section>
+    </div>
+
+    <div class="grp" id="g-sec-act"><h2>Where to act</h2><p>The stations with the most breakdowns, and the feeder sections that keep failing.</p></div>
+    <div class="row">
+      <section class="card"><div class="ch"><div><h2>Top 10 stations</h2><p class="note">Share of breakdowns in view.</p></div></div><div class="chart" id="g-c-st"></div></section>
     </div>
 
     <section class="card" id="g-rep-card">
@@ -119,6 +130,7 @@
       <p class="note" id="g-rep-more"></p>
     </section>
 
+    <div class="grp" id="g-sec-rec"><h2>Records</h2><p>Every breakdown in view. Tick rows to download only those.</p></div>
     <section class="card">
       <div class="rh"><div><h2>Latest records</h2><p class="note" id="g-count">—</p></div>
         <div class="rtools"><input type="search" class="search" id="g-q" placeholder="Search station, substation, feeder, cause…" aria-label="Search LGBNET records">
