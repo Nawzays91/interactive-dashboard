@@ -8,6 +8,7 @@ Writes data/breakdowns.csv, data/breakdowns.json, index.html (standalone dashboa
 LGBNET data comes from data/lgbnet.json, made by scripts/build_lgbnet.py)
 and chat/index.html (claude.ai chat page).
 """
+import base64
 import csv
 import datetime
 import json
@@ -115,8 +116,12 @@ def main():
     geo = (ROOT / "data" / "geo" / "peninsular-paths.json").read_text(encoding="utf-8")
     site = (ROOT / "src" / "standalone-template.html").read_text(encoding="utf-8")
     site = site.replace("__LOGO__", logo_html())
+    font = ROOT / "assets" / "fonts" / "ibm-plex-sans-latin.woff2"  # IBM Plex Sans (SIL OFL, assets/fonts/OFL.txt), built in so it works offline
+    site = site.replace("__FONT_FACE__", "@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:100 700;font-display:swap;src:url(data:font/woff2;base64,"
+                        + base64.b64encode(font.read_bytes()).decode() + ") format('woff2')}")
+    site = site.replace("// __SHEET1_REPORT_JS__", (ROOT / "src" / "sheet1-report.js").read_text(encoding="utf-8"))
     site = site.replace("__LGBNET_PANEL__", (ROOT / "src" / "lgbnet-panel.html").read_text(encoding="utf-8"))
-    site = site.replace("__LGBNET_JS__", (ROOT / "src" / "lgbnet.js").read_text(encoding="utf-8"))
+    site = site.replace("__LGBNET_JS__", (ROOT / "src" / "lgbnet.js").read_text(encoding="utf-8").replace("// __REPORT_JS__", (ROOT / "src" / "lgbnet-report.js").read_text(encoding="utf-8")))
     site = site.replace("__LGBNET__", (ROOT / "data" / "lgbnet.json").read_text(encoding="utf-8"))
     site = site.replace("__DATA__", data).replace("__GEO__", geo).replace("__UPDATED__", updated).replace("__CHAT__", CHAT_URL)
     (ROOT / "index.html").write_text(site, encoding="utf-8")
