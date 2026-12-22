@@ -127,6 +127,19 @@ details.more summary { cursor: pointer; font-weight: 600; font-size: 14px; color
 .fl-bar .n { text-align: right; font-weight: 700; color: var(--text-primary); }
 .cabinfo { margin-top: 8px; font-size: 13px; line-height: 1.5; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
 .cabinfo.warn { background: var(--critical-bg); }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+@media (max-width: 560px) { .fgrid { grid-template-columns: 1fr; } .fsum .stat:last-child { grid-column: 1 / -1; } }
+.fsum { margin: 14px 0 6px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.stat.ok { box-shadow: inset 4px 0 0 var(--good); } .stat.warn { box-shadow: inset 4px 0 0 var(--warn); } .stat.bad { box-shadow: inset 4px 0 0 var(--critical); background: var(--critical-bg); }
+.stat.bad .v { color: var(--critical); }
+.fh { font-size: 15px; margin: 16px 0 6px; }
+#fchart { width: 100%; height: 280px; display: block; }
+@media (min-width: 700px) { #fchart { height: 320px; } }
+.flist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.flist .fl-row { margin-top: 0; }
+.fl-h small { font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+.fl-bar { grid-template-columns: 78px 1fr 62px; }
+.chip[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: thin; }
 .chip { flex: none; border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
 .chip:hover { background: var(--surface-2); }
@@ -380,14 +393,28 @@ table.res th:nth-child(-n+2), table.res td:nth-child(-n+2) { text-align: left; }
 
     <section class="card" id="faultCard">
       <h2><span class="num">4</span>During an earth fault</h2>
-      <p class="sub">Fault current is not balanced, so cross-bonding cannot cancel it. This is when a stolen or open link box becomes dangerous. Try it: mark a link box as stolen in step 2.</p>
-      <div class="row2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <div style="min-width:0"><label for="fkA" class="hint" style="display:block;margin:0 0 4px">Fault current through the cable</label><div class="stepper"><button type="button" id="fMinus" aria-label="Less">−</button><input type="number" id="fkA" inputmode="decimal" min="0.1" step="0.5" value="10"><span class="u">kA</span><button type="button" id="fPlus" aria-label="More">+</button></div></div>
-        <div style="min-width:0"><span class="hint" style="display:block;margin:0 0 4px">Fault type</span><div class="seg3" id="fType" style="grid-template-columns:1fr 1fr"><button type="button" data-v="1" aria-pressed="true"><b>1-phase</b>to earth</button><button type="button" data-v="3" aria-pressed="false"><b>3-phase</b>short</button></div></div>
+      <p class="sub">Fault current is not balanced, so cross-bonding cannot cancel it. That is when a missing or stolen link box becomes dangerous. Mark a box as stolen in step 2 and watch the graph.</p>
+      <div class="fgrid">
+        <div class="field" style="margin-top:0">
+          <label for="fkA">Fault current through the cable</label>
+          <div class="stepper"><button type="button" id="fMinus" aria-label="Less">−</button><input type="number" id="fkA" inputmode="decimal" min="0.1" step="0.5" value="10"><span class="u">kA</span><button type="button" id="fPlus" aria-label="More">+</button></div>
+          <div class="chips" id="fChips" style="margin:8px 0 0"><button class="chip" type="button" data-ka="1">1 kA</button><button class="chip" type="button" data-ka="5">5 kA</button><button class="chip" type="button" data-ka="10">10 kA</button><button class="chip" type="button" data-ka="20">20 kA</button></div>
+        </div>
+        <div class="field" style="margin-top:0">
+          <label>Fault type</label>
+          <div class="seg3" id="fType" style="grid-template-columns:1fr 1fr"><button type="button" data-v="1" aria-pressed="true"><b>1-phase</b>to earth</button><button type="button" data-v="3" aria-pressed="false"><b>3-phase</b>short</button></div>
+        </div>
       </div>
-      <div class="keyrow" style="margin-top:10px"><span><i class="sw" style="background:var(--series-1)"></i>Voltage</span><span><i class="sw" style="background:var(--critical)"></i>No link box to limit it</span><span><b style="display:inline-block;width:2px;height:12px;background:var(--text-primary);opacity:.55;vertical-align:middle;margin-right:5px"></b>5 kV (outer sheath test, TNB)</span></div>
-      <div id="faultList"></div>
-      <p class="hint" style="margin-top:10px">Through-fault on phase R returning through the sheaths and earth (Carson earth return, your earth resistance and soil). <b>Sheath to earth</b>: sheath voltage against remote earth. <b>Across the link</b>: between the sheaths on the two sides of the box, which the links and any SVL must withstand. Checked against IEEE 575 fault curves (TNB p.13). Use the fault current from your protection study; a neutral earthing resistor (NER) limits the single-phase value. An estimate for comparing cases, not a protection study.</p>
+      <div class="stats fsum" id="fSum"></div>
+      <h3 class="fh">Sheath voltage to earth along the route</h3>
+      <div class="legend" id="flegend"></div>
+      <div class="chartwrap" id="fchartwrap"><svg id="fchart" class="chart" role="img" aria-label="Sheath voltage to earth along the route during the fault"></svg><div class="tip" id="ftip"></div></div>
+      <h3 class="fh">Each link box</h3>
+      <div class="keyrow"><span><i class="sw" style="background:var(--series-1)"></i>Voltage</span><span><i class="sw" style="background:var(--critical)"></i>No box to limit it</span><span><b style="display:inline-block;width:2px;height:12px;background:var(--text-primary);opacity:.55;vertical-align:middle;margin-right:5px"></b>5 kV</span></div>
+      <div class="flist" id="faultList"></div>
+      <details class="more" style="margin-top:12px"><summary>How this is worked out</summary>
+        <p class="hint">Through-fault on phase R (or a balanced 3-phase fault) returning through the sheaths and earth: the same sheath circuit as step 2, with Carson earth return, your earth resistance and soil. <b>To earth</b> is the sheath voltage against remote earth; <b>across link</b> is between the sheaths on the two sides of the box, which the links and any SVL must withstand. Checked against the IEEE 575 fault curves (TNB p.13). Use the fault current from your protection study; a neutral earthing resistor (NER) limits the single-phase value. An estimate for comparing cases, not a protection study.</p>
+      </details>
     </section>
 
     <section class="card" id="learn">
@@ -560,6 +587,7 @@ function compute(s, condOverride, curOverride) {
   const x = solve(A, b);
   minors.forEach((m, mi) => { m.I = [0,1,2].map(c => cabs(x[N+3*mi+c])); });
   const xv = q => x[q];   // node potentials from the circuit model (sheath current included)
+  minors.forEach((m, mi) => { m.Vc = [0,1,2].map(c => [xv(nodeOf(Lend(mi,c))), xv(nodeOf(Rend(mi,c)))]); });
 
   /* Standing voltage, TNB / IEEE 575 method: add E·L phasors along each sheath, starting from 0 V at
      its earth (the upstream earth first), ignoring sheath current. A sheath group with no earth is
@@ -768,22 +796,33 @@ function drawFault() {
   const If = Math.max(0, +state.fkA||0)*1000, s = state;
   const cur = s.fType==="1" ? [[If,0],[0,0],[0,0]] : [120,0,-120].map(a => [If*Math.cos(a*Math.PI/180), If*Math.sin(a*Math.PI/180)]);
   let r; try { r = compute(s, null, cur); } catch(e) { $("faultList").innerHTML = ""; return null; }
-  const top = Math.max(FAULT_REF*1.25, ...r.joints.map(j => Math.max(j.vc, j.vx)));
+  document.querySelectorAll("#fChips [data-ka]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.ka === +state.fkA));
+  const J = r.joints, bad = j => j.cond==="open" || j.cond==="noearth";
+  const wE = J.reduce((a,b) => b.vc > a.vc ? b : a), wX = J.reduce((a,b) => b.vx > a.vx ? b : a);
+  const missing = J.filter(bad), hotMissing = missing.filter(j => Math.max(j.vc, j.vx) > FAULT_REF);
+  const kv = v => `${fmt(v/1000, v<10000?2:1)}<small>kV</small>`;
+  const st = v => v > FAULT_REF ? "bad" : v > 0.8*FAULT_REF ? "warn" : "ok";
+  $("fSum").innerHTML =
+      `<div class="stat ${st(wE.vc)}"><div class="k">Highest, sheath to earth</div><div class="v">${kv(wE.vc)}</div><div class="d">at ${short(wE)}</div></div>`
+    + `<div class="stat ${st(wX.vx)}"><div class="k">Highest, across a link</div><div class="v">${kv(wX.vx)}</div><div class="d">at ${short(wX)}</div></div>`
+    + `<div class="stat ${hotMissing.length ? "bad" : missing.length ? "warn" : "ok"}"><div class="k">Boxes missing or unearthed</div><div class="v">${missing.length}</div><div class="d">${hotMissing.length ? `${hotMissing.length} above 5 kV with nothing to limit it` : missing.length ? "below 5 kV at this fault current" : "every box in place ✓"}</div></div>`;
+  plotRoute({ svg:$("fchart"), tip:$("ftip"), wrap:$("fchartwrap"), legend:$("flegend"), r, seg:(mn,c) => mn.Vc[c], div:1000, unit:"kV", dec:2,
+    ref:{v:FAULT_REF, label:"5 kV", legend:"5 kV outer sheath test (red area = risk to the outer sheath)"},
+    legendHtml:(cols,names) => [0,1,2].map(c=>`<span><i class="sw" style="background:${cols[c]}"></i>Sheath beside ${names[c].replace("Cable ","")}</span>`).join("") });
+  const top = Math.max(FAULT_REF*1.25, ...J.map(j => Math.max(j.vc, j.vx)));
   const bar = (lab, v, hot) => `<div class="fl-bar"><span>${lab}</span><span class="tr"><i class="${hot?"hot":""}" style="width:${Math.min(100,v/top*100)}%"></i><b style="left:${FAULT_REF/top*100}%"></b></span><span class="n">${fmt(v/1000,v<10000?2:1)} kV</span></div>`;
-  let h = "";
-  r.joints.forEach(jn => {
-    const open = jn.cond === "open", unearthed = jn.cond === "noearth";
-    const hot = (open || unearthed) && Math.max(jn.vc, jn.vx) > FAULT_REF;
-    const tag = open ? badge("bad","Box missing: nothing limits this") : unearthed ? badge("warn","Earth lead missing") : jn.earthed ? badge("ok","Earthed") : badge("ok","Link box in place");
-    h += `<div class="fl-row ${hot?"bad":""}"><div class="fl-h"><span>${open||unearthed?"⚠ ":""}${jn.name}</span>${tag}</div>`
-      + bar("Sheath to earth", jn.vc, open||unearthed) + (jn.type==="term" ? "" : bar("Across the link", jn.vx, open)) + `</div>`;
-  });
-  $("faultList").innerHTML = h;
+  $("faultList").innerHTML = J.map(jn => {
+    const open = jn.cond==="open", unearthed = jn.cond==="noearth", hot = bad(jn) && Math.max(jn.vc, jn.vx) > FAULT_REF;
+    const tag = open ? badge("bad","Missing: nothing limits it") : unearthed ? badge("warn","No earth") : jn.earthed ? badge("ok","Earthed") : badge("ok","In place");
+    return `<div class="fl-row ${hot?"bad":""}"><div class="fl-h"><span>${bad(jn)?"⚠ ":""}${short(jn)} <small>${fmt(jn.x,0)} m</small></span>${tag}</div>`
+      + bar("To earth", jn.vc, bad(jn)) + (jn.type==="term" ? "" : bar("Across link", jn.vx, open)) + `</div>`;
+  }).join("");
   return r;
 }
 $("fkA").addEventListener("input", () => { state.fkA = +$("fkA").value || 0; render(); });
 $("fMinus").onclick = () => { state.fkA = Math.max(0.5, (+state.fkA||0) - 0.5); $("fkA").value = state.fkA; render(); };
 $("fPlus").onclick = () => { state.fkA = (+state.fkA||0) + 0.5; $("fkA").value = state.fkA; render(); };
+document.querySelectorAll("#fChips [data-ka]").forEach(b => b.onclick = () => { state.fkA = +b.dataset.ka; $("fkA").value = state.fkA; render(); });
 $("fType").querySelectorAll("button").forEach(b => b.onclick = () => { state.fType = b.dataset.v; $("fType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x===b)); render(); });
 
 /* ---------- route ---------- */
@@ -987,53 +1026,60 @@ function drawTable(r, rn) {
 
 /* ---------- chart ---------- */
 function niceStep(max, n){ const raw = max/n, p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw/p; return (m<1.5?1:m<3?2:m<7?5:10)*p; }
-function drawChart(r, lim) {
-  const svg = $("chart"), W = svg.clientWidth || 800, H = svg.clientHeight || 340;
-  const m = {l:44, r:12, t:24, b:40}, iw = W-m.l-m.r, ih = H-m.t-m.b;
+function plotRoute(o) {
+  // o: {svg, tip, wrap, legend, r, seg(mn,c)->[va,vb] complex, div, unit, dec, ref:{v,label}, legendHtml}
+  const {svg, r} = o, W = svg.clientWidth || 800, H = svg.clientHeight || 340;
+  const m = {l:48, r:22, t:24, b:40}, iw = W-m.l-m.r, ih = H-m.t-m.b, div = o.div || 1;
   const cols = [R,Y,B], names = ["Cable R","Cable Y","Cable B"], steps = 16;
   const pts = [[],[],[]];
-  r.minors.forEach(mn => { for (let c=0;c<3;c++) { const [va, vb] = mn.V[c]; const seg = [];
-    for (let t=0;t<=steps;t++) seg.push({x: mn.x0 + mn.l*t/steps, v: cabs(add(va, sc(sub(vb, va), t/steps)))}); pts[c].push(seg); } });
-  const vmax = Math.max(lim*1.15, ...pts.flat(2).map(p=>p.v)) * 1.06;
+  r.minors.forEach(mn => { for (let c=0;c<3;c++) { const [va, vb] = o.seg(mn, c); const seg = [];
+    for (let t=0;t<=steps;t++) seg.push({x: mn.x0 + mn.l*t/steps, v: cabs(add(va, sc(sub(vb, va), t/steps)))/div}); pts[c].push(seg); } });
+  const ref = o.ref.v/div, vmax = Math.max(ref*1.15, ...pts.flat(2).map(p=>p.v)) * 1.06;
   const xs = x => m.l + x/r.total*iw, ys = v => m.t + ih - v/vmax*ih;
   const yStep = niceStep(vmax, 5), xStep = niceStep(r.total, W < 500 ? 4 : 8);
-  let g = `<rect x="${m.l}" y="${ys(vmax)}" width="${iw}" height="${ys(lim)-ys(vmax)}" fill="var(--critical-bg)" opacity=".6"/>`;
+  let g = `<rect x="${m.l}" y="${ys(vmax)}" width="${iw}" height="${Math.max(0,ys(ref)-ys(vmax))}" fill="var(--critical-bg)" opacity=".6"/>`;
   for (let v=0; v<=vmax; v+=yStep) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${ys(v)+4}" text-anchor="end" font-size="11.5" fill="var(--text-secondary)">${+v.toFixed(2)}</text>`;
   for (let x=0; x<=r.total+1e-9; x+=xStep) g += `<text x="${xs(x)}" y="${H-m.b+16}" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">${fmt(x,0)}</text>`;
   g += `<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">Distance along the route (m)</text>`;
-  g += `<text transform="translate(12 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-secondary)">Volts</text>`;
-  r.joints.forEach(jn => {
-    const x = xs(jn.x), f = jn.cond!=="ok";
+  g += `<text transform="translate(12 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${o.unit==="kV"?"Kilovolts":"Volts"}</text>`;
+  let lastLab = -1e9; const labW = W < 500 ? 46 : 40;
+  r.joints.forEach((jn, k) => {
+    const x = xs(jn.x), f = jn.cond!=="ok", next = r.joints[k+1], crowded = x - lastLab < labW || (!f && next && next.cond!=="ok" && xs(next.x) - x < labW);
     g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="${f?"var(--critical)":"var(--text-secondary)"}" stroke-opacity="${f?0.85:jn.type==="xb"?0.3:0.55}" stroke-dasharray="${jn.type==="xb"||f?"3 4":""}" stroke-width="${f?1.5:1}"/>`;
+    if (crowded && !f) return; lastLab = x;
     g += `<text x="${x}" y="${m.t-8}" text-anchor="middle" font-size="10.5" font-weight="${f?700:400}" fill="${f?"var(--critical)":"var(--text-secondary)"}">${f?"⚠":""}${short(jn)}</text>`;
   });
-  g += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(lim)}" y2="${ys(lim)}" stroke="var(--critical)" stroke-width="2" stroke-dasharray="7 5"/><text x="${m.l+6}" y="${ys(lim)-6}" font-size="12" font-weight="700" fill="var(--critical)">Limit ${fmt(lim,0)} V</text>`;
+  g += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(ref)}" y2="${ys(ref)}" stroke="var(--critical)" stroke-width="2" stroke-dasharray="7 5"/><text x="${W-m.r-6}" y="${ys(ref)-6}" text-anchor="end" font-size="12" font-weight="700" fill="var(--critical)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke">${o.ref.label}</text>`;
   g += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(0)}" y2="${ys(0)}" stroke="var(--text-secondary)" stroke-opacity=".6"/>`;
   for (let c=2;c>=0;c--) {
     const d = pts[c].map(seg => seg.map((p,i)=>`${i?"L":"M"}${xs(p.x).toFixed(1)} ${ys(p.v).toFixed(1)}`).join("")).join("");
     g += `<path d="${d}" fill="none" stroke="var(--surface-1)" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cols[c]}" stroke-width="2.5" stroke-linejoin="round"/>`;
     pts[c].forEach(seg => [seg[0], seg[seg.length-1]].forEach(p => g += `<circle cx="${xs(p.x)}" cy="${ys(p.v)}" r="3.5" fill="${cols[c]}" stroke="var(--surface-1)" stroke-width="1.5"/>`));
   }
-  g += `<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="var(--text-primary)" stroke-opacity=".35" style="display:none"/><g id="hd"></g><rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="var(--text-primary)" stroke-opacity=".35" style="display:none"/><g class="hd"></g><rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g;
-  $("legend").innerHTML = (s => s)(state.form==="trefoil" ? `<span><i class="sw" style="background:${R}"></i>Sheath voltage (the 3 lines overlap in trefoil)</span>` : [0,1,2].map(c=>`<span><i class="sw" style="background:${cols[c]}"></i>Sheath on ${names[c]}</span>`).join(""))
-    + `<span><i class="sw" style="background:var(--critical)"></i>Limit (red area = unsafe)</span>`;
-  const hit = $("hit"), tip = $("tip"), xh = $("xh"), hd = $("hd");
+  o.legend.innerHTML = o.legendHtml(cols, names) + `<span><i class="sw" style="background:var(--critical)"></i>${o.ref.legend}</span>`;
+  const hit = svg.querySelector(".hit"), xh = svg.querySelector(".xh"), hd = svg.querySelector(".hd"), tip = o.tip;
   const move = ev => {
     const p0 = ev.touches ? ev.touches[0] : ev, rect = svg.getBoundingClientRect(), px = (p0.clientX-rect.left)*(W/rect.width);
     const x = Math.max(0, Math.min(r.total, (px-m.l)/iw*r.total));
     const mn = r.minors[Math.max(0, r.minors.findIndex(q => x <= q.x1 + 1e-9))], t = mn.l ? (x - mn.x0)/mn.l : 0;
-    const vals = [0,1,2].map(c => cabs(add(mn.V[c][0], sc(sub(mn.V[c][1], mn.V[c][0]), t))));
+    const vals = [0,1,2].map(c => { const [va, vb] = o.seg(mn, c); return cabs(add(va, sc(sub(vb, va), t)))/div; });
     const X = xs(x); xh.setAttribute("x1",X); xh.setAttribute("x2",X); xh.style.display="";
     hd.innerHTML = vals.map((v,c)=>`<circle cx="${X}" cy="${ys(v)}" r="4" fill="${cols[c]}" stroke="var(--surface-1)" stroke-width="2"/>`).join("");
-    tip.innerHTML = `<b>${fmt(x,0)} m · section ${mn.sec+1}, minor ${mn.j+1}</b>` + vals.map((v,c)=>`<div class="row"><i class="sw" style="background:${cols[c]}"></i>${names[c]}: ${fmt(v)} V</div>`).join("");
+    tip.innerHTML = `<b>${fmt(x,0)} m · section ${mn.sec+1}, minor ${mn.j+1}</b>` + vals.map((v,c)=>`<div class="row"><i class="sw" style="background:${cols[c]}"></i>${names[c]}: ${fmt(v, o.dec ?? 1)} ${o.unit}</div>`).join("");
     tip.style.display = "block";
-    const wrapW = $("chartwrap").clientWidth, sx = X*rect.width/W;
+    const wrapW = o.wrap.clientWidth, sx = X*rect.width/W;
     tip.style.left = Math.max(0, (sx + 14 + tip.offsetWidth > wrapW ? sx - tip.offsetWidth - 14 : sx + 14)) + "px";
     tip.style.top = Math.max(0, ys(Math.max(...vals))*rect.height/H - 10) + "px";
   };
   hit.onmousemove = move; hit.ontouchstart = move; hit.ontouchmove = e => { e.preventDefault(); move(e); };
   hit.onmouseleave = hit.ontouchend = () => { tip.style.display="none"; xh.style.display="none"; hd.innerHTML=""; };
+}
+function drawChart(r, lim) {
+  plotRoute({ svg:$("chart"), tip:$("tip"), wrap:$("chartwrap"), legend:$("legend"), r, seg:(mn,c) => mn.V[c], unit:"V",
+    ref:{v:lim, label:`Limit ${fmt(lim,0)} V`, legend:"Limit (red area = unsafe)"},
+    legendHtml:(cols,names) => state.form==="trefoil" ? `<span><i class="sw" style="background:${R}"></i>Sheath voltage (the 3 lines overlap in trefoil)</span>` : [0,1,2].map(c=>`<span><i class="sw" style="background:${cols[c]}"></i>Sheath on ${names[c]}</span>`).join("") });
 }
 
 /* ---------- help, CSV, theme ---------- */
