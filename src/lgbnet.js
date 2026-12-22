@@ -216,7 +216,7 @@ function bars(host, list, key, sub) {
   const tip = tooltip(host);
   if (list.head) {  // column headings when the bars carry an annualised figure or a change
     const h = mk('div', 'bar bh' + (list[0].ann != null ? ' wa' : ' wc'));
-    h.append(mk('span'), mk('span'), mk('span', 'bn', list.head.n), mk('span', 'bp', '%'), ...(list[0].ann != null ? [mk('span', 'ba', list.head.ann)] : []), mk('span', 'bc', list.head.chg));
+    h.append(mk('span', 'bl'), mk('span', 'bn', list.head.n), mk('span', 'bp', '%'), ...(list[0].ann != null ? [mk('span', 'ba', list.head.ann)] : []), mk('span', 'bc', list.head.chg));
     host.insertBefore(h, tip.node);
   }
   for (const r of list) {
@@ -229,7 +229,7 @@ function bars(host, list, key, sub) {
     f.style.width = (100 * r.n) / max + '%'; t.append(f);
     b.append(l, t, mk('span', 'bn', compact.format(r.n)), mk('span', 'bp', r.pct + '%'));
     if (r.ann != null) { b.classList.add('wa'); b.append(mk('span', 'ba', '≈ ' + compact.format(r.ann))); }
-    if (r.chip !== undefined) { b.classList.add(r.ann != null ? 'wa' : 'wc'); b.append(r.chip || mk('span')); }
+    if (r.chip !== undefined) { b.classList.add(r.ann != null ? 'wa' : 'wc'); b.append(r.chip || mk('span', 'bc')); }
     b.addEventListener('pointermove', (ev) => tip.show(ev, [r.label || r.v, `${fmt.format(r.n)} breakdowns · ${r.pct}%`]));
     b.addEventListener('pointerleave', () => tip.hide());
     host.insertBefore(b, tip.node);
@@ -242,7 +242,7 @@ const MEASURE = {
 };
 function yearColor(y, years) {
   const idx = years.length - 1 - years.indexOf(y);  // 0 = latest
-  return idx === 0 ? 'var(--brick)' : idx === 1 ? 'var(--ink)' : idx === 2 ? 'var(--muted)' : 'var(--line)';
+  return idx === 0 ? 'var(--acc)' : idx === 1 ? '#d08a2e' : idx === 2 ? 'var(--muted)' : 'var(--line)';
 }
 function trend(base) {
   const host = $('g-trend');
@@ -420,7 +420,7 @@ function drawMap(list) {
     const p = sv('path', { d: s.d, class: 'st' + (n ? '' : ' zero') + (g && sel.size && !sel.has(g.st) ? ' dim' : '') + (g && sel.has(g.st) ? ' sel' : '') });
     const pc = g && trendMode ? chg(g.st) : null;
     p.style.fill = trendMode ? (pc == null ? 'var(--soft)' : `color-mix(in srgb, ${trendColor(pc)} 80%, var(--map0))`)
-      : m ? `color-mix(in srgb, var(--brick) ${Math.round(14 + (86 * m) / max)}%, var(--map0))` : 'var(--soft)';
+      : m ? `color-mix(in srgb, var(--acc) ${Math.round(14 + (86 * m) / max)}%, var(--map0))` : 'var(--soft)';
     const tipLines = trendMode && g && cmpd
       ? [g.st, pc == null ? `${fmt.format(n)} breakdowns · none in ${cmpd.P.prev.label}` : `${pctTxt(pc)} · ${fmt.format(n)} vs ${fmt.format(cmpd.prev.get(g.st))} (${cmpd.P.prev.label})`]
       : heatK && g && o ? [g.st, `${o.item}: ${fmt.format(o.n)} of ${fmt.format(o.total)} breakdowns · ${o.pct.toFixed(1)}%`]
@@ -551,7 +551,7 @@ function stateSummary(rows, P) {
     const shown = list.slice(0, 4), rest = list.slice(4).reduce((a, o) => a + o.n, 0);
     if (rest) shown.push({ v: 'Other', n: rest, pct: Math.round((100 * rest) / n) });
     shown.forEach((o, i) => {
-      const col = `color-mix(in srgb, var(--brick) ${SHADES[i]}%, var(--muted))`;
+      const col = `color-mix(in srgb, var(--acc) ${SHADES[i]}%, var(--muted))`;
       const seg = mk('span', null, (100 * o.n) / n >= 9 ? `${o.pct}%` : ''); seg.style.flex = String(o.n); seg.style.background = col; seg.title = `${lab(o.v)}: ${fmt.format(o.n)} (${o.pct}%)`;
       st.append(seg);
       const kk = mk('span'), sw = mk('i'); sw.style.background = col; kk.append(sw, lab(o.v), mk('b', null, `${o.pct}%`)); const c = o.v !== 'Other' && chip(o.n, pm.get(o.v) || 0); if (c) kk.append(c); key.append(kk);
@@ -660,8 +660,8 @@ function stateTable(base) {
     const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${o.k} breakdowns per year: ${years.map((y, i) => `${y}${y === maxY && partial ? ` so far ${vals[i]}, annualised about ${annV}` : ` ${vals[i]}`}`).join(', ')}` });
     vals.forEach((v, i) => {
       const x = i * (bw + gap), h = Math.max(v ? 1.5 : 0, ((base - 2) * v) / spMax), last = i === vals.length - 1;
-      if (last && partial && annV > v) { const ha = ((base - 2) * annV) / spMax; svg.append(sv('rect', { x, y: base - ha, width: bw, height: ha, rx: 2, fill: 'var(--brick)', opacity: 0.3 })); }
-      svg.append(sv('rect', { x, y: base - h, width: bw, height: h, rx: 2, fill: last ? 'var(--brick)' : 'var(--muted)', opacity: last ? 1 : 0.55 }));
+      if (last && partial && annV > v) { const ha = ((base - 2) * annV) / spMax; svg.append(sv('rect', { x, y: base - ha, width: bw, height: ha, rx: 2, fill: 'var(--acc)', opacity: 0.3 })); }
+      svg.append(sv('rect', { x, y: base - h, width: bw, height: h, rx: 2, fill: last ? 'var(--acc)' : 'var(--muted)', opacity: last ? 1 : 0.55 }));
       svg.append(sv('text', { x: x + bw / 2, y: H - 1, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--muted)' }, `'${String(years[i]).slice(2)}`));
     });
     svg.append(sv('line', { x1: 0, x2: W, y1: base + 0.5, y2: base + 0.5, stroke: 'var(--line)' }));
@@ -788,6 +788,7 @@ function draw() {
   $('g-reset').hidden = !any;
   $('g-showing').replaceChildren(mk('b', null, fmt.format(rows.length)), ` of ${fmt.format(inP.length)} breakdowns`);
   for (const k of FILTERS) syncMenu(k, counts(inP.filter((r) => match(r, k)), k).sort(k === 'kv' ? (a, b) => (+a.v || 1e9) - (+b.v || 1e9) : (a, b) => (a.v < b.v ? -1 : 1)));
+  filterChips($('g-reset').closest('.fbar'));
 
   // headline figures
   const now = sums(rows);
@@ -804,15 +805,29 @@ function draw() {
   change($('g-k-du-s'), now.du, before && before.du, pl);
 
   // summary sentence
-  const lede = $('g-lede'); lede.replaceChildren();
-  const b = (t) => mk('b', null, t);
-  if (!rows.length) lede.append('No breakdowns match these filters.');
+  // verdict band: improving / slight increase / worsening, as on the PDF report
+  const lede = $('g-lede');
+  if (!rows.length) { lede.className = 'verdict'; lede.replaceChildren(mk('div', 'v-word', 'No breakdowns match these filters')); }
   else {
     const st = counts(rows, 's'), cs = counts(rows, 'c').filter((x) => x.v !== 'Not recorded');
-    lede.append(P.id === 'all' ? 'Across all years, ' : `In ${P.label}, `, b(fmt.format(rows.length)), ' medium-voltage breakdowns');
-    if (before && before.n) { const pct = ((now.n - before.n) / before.n) * 100; lede.append(', ', b(`${Math.abs(pct).toFixed(1)}% ${pct >= 0 ? 'more' : 'fewer'}`), ` than the ${pl}`); }
-    lede.append('. ', b(st[0].v), ` had the most (${fmt.format(st[0].n)})`);
-    if (cs.length) lede.append(', and ', b(cs[0].v.toLowerCase()), ` was the leading cause (${cs[0].pct}%).`); else lede.append('.');
+    const cN = before && before.n ? ((now.n - before.n) / before.n) * 100 : null, rN = cN == null ? null : Math.round(cN);
+    const partial = P.id !== 'all' && P.end.slice(5) !== '12-31', y4 = P.id.slice(0, 4);
+    lede.className = 'verdict ' + (rN == null ? 'v-none' : rN <= 0 ? 'v-good' : rN <= 5 ? 'v-warn' : 'v-bad');
+    const main = mk('div', 'v-main');
+    main.append(mk('div', 'v-word', rN == null ? (P.id === 'all' ? 'All years' : P.label) : rN <= 0 ? 'Improving' : rN <= 5 ? 'Slight increase' : 'Worsening'));
+    const line = mk('div', 'v-line');
+    if (cN == null) line.append(`${fmt.format(now.n)} breakdowns${P.prev ? '' : ', no earlier period to compare'}`);
+    else line.append(`Breakdowns ${cN >= 0 ? 'up' : 'down'} `, mk('b', null, `${Math.abs(cN).toFixed(1)}%`), ` on the ${pl}: ${fmt.format(now.n)} against ${fmt.format(before.n)}`);
+    main.append(line);
+    lede.replaceChildren(main);
+    if (partial) { const a = mk('div', 'v-ann'); a.append(mk('b', null, '≈ ' + fmt.format(Math.round(now.n * dayOfY(`${y4}-12-31`) / dayOfY(P.end)))), mk('span', null, `${y4} annualised`)); lede.append(a); }
+    const facts = mk('ul', 'v-facts');
+    const fact = (k, v, n) => { const li = mk('li'); li.append(mk('small', null, k), mk('b', null, v), mk('span', null, n)); facts.append(li); };
+    if (!G.s.size || G.s.size > 1) fact('Most breakdowns', st[0].v, fmt.format(st[0].n));
+    else { const sn = counts(rows, 'st'); if (sn.length) fact('Busiest station', sn[0].v, fmt.format(sn[0].n)); }
+    if (cs.length) fact('Leading cause', cs[0].v, `${cs[0].pct}%`);
+    const eq = counts(rows, 'e').filter((x) => x.v !== 'Not recorded'); if (eq.length) fact('Most failed equipment', eq[0].v, `${eq[0].pct}%`);
+    lede.append(facts);
   }
 
   // charts
@@ -829,7 +844,7 @@ function draw() {
   const stateOf = new Map(ROWS.map((r) => [r.st, r.s]));
   bars($('g-c-st'), yoy('st', counts(inP.filter((r) => match(r, 'st')), 'st').slice(0, 10)), 'st', (v) => stateOf.get(v));
   const pt = P.id !== 'all' && P.end.slice(5) !== '12-31';
-  document.querySelectorAll('.g-yoy-note').forEach((e) => { e.textContent = !P.prev && !pt ? '' : `${P.prev ? `▲ red = more than the ${P.prev.label}, ▼ green = fewer.` : ''}${pt ? ` ≈ annualised = so far × ${dayOfY(P.id + '-12-31')}/${dayOfY(P.end)} days (an estimate).` : ''}`; });
+  [$('g-key')].forEach((e) => { e.textContent = !P.prev && !pt ? '' : `${P.prev ? `▲ red = more than the ${P.prev.label}, ▼ green = fewer.` : ''}${pt ? ` ≈ annualised = so far × ${dayOfY(P.id + '-12-31')}/${dayOfY(P.end)} days (an estimate).` : ''}`; });
   stateSummary(rows, P);
   repeated(rows, P);
   records(rows);

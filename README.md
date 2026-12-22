@@ -44,3 +44,7 @@ GitHub Pages serves `index.html` from the default branch (Settings → Pages →
 ### Logo
 
 The header logo is built into `index.html` from `assets/logo.svg` (or `.png`, `.jpg`, `.webp`) when that file exists; otherwise a default mark is used. To change it, put the file there and run `python3 scripts/build.py`.
+
+### Look
+
+Steel blue is the page's base colour. Red is kept for faults and increases, and green for improvements. The text font is IBM Plex Sans (SIL Open Font License, `assets/fonts/OFL.txt`). It is built into `index.html` from `assets/fonts/`, so the page needs no internet for fonts. Each tab opens with a summary band, then sections (Trend, Where, What fails, Where to act, Records) reached from the menu under the filters. Less-used filters sit under **More filters**, and every filter in use shows as a chip you can remove.
