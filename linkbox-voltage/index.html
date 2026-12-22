@@ -808,6 +808,7 @@ $("addSec").onclick = () => { state.secs.push([500,500,500]); state.cond = {}; b
 
 
 /* ---------- TNB layout from route length ---------- */
+const MAX_DRUMS = 200;   // 100 km of 500 m drums; keeps the page responsive (the circuit solve grows with the cube of the route size)
 function tnbLayout(len, drum) {
   const n = Math.max(1, Math.ceil(len/drum - 1e-9));
   const drums = Array.from({length:n}, (_,k) => k < n-1 ? drum : +(len - (n-1)*drum).toFixed(1));
@@ -818,7 +819,8 @@ function tnbLayout(len, drum) {
 function tnbShow() {
   const len = +$("tnbLen").value, drum = +$("tnbDrum").value;
   if (!(len > 0 && drum > 0)) { $("tnbOut").textContent = "Enter a route length and drum length."; return null; }
-  const t = tnbLayout(len, drum), E = Math.max(...compute({...state, cond:{}}).E.map(cabs));
+  if (len/drum > MAX_DRUMS) { $("tnbOut").textContent = `That is ${fmt(Math.ceil(len/drum),0)} drums. This builder handles up to ${MAX_DRUMS} drums (100 km of 500 m drums): check the drum length, or build the route in parts.`; return null; }
+  const t = tnbLayout(len, drum), E = Math.max(...perMetre(state).map(cabs));
   const st = t.secs.map(s => s.filter(v=>v>0).length);
   const xb = st.reduce((a,c)=>a+Math.max(0,c-1),0), sj = t.n - t.minors.length;
   const desc = t.secs.map((s,i) => `Major ${i+1}: ${s.filter(v=>v>0).map(v=>fmt(v,0)).join(" + ")} m${s.filter(v=>v>0).length===1?" <b>(solid bonded, both ends earthed)</b>":s.filter(v=>v>0).length===2?" <b>(only 2 minors: does not fully cancel)</b>":""}`).join("<br>");
@@ -1043,7 +1045,7 @@ $("csvBtn").onclick = () => {
     ["Link box","Connected as","Chainage (m)","Standing voltage (V)","Left over at earth (V)","Sheath current (A)"]];
   last.joints.forEach(j => rows.push([j.name, DESC[j.type][j.cond][0], j.x.toFixed(0), j.v.toFixed(2), j.res.toFixed(2), j.i.toFixed(1)]));
   const blob = new Blob([rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n")], {type:"text/csv"});
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "linkbox-voltage.csv"; a.click(); URL.revokeObjectURL(a.href);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "linkbox-voltage.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $("themeBtn").onclick = () => { const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; root.dataset.theme = dark ? "light" : "dark"; render(); };
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
