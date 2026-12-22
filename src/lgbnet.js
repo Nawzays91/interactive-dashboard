@@ -928,7 +928,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 
 // ===== tabs =====
 {
-  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training' };
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools' };
   // The training centre is its own page (training/index.html), shown in a frame that loads
   // the first time the tab is opened and grows to fit its content.
   const startTraining = () => {
@@ -946,6 +946,29 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     });
     f.src = f.dataset.src;
   };
+  // Cable Tools is its own page too (cable-tools/index.html). Its views are short or long, so the frame
+  // follows the height of the page's content, and switching tool scrolls back to the top of the frame.
+  const startTools = () => {
+    const f = document.getElementById('toolframe');
+    if (f.src) return;
+    const fit = () => {
+      try {
+        const b = f.contentDocument && f.contentDocument.body;
+        if (b) f.style.height = b.scrollHeight + 'px';
+      } catch (e) { /* not same-origin (e.g. opened from file://): keep the minimum height */ }
+    };
+    f.addEventListener('load', () => {
+      fit();
+      try {
+        new ResizeObserver(fit).observe(f.contentDocument.body);
+        f.contentWindow.addEventListener('hashchange', () => {
+          const top = f.getBoundingClientRect().top;
+          if (top < 0) window.scrollBy({ top: top - 70 });
+        });
+      } catch (e) {}
+    });
+    f.src = f.dataset.src;
+  };
   const show = () => {
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
     for (const [k, panel] of Object.entries(tabs)) {
@@ -954,7 +977,9 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     }
     if (id === 'lgbnet') window.startLgbnet();
     if (id === 'training') startTraining();
+    if (id === 'tools') startTools();
     document.body.classList.toggle('on-training', id === 'training');
+    document.body.classList.toggle('on-tools', id === 'tools');
     window.dispatchEvent(new Event('resize'));
   };
   window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });

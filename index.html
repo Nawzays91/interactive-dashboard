@@ -73,6 +73,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans
 .trainalt{font-size:13px;color:var(--muted);padding-block:10px}
 .trainalt a{color:inherit}
 body.on-training #refresh,body.on-training .ask-float{display:none}
+.toolframe{background:#f6f6f4}
+body.on-tools #refresh,body.on-tools .ask-float{display:none}
 
 /* hero */
 .hero{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -381,6 +383,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Data Breakdown 33kV from MP 2026<small>Sheet1 · underground cable faults</small></a>
     <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet">LGBNET<small>Medium-voltage breakdowns · 2024 onward</small></a>
     <a class="tab" id="tabbtn-training" role="tab" href="#training" aria-controls="tab-training">UG Cable Training<small>Installation videos · one-stop centre</small></a>
+    <a class="tab" id="tabbtn-tools" role="tab" href="#tools" aria-controls="tab-tools">Cable Tools<small>Bending radius · IR · sheath · voltage drop</small></a>
   </div>
 </nav>
 
@@ -637,6 +640,11 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 <div class="panel" id="tab-training" role="tabpanel" aria-labelledby="tabbtn-training" hidden>
   <iframe class="trainframe" id="trainframe" data-src="training/index.html" title="UG Cable One-Stop Centre: training videos" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
   <p class="in trainalt"><a href="training/index.html" target="_blank" rel="noopener">Open the training centre in its own window</a></p>
+</div>
+
+<div class="panel" id="tab-tools" role="tabpanel" aria-labelledby="tabbtn-tools" hidden>
+  <iframe class="trainframe toolframe" id="toolframe" data-src="cable-tools/index.html" title="Cable Tools: field calculators" loading="lazy"></iframe>
+  <p class="in trainalt"><a href="cable-tools/index.html" target="_blank" rel="noopener">Open Cable Tools in its own window</a></p>
 </div>
 
 <footer>
@@ -2702,7 +2710,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 
 // ===== tabs =====
 {
-  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training' };
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools' };
   // The training centre is its own page (training/index.html), shown in a frame that loads
   // the first time the tab is opened and grows to fit its content.
   const startTraining = () => {
@@ -2720,6 +2728,29 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     });
     f.src = f.dataset.src;
   };
+  // Cable Tools is its own page too (cable-tools/index.html). Its views are short or long, so the frame
+  // follows the height of the page's content, and switching tool scrolls back to the top of the frame.
+  const startTools = () => {
+    const f = document.getElementById('toolframe');
+    if (f.src) return;
+    const fit = () => {
+      try {
+        const b = f.contentDocument && f.contentDocument.body;
+        if (b) f.style.height = b.scrollHeight + 'px';
+      } catch (e) { /* not same-origin (e.g. opened from file://): keep the minimum height */ }
+    };
+    f.addEventListener('load', () => {
+      fit();
+      try {
+        new ResizeObserver(fit).observe(f.contentDocument.body);
+        f.contentWindow.addEventListener('hashchange', () => {
+          const top = f.getBoundingClientRect().top;
+          if (top < 0) window.scrollBy({ top: top - 70 });
+        });
+      } catch (e) {}
+    });
+    f.src = f.dataset.src;
+  };
   const show = () => {
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
     for (const [k, panel] of Object.entries(tabs)) {
@@ -2728,7 +2759,9 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     }
     if (id === 'lgbnet') window.startLgbnet();
     if (id === 'training') startTraining();
+    if (id === 'tools') startTools();
     document.body.classList.toggle('on-training', id === 'training');
+    document.body.classList.toggle('on-tools', id === 'tools');
     window.dispatchEvent(new Event('resize'));
   };
   window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });
