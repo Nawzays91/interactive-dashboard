@@ -69,6 +69,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans
 .tab[aria-selected=true]{color:var(--top-ink);border-bottom-color:#6aa6dc}
 .tab[aria-selected=true] small{color:var(--top-mute)}
 .panel[hidden]{display:none}
+.trainframe{display:block;width:100%;min-height:calc(100vh - 140px);border:0;background:#0b1220}
+.trainalt{font-size:13px;color:var(--muted);padding-block:10px}
+.trainalt a{color:inherit}
+body.on-training #refresh,body.on-training .ask-float{display:none}
 
 /* hero */
 .hero{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -376,6 +380,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
   <div class="in" role="tablist">
     <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Data Breakdown 33kV from MP 2026<small>Sheet1 · underground cable faults</small></a>
     <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet">LGBNET<small>Medium-voltage breakdowns · 2024 onward</small></a>
+    <a class="tab" id="tabbtn-training" role="tab" href="#training" aria-controls="tab-training">UG Cable Training<small>Installation videos · one-stop centre</small></a>
   </div>
 </nav>
 
@@ -628,6 +633,11 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 </main>
 </div>
 
+
+<div class="panel" id="tab-training" role="tabpanel" aria-labelledby="tabbtn-training" hidden>
+  <iframe class="trainframe" id="trainframe" data-src="training/index.html" title="UG Cable One-Stop Centre: training videos" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+  <p class="in trainalt"><a href="training/index.html" target="_blank" rel="noopener">Open the training centre in its own window</a></p>
+</div>
 
 <footer>
   <div class="in">
@@ -2692,7 +2702,24 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 
 // ===== tabs =====
 {
-  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet' };
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training' };
+  // The training centre is its own page (training/index.html), shown in a frame that loads
+  // the first time the tab is opened and grows to fit its content.
+  const startTraining = () => {
+    const f = document.getElementById('trainframe');
+    if (f.src) return;
+    const fit = () => {
+      try {
+        const d = f.contentDocument;
+        if (d && d.documentElement) f.style.height = d.documentElement.scrollHeight + 'px';
+      } catch (e) { /* not same-origin (e.g. opened from file://): keep the minimum height */ }
+    };
+    f.addEventListener('load', () => {
+      fit();
+      try { new ResizeObserver(fit).observe(f.contentDocument.documentElement); } catch (e) {}
+    });
+    f.src = f.dataset.src;
+  };
   const show = () => {
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
     for (const [k, panel] of Object.entries(tabs)) {
@@ -2700,6 +2727,8 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
       document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(k === id));
     }
     if (id === 'lgbnet') window.startLgbnet();
+    if (id === 'training') startTraining();
+    document.body.classList.toggle('on-training', id === 'training');
     window.dispatchEvent(new Event('resize'));
   };
   window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });
