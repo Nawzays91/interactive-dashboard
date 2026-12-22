@@ -40,6 +40,7 @@ nav .links a:hover{background:#1a2633;color:#fff}
     <div class="links">
       <a href="#watch">Watch</a>
       <a href="#library">All videos</a>
+      <a href="#models3d">3D models</a>
       <a href="#about">About</a>
     </div>
   </div>
@@ -77,7 +78,7 @@ nav .links a:hover{background:#1a2633;color:#fff}
     <div class="stage">
       <div class="player">
         <video id="vid" controls playsinline preload="metadata"></video>
-        <div class="nowbar"><h2 id="vtitle"></h2><span class="chip red" id="vcat"></span><span class="chip" id="vlen"></span></div>
+        <div class="nowbar"><h2 id="vtitle"></h2><span class="chip red" id="vcat"></span><span class="chip" id="vlen"></span><button class="chip go3d" id="v3d" hidden>Explore in 3D ›</button></div>
         <div class="bar"><i id="prog"></i></div>
       </div>
       <aside class="steps" aria-label="Step breakdown">
@@ -110,6 +111,45 @@ nav .links a:hover{background:#1a2633;color:#fff}
     <h2>All videos</h2>
     <p class="note">Each video is under 3 minutes and covers the basics only.</p>
     <div class="grid" id="cards"></div>
+  </div>
+</section>
+
+<style>
+.m3d{background:#0f1a25;color:#eef2f6;padding-block:clamp(28px,4vw,56px)}
+.m3d .wrap{max-width:1680px}
+.m3d h2{font-size:clamp(26px,3vw,36px);font-weight:800}
+.m3d .note{color:#b7c3d0;margin:6px 0 16px;max-width:70ch}
+.m3d .pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.m3d .pick button{background:#182533;border:1px solid #223246;color:#e6edf4;border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}
+.m3d .pick button:hover{border-color:#3a506a}
+.m3d .pick button.on{background:var(--red);border-color:var(--red);color:#fff}
+.m3d .frame{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);background:#e6eaef}
+/* fixed pixel height: this page may itself sit in a frame that grows to fit it, so no vh units here */
+.m3d iframe{display:block;width:100%;height:760px;border:0}
+@media(max-width:700px){.m3d iframe{height:640px}}
+.m3d .start{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:linear-gradient(180deg,#0f1a25cc,#0a1118ee);color:#fff;cursor:pointer;border:0;width:100%}
+.m3d .start b{font-size:22px}
+.m3d .start span{color:#b7c3d0}
+.m3d .start i{justify-self:center;font-style:normal;background:var(--red);border-radius:999px;padding:10px 20px;font-weight:800}
+.m3d .alt{margin-top:10px;font-size:14px;color:#98a6b6}
+.m3d .alt a{color:#e6edf4}
+.go3d{border:0;cursor:pointer;background:var(--cu);color:#fff;margin-left:auto}
+.go3d:hover{filter:brightness(1.1)}
+</style>
+<section class="m3d" id="models3d">
+  <div class="wrap">
+    <h2>Interactive 3D models</h2>
+    <p class="note">Build each accessory step by step, take it apart, cut it open or slice across it to see every layer. Drag to rotate, scroll or pinch to zoom, and click any part for details.</p>
+    <div class="pick" id="pick3d">
+      <button data-m="connector">Screen separable connector 11kV 3C</button>
+      <button data-m="joint">Straight through Joint 11kV 1C</button>
+      <button data-m="gis">Plug-In Termination 33kV 1C</button>
+    </div>
+    <div class="frame">
+      <iframe id="frame3d" title="Interactive 3D models of cable accessories" allow="fullscreen" allowfullscreen></iframe>
+      <button class="start" id="start3d" type="button"><b>Open the 3D model</b><span>It loads when you open it, so the videos stay quick.</span><i>▶ Load 3D model</i></button>
+    </div>
+    <p class="alt"><a id="full3d" href="../connector-3d/index.html#connector" target="_blank" rel="noopener">Open the 3D models full screen in a new window</a></p>
   </div>
 </section>
 
@@ -211,6 +251,25 @@ const start = () => { const h = location.hash.slice(1); load(V.some(x => x.id ==
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (cur && h !== cur.id && V.some(x => x.id === h)) load(h, false); });
 addEventListener('claude:export', e => e.detail.setRows('#cards', V.flatMap(v => v.steps.map(s => ({ Video: v.title, Time: fmt(s.t), Step: s.title, Details: s.items.join(' ') })))));
 start();
+
+// ---- interactive 3D models (the 3D pages live in ../connector-3d/, ../joint-3d/, ../gis-3d/)
+const M3D = { 'cable-joint': 'joint', 'gis-termination': 'gis', 'separable-connector': 'connector' };
+let m3d = 'connector';
+function pick3d(m, open) {
+  m3d = m;
+  document.querySelectorAll('#pick3d button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('full3d').href = '../connector-3d/index.html#' + m;
+  const f = $('frame3d');
+  if (f.getAttribute('src')) { try { f.contentWindow.postMessage({ model: m }, '*'); } catch (e) {} }
+  else if (open) { f.src = '../connector-3d/index.html?v=' + Math.floor(Date.now() / 60000) + '#' + m; $('start3d').remove(); }
+}
+$('pick3d').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick3d(b.dataset.m, true); });
+$('start3d').addEventListener('click', () => pick3d(m3d, true));
+$('v3d').addEventListener('click', () => { if (!cur || !M3D[cur.id]) return; pick3d(M3D[cur.id], true); $('models3d').scrollIntoView({ behavior: 'smooth' }); });
+const sync3d = () => { const m = cur && M3D[cur.id]; $('v3d').hidden = !m; if (m && !$('frame3d').getAttribute('src')) pick3d(m, false); };
+new MutationObserver(sync3d).observe($('vtitle'), { childList: true });
+pick3d(m3d, false);
+sync3d();
 }
 </script>
 </body>

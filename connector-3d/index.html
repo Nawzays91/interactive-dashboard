@@ -31,7 +31,7 @@ function show(m) {
   }
   cur = m; document.title = TITLE[m];
   if (location.hash !== '#' + m) history.replaceState(null, '', '#' + m);
-  document.getElementById(m).focus();
+  document.getElementById(m).focus({ preventScroll: true }); // no page jump when shown inside another page
 }
 addEventListener('message', e => { if (e.data && e.data.model) show(e.data.model); });
 addEventListener('hashchange', () => show(location.hash.slice(1)));
