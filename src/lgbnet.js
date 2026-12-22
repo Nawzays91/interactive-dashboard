@@ -242,7 +242,7 @@ const MEASURE = {
 };
 function yearColor(y, years) {
   const idx = years.length - 1 - years.indexOf(y);  // 0 = latest
-  return idx === 0 ? 'var(--acc)' : idx === 1 ? '#d08a2e' : idx === 2 ? 'var(--muted)' : 'var(--line)';
+  return idx === 0 ? 'var(--acc)' : idx === 1 ? 'var(--yr2)' : idx === 2 ? 'var(--muted)' : 'var(--line)';
 }
 function trend(base) {
   const host = $('g-trend');
