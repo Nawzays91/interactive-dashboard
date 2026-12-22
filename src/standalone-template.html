@@ -357,6 +357,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     <div class="ms" id="f-component" data-label="Component"></div>
     <button type="button" class="reset" id="reset" hidden>Clear all</button>
     <span class="showing" id="showing"></span>
+    <button type="button" class="dl rep-btn" id="report" title="A PDF report card of the records in view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Generate report (PDF)</span></button>
   </div>
 </nav>
 
@@ -952,6 +953,7 @@ $('c-state-back').addEventListener('click', () => { F.state.clear(); draw(); });
   if (fl && top && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => fl.classList.toggle('away', e.isIntersecting)).observe(top);
 }
 selects();
+// __SHEET1_REPORT_JS__
 window.refreshLog = loadLive;
 $('reset').addEventListener('click', () => { for (const k in F) F[k].clear(); draw(); });
 $('q').addEventListener('input', () => table(DATA.filter((r) => match(r))));

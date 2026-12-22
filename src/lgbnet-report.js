@@ -341,3 +341,5 @@ async function downloadReport() {
   } catch (e) { console.error(e); alert('The report could not be made: ' + e.message); }
   bt.disabled = false; lab.textContent = was;
 }
+// shared with the 33kV tab's report
+window.PDFKIT = { pdfDoc, logoJpeg };

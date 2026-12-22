@@ -115,6 +115,7 @@ def main():
     geo = (ROOT / "data" / "geo" / "peninsular-paths.json").read_text(encoding="utf-8")
     site = (ROOT / "src" / "standalone-template.html").read_text(encoding="utf-8")
     site = site.replace("__LOGO__", logo_html())
+    site = site.replace("// __SHEET1_REPORT_JS__", (ROOT / "src" / "sheet1-report.js").read_text(encoding="utf-8"))
     site = site.replace("__LGBNET_PANEL__", (ROOT / "src" / "lgbnet-panel.html").read_text(encoding="utf-8"))
     site = site.replace("__LGBNET_JS__", (ROOT / "src" / "lgbnet.js").read_text(encoding="utf-8").replace("// __REPORT_JS__", (ROOT / "src" / "lgbnet-report.js").read_text(encoding="utf-8")))
     site = site.replace("__LGBNET__", (ROOT / "data" / "lgbnet.json").read_text(encoding="utf-8"))
