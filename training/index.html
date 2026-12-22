@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UG Cable One-Stop Centre</title>
+<meta name="claude:search" content="A video learning centre for underground (UG) cable work: short narrated animations of cable identification, an 11kV cable joint, a GIS plug-in termination, an inner-cone plug-in termination and a separable T-body connector. Pick a video, watch it, and jump to any step from its breakdown list. Dark cable-themed page with copper and red accents, like a training portal or video library.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d141c);--ink:light-dark(#141a21,#eef2f6);--mut:light-dark(#5a6573,#98a6b6);--panel:light-dark(#f2f4f7,#16212d);--line:light-dark(#dde2e8,#243244);--red:#d7261e;--cu:#c8793a;--sheath:#2f343c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{background:#0a1118;color:#eef2f6;border-bottom:3px solid var(--red)}
+nav .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo svg{flex:none}
+nav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav .links a{color:#c9d3de;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav .links a:hover{background:#1a2633;color:#fff}
+</style>
+<nav>
+  <div class="wrap">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#2f343c"/><circle cx="17" cy="17" r="12" fill="#1a1b1f"/><circle cx="17" cy="17" r="9.5" fill="#ece6cf"/><circle cx="17" cy="17" r="5" fill="#c8793a"/></svg>
+      UG Cable One-Stop Centre
+    </div>
+    <div class="links">
+      <a href="#watch">Watch</a>
+      <a href="#library">All videos</a>
+      <a href="#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+.hero{background:linear-gradient(180deg,#0a1118,#0f1a25);color:#eef2f6;padding-block:clamp(22px,3vw,40px) clamp(28px,4vw,56px)}
+.hero h1{font-size:clamp(30px,4.2vw,48px);font-weight:800}
+.hero .lead{color:#b7c3d0;max-width:62ch;margin:10px 0 22px;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.player{background:#000;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.player video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.nowbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:#121c27}
+.nowbar h2{font-size:20px;font-weight:800;color:#fff}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#243244;color:#cfd9e4}
+.chip.red{background:var(--red);color:#fff}
+.steps{background:#121c27;border-radius:14px;padding:16px;max-height:min(72vh,640px);overflow:auto}
+.steps h3{font-size:17px;font-weight:800;color:#fff;margin-bottom:4px}
+.steps p.sub{margin:0 0 10px;color:#98a6b6;font-size:14px}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li button{width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;background:#182533;border:1px solid #223246;border-radius:10px;padding:10px 12px;cursor:pointer;color:#e6edf4;min-height:44px}
+.steps li button:hover{border-color:#3a506a}
+.steps li.on button{background:#2a1714;border-color:var(--red)}
+.steps .tm{font-weight:800;color:var(--cu);font-variant-numeric:tabular-nums;font-size:14px;padding-top:1px}
+.steps .tt{font-weight:700}
+.steps .ds{grid-column:2;color:#a9b6c4;font-size:14px;line-height:1.4}
+.bar{height:4px;background:#223246;border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+</style>
+<section class="hero" id="watch">
+  <div class="wrap">
+    <h1>Underground cable work, step by step</h1>
+    <p class="lead">Short narrated animations of the main UG cable jobs. Pick a video, then use its breakdown to jump straight to any step.</p>
+    <div class="stage">
+      <div class="player">
+        <video id="vid" controls playsinline preload="metadata"></video>
+        <div class="nowbar"><h2 id="vtitle"></h2><span class="chip red" id="vcat"></span><span class="chip" id="vlen"></span></div>
+        <div class="bar"><i id="prog"></i></div>
+      </div>
+      <aside class="steps" aria-label="Step breakdown">
+        <h3>Step breakdown</h3>
+        <p class="sub" id="vsub"></p>
+        <ol id="steplist"></ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+.lib{padding-block:clamp(28px,4vw,56px)}
+.lib h2{font-size:clamp(26px,3vw,36px);font-weight:800}
+.lib .note{color:var(--mut);margin:6px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0}
+.card:hover{border-color:var(--cu)}
+.card.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.card .th{position:relative}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0d141c}
+.card .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px}
+.card .bd{padding:12px 14px 14px;display:grid;gap:4px}
+.card .cat{font-size:13px;font-weight:700;color:var(--red)}
+.card h3{font-size:19px;font-weight:800}
+.card p{margin:0;color:var(--mut);font-size:15px}
+</style>
+<section class="lib" id="library">
+  <div class="wrap">
+    <h2>All videos</h2>
+    <p class="note">Each video is under 3 minutes and covers the basics only.</p>
+    <div class="grid" id="cards"></div>
+  </div>
+</section>
+
+<style>
+.keys{background:var(--panel);border-block:1px solid var(--line);padding-block:clamp(28px,4vw,56px)}
+.keys .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+@media(max-width:860px){.keys .cols{grid-template-columns:minmax(0,1fr)}}
+.keys h2{font-size:clamp(24px,2.8vw,34px);font-weight:800}
+.keys ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 46px;position:relative;font-size:16px}
+.keys li::before{content:"";position:absolute;left:14px;top:15px;width:18px;height:18px;border-radius:50%;background:var(--cu)}
+.keys li.w::before{background:var(--red)}
+.warnbox{margin-top:14px;background:#3b2a0a;color:#ffd58a;border-radius:12px;padding:14px 16px;font-weight:700}
+</style>
+<section class="keys" id="about">
+  <div class="wrap cols">
+    <div>
+      <h2 id="ktitle">Remember</h2>
+      <p style="color:var(--mut)">Key points for the video you are watching.</p>
+      <div class="warnbox">These videos show the basic sequence only. Always follow the full installation instructions for exact dimensions and torque values.</div>
+    </div>
+    <ul id="keylist"></ul>
+  </div>
+</section>
+
+<style>
+footer{background:#0a1118;color:#b7c3d0;padding-block:28px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between}
+footer b{color:#fff;font-size:18px}
+footer small{display:block;color:#8494a6;font-size:14px}
+</style>
+<footer>
+  <div class="wrap">
+    <div>
+      <small>Prepared by</small>
+      <b>Mohamad Syazwan Bin Mohd Rashid</b>
+      <small>Jurutera Kanan · ATE - UG Cable Performance &amp; Diagnostic · Engineering Services</small>
+    </div>
+    <small>UG Cable One-Stop Centre · training videos</small>
+  </div>
+</footer>
+
+<script>
+{
+const V = [{"id": "cable-identification", "src": "media/cable-identification.mp4", "poster": "media/cable-identification.jpg", "cat": "Testing", "title": "Cable Identification", "blurb": "Find the right cable at the joint pit using the transmitter and receiver: flexible clamp or twisted field sensor.", "total": 111.8, "steps": [{"t": 4.0, "title": "Two methods, three locations", "items": ["Calibrate at the near end, compare at the far end, identify at the joint pit."]}, {"t": 13.7, "title": "Make it safe", "items": ["Switch off, lock and tag, and prove the circuit dead.", "No cable earth at the near end.", "Open the sheath earth connection."]}, {"t": 26.8, "title": "Earth the far end", "items": ["Switch off and prove dead.", "Apply earth: this is the \"earthed end\"."]}, {"t": 33.1, "title": "Connect the transmitter", "items": ["Leads into the matching sockets.", "Red to the core under test.", "Black to the screen / earth.", "Green/yellow to substation earth."]}, {"t": 42.4, "title": "Switch on and check", "items": ["Switch on the transmitter.", "Green battery light: good.", "Green signal light: circuit complete."]}, {"t": 50.4, "title": "Calibrate the receiver", "items": ["Clamp the cable, arrow towards the far end.", "Raise the gain to almost full green.", "Then never change the gain."]}, {"t": 62.2, "title": "Compare", "items": ["Green signal on the correct cable.", "Note the signal level."]}, {"t": 69.8, "title": "Identify the cable", "items": ["Clamp each cable in turn.", "Good green signal = the correct cable."]}, {"t": 79.1, "title": "Twisted field sensor", "items": ["Transmitter connected core to core.", "Alternating green / red along the cable = the cable under test."]}, {"t": 90.2, "title": "Identify the cable", "items": ["Move the sensor along each cable.", "Alternating green and red = the correct cable."]}, {"t": 99.4, "title": "Switch off", "items": ["Switch off the receiver.", "Then switch off the transmitter."]}], "keys": [["Make the circuit dead and safe at both ends before you start.", 1], ["Calibrate at the near end, compare at the far end, identify at the joint pit.", 0], ["Set the receiver gain once, and never change it afterwards.", 1], ["Method A: green signal. Method B: alternating green and red.", 0]]}, {"id": "cable-joint", "src": "media/cable-joint.mp4", "poster": "media/cable-joint.jpg", "cat": "Joint", "title": "11kV Cable Joint", "blurb": "Cold shrink straight-through joint with resin: strip, connect, insulate, screen, tape and inject.", "total": 105.6, "steps": [{"t": 4.2, "title": "Strip the cables", "items": ["Strip both cable ends in stages, layer by layer.", "Use the dimensions in the installation instructions."]}, {"t": 13.4, "title": "Park the tubes", "items": ["Park the PM insulating tube on one cable.", "Park the copper screen sleeve on the other."]}, {"t": 20.5, "title": "Mechanical connector", "items": ["Insert both conductors into the connector.", "Push the cores hard together.", "Tighten the shear bolts until the heads shear off."]}, {"t": 30.5, "title": "Clean, mark and lubricate", "items": ["Clean, then place the marker tape.", "Apply the red lubricant."]}, {"t": 38.5, "title": "PM insulating tubing", "items": ["Align the tube to the marker tape.", "Pull the cord to shrink it in place.", "Check the position early, then complete."]}, {"t": 49.6, "title": "Copper screen sleeve", "items": ["Seal the tube ends with black mastic.", "Stretch the copper screen sleeve over the joint, then secure it with springs."]}, {"t": 58.5, "title": "Tapes", "items": ["Wrap the PVC tape, then the spacer tape, with half overlap."]}, {"t": 66.1, "title": "Valve and envelope tape", "items": ["Fix the injection valve.", "Wrap the envelope tape in the direction of resin flow."]}, {"t": 73.4, "title": "Vents and resin", "items": ["Cover with restriction tape and cut the bleed vents.", "Mix the resin and load the gun."]}, {"t": 81.4, "title": "Inject the resin", "items": ["Inject through the valve.", "Seal each vent as resin comes out."]}, {"t": 89.9, "title": "Check and settle", "items": ["Release any air traps.", "Let the joint settle before burying, then tag it."]}], "keys": [["Strip in stages to the dimensions in the instructions, and keep everything clean.", 0], ["Push the cores hard together before tightening the shear bolts.", 1], ["Build up the joint in order: tube, screen, tapes, then resin.", 0], ["Inject until resin comes out of both vents, then let it settle.", 0]]}, {"id": "gis-termination", "src": "media/gis-termination.mp4", "poster": "media/gis-termination.jpg", "cat": "Termination", "title": "GIS Plug-in Termination", "blurb": "Single-core plug-in termination for gas-insulated switchgear: prepare, rebuild the screen, fit and install.", "total": 93.1, "steps": [{"t": 4.4, "title": "Strip the cable end", "items": ["Saw the cable end square.", "Strip it in stages to the dimensions in the instructions.", "Chamfer the insulation end."]}, {"t": 13.5, "title": "Sheath, mastic, wires", "items": ["Chamfer the outer sheath.", "Wrap water tightness mastic.", "Bend the copper wires back neatly."]}, {"t": 20.8, "title": "Semi-con and conductor", "items": ["Remove the semi-con without scratching the insulation.", "Tape the conductor end."]}, {"t": 28.2, "title": "Copper mesh", "items": ["Wrap the copper mesh towards the sheath.", "Secure it with the constant force spring, then mastic."]}, {"t": 35.5, "title": "Black PVC tape", "items": ["Cover the copper mesh with black PVC tape."]}, {"t": 42.2, "title": "Semi-conductive tape", "items": ["Build up the insulation screen with semi-conductive tape."]}, {"t": 47.1, "title": "Tubing and bell parts", "items": ["Fit the silicone tubing.", "Fit the bell end cover (a little grease).", "Slide on the bell housing."]}, {"t": 56.4, "title": "Stress adapter", "items": ["Clean and grease the insulation.", "Push on the stress adapter to its mark."]}, {"t": 64.3, "title": "Support and contact rings", "items": ["Fit the support ring, then the contact ring.", "Tighten the screws to the specified torque."]}, {"t": 73.1, "title": "Into the switchgear", "items": ["Clean and grease the bushing and adapter.", "Insert the assembly into the bushing.", "Tighten the bell housing. Do not over-torque.", "Pull the cover over the bell housing."]}], "keys": [["Strip in stages and never scratch the main insulation.", 1], ["Rebuild the screen: copper mesh, spring, PVC and semi-con tapes.", 0], ["Clean and grease every interface before fitting.", 0], ["Use the specified torques, and finish the earth lead properly.", 0]]}, {"id": "plugin-termination", "src": "media/plugin-termination.mp4", "poster": "media/plugin-termination.jpg", "cat": "Termination", "title": "Inner-cone Plug-in Termination", "blurb": "Three-core cable into inner-cone bushings: breakout, core prep, stress cone, contact ring, insert and seal.", "total": 156.1, "steps": [{"t": 3.7, "title": "Prepare the cable", "items": ["Fix the cable with a cleat.", "Remove the outer and inner sheath.", "Abrade and clean the outer sheath."]}, {"t": 11.2, "title": "Mastic and breakout", "items": ["Wrap red mastic on the prepared sheath.", "Shrink on the breakout: turrets first, then the bottom.", "Release the cord. Never pull it."]}, {"t": 20.4, "title": "Core protection tubing", "items": ["Lightly grease the breakout fingers.", "Shrink the tubing onto each core.", "Overlap and shrink a second set."]}, {"t": 29.4, "title": "Align and cut", "items": ["Align the tubing ends.", "Cut the cores to length."]}, {"t": 35.7, "title": "Prepare the core", "items": ["Cut and prepare each core to the dimensions in the instructions.", "Do not nick the insulation."]}, {"t": 44.7, "title": "Trial fit", "items": ["Trial-fit the thrust piece and tension cone.", "The conductor must sit flush with the tension cone."]}, {"t": 53.1, "title": "Copper braid", "items": ["Fit the copper braid under the roll spring."]}, {"t": 58.6, "title": "Tape and abrade", "items": ["Tape the conductor end and mark the paint boundaries.", "Abrade the insulation only, never the semi-con."]}, {"t": 69.8, "title": "Conductive paint", "items": ["Paint the abraded insulation edge with conductive paint, and let it dry."]}, {"t": 77.4, "title": "Slide on the parts", "items": ["Slide on the gland seal tube,", "then the bell flange."]}, {"t": 82.6, "title": "Stress cone", "items": ["Clean and grease.", "Never grease the conductive paint.", "Push the stress cone on in one movement, without twisting."]}, {"t": 92.1, "title": "Contact ring", "items": ["Fit the thrust piece, tension cone and contact ring.", "Tighten to the specified torque."]}, {"t": 101.7, "title": "Clean and grease", "items": ["Clean and grease the bushing and stress cone.", "Never grease the contact ring."]}, {"t": 110.1, "title": "Insert", "items": ["Insert all three terminations together."]}, {"t": 115.6, "title": "Bell flange", "items": ["Fix the bell flange.", "Check the insertion depth, then clamp the cable."]}, {"t": 125.6, "title": "Mastics", "items": ["Red mastic on the bell flange.", "Grey mastic on the tubing."]}, {"t": 132.7, "title": "Water block", "items": ["Build a water block into the copper braid.", "Cover it with grey mastic."]}, {"t": 140.7, "title": "Seal and earth", "items": ["Shrink the gland seal tube over the flange.", "Connect the earth braid."]}], "keys": [["Release the shrink cords; never pull them.", 1], ["Never nick the insulation, and never grease the conductive paint or contact ring.", 1], ["Push the stress cone in one movement, without twisting.", 0], ["Check the insertion depth, then seal and earth.", 0]]}, {"id": "separable-connector", "src": "media/separable-connector.mp4", "poster": "media/separable-connector.jpg", "cat": "Termination", "title": "Separable Connector (T-body)", "blurb": "Screened T-body connector onto a type C bushing: earth braids, breakout, stress cone, lug, T-body and plug.", "total": 118.7, "steps": [{"t": 3.7, "title": "Before you start", "items": ["Trained installers only. Keep the cold shrink spiral straight and pull it out steadily, anti-clockwise."]}, {"t": 16.1, "title": "Core length", "items": ["Set each core length to its final bushing position.", "Remove the outer sheath to suit."]}, {"t": 23.0, "title": "Earth braids", "items": ["Wrap water tightness mastic on the sheath.", "Fit an earth braid on each core with a constant force spring."]}, {"t": 29.9, "title": "Seal and breakout", "items": ["Fill the crutch with mastic, then white PVC tape.", "Shrink on the cable breakout: fingers first, then the body."]}, {"t": 37.8, "title": "Protection tubes", "items": ["Shrink a silicone protection tube onto each core."]}, {"t": 44.2, "title": "Mark and cut", "items": ["Mark each core at its bushing position.", "Cut off the excess."]}, {"t": 50.2, "title": "Strip the core", "items": ["Strip the copper tape and semi-con to the dimensions in the instructions."]}, {"t": 56.4, "title": "Insulation and semi-con tape", "items": ["Remove the insulation to suit the lug.", "Wrap semi-conductive tape over the screen edge."]}, {"t": 63.6, "title": "Stress cone adapter", "items": ["Clean and grease.", "Push the adapter on in one continuous movement."]}, {"t": 72.8, "title": "Mechanical lug", "items": ["Fit the mechanical lug.", "Tighten the shear bolts."]}, {"t": 79.5, "title": "'T' body", "items": ["Grease the adapter.", "Push on the 'T' body."]}, {"t": 84.7, "title": "Bolt and grease", "items": ["Screw the threaded bolt into the bushing.", "Clean and grease the bushing and the T body."]}, {"t": 92.6, "title": "Onto the bushing", "items": ["Push the T body onto the bushing.", "Fit the washer and nut, and tighten."]}, {"t": 99.0, "title": "Insulating plug", "items": ["Clean and grease the plug.", "Push it in and tighten it."]}, {"t": 106.1, "title": "Cap and earth", "items": ["Fit the covering cap.", "Connect the earth. Repeat for each phase."]}], "keys": [["Set each core to its bushing position before cutting.", 0], ["Push the stress cone on in one continuous movement.", 1], ["Clean and grease every interface: adapter, bushing, T body and plug.", 0], ["Fit the cap and connect the earth on every phase.", 0]]}];
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const vid = $('vid');
+let cur = null;
+
+$('cards').innerHTML = V.map(v => `
+  <button class="card" id="card-${v.id}" data-id="${v.id}">
+    <div class="th"><img src="${v.poster}" alt="" loading="lazy"><span class="dur">${fmt(v.total)}</span></div>
+    <div class="bd"><span class="cat">${esc(v.cat)}</span><h3>${esc(v.title)}</h3><p>${esc(v.blurb)}</p></div>
+  </button>`).join('');
+
+function load(id, play) {
+  const v = V.find(x => x.id === id) || V[0];
+  cur = v;
+  vid.src = v.src; vid.poster = v.poster;
+  $('vtitle').textContent = v.title;
+  $('vcat').textContent = v.cat;
+  $('vlen').textContent = fmt(v.total) + ' · ' + v.steps.length + ' steps';
+  $('vsub').textContent = 'Tap a step to jump to it.';
+  $('steplist').innerHTML = v.steps.map((s, i) => `
+    <li id="st-${i}"><button data-t="${s.t}">
+      <span class="tm">${fmt(s.t)}</span><span class="tt">${esc(s.title)}</span>
+      ${s.items.length ? `<span class="ds">${s.items.map(esc).join(' ')}</span>` : ''}
+    </button></li>`).join('');
+  $('ktitle').textContent = 'Remember: ' + v.title;
+  $('keylist').innerHTML = v.keys.map(([k, w]) => `<li class="${w ? 'w' : ''}">${esc(k)}</li>`).join('');
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('on', c.dataset.id === v.id));
+  if (location.hash.slice(1) !== v.id) {
+    try { history.replaceState(null, '', '#' + v.id); } catch (e) {}
+  }
+  if (play) { vid.play().catch(() => {}); }
+}
+
+$('cards').addEventListener('click', e => {
+  const b = e.target.closest('.card'); if (!b) return;
+  load(b.dataset.id, true);
+  $('watch').scrollIntoView({ behavior: 'smooth' });
+});
+$('steplist').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  vid.currentTime = parseFloat(b.dataset.t);
+  vid.play().catch(() => {});
+});
+vid.addEventListener('timeupdate', () => {
+  if (!cur) return;
+  const t = vid.currentTime;
+  $('prog').style.width = (100 * t / cur.total).toFixed(2) + '%';
+  let k = -1;
+  cur.steps.forEach((s, i) => { if (t >= s.t - 0.05) k = i; });
+  cur.steps.forEach((s, i) => { const li = $('st-' + i); if (li) li.classList.toggle('on', i === k); });
+});
+const start = () => { const h = location.hash.slice(1); load(V.some(x => x.id === h) ? h : V[0].id, false); };
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (cur && h !== cur.id && V.some(x => x.id === h)) load(h, false); });
+addEventListener('claude:export', e => e.detail.setRows('#cards', V.flatMap(v => v.steps.map(s => ({ Video: v.title, Time: fmt(s.t), Step: s.title, Details: s.items.join(' ') })))));
+start();
+}
+</script>
+</body>
+</html>

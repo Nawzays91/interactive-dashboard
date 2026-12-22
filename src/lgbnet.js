@@ -879,7 +879,24 @@ window.lgbnetTest = { decode, cleanG, parseCSV };
 
 // ===== tabs =====
 {
-  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet' };
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training' };
+  // The training centre is its own page (training/index.html), shown in a frame that loads
+  // the first time the tab is opened and grows to fit its content.
+  const startTraining = () => {
+    const f = document.getElementById('trainframe');
+    if (f.src) return;
+    const fit = () => {
+      try {
+        const d = f.contentDocument;
+        if (d && d.documentElement) f.style.height = d.documentElement.scrollHeight + 'px';
+      } catch (e) { /* not same-origin (e.g. opened from file://): keep the minimum height */ }
+    };
+    f.addEventListener('load', () => {
+      fit();
+      try { new ResizeObserver(fit).observe(f.contentDocument.documentElement); } catch (e) {}
+    });
+    f.src = f.dataset.src;
+  };
   const show = () => {
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
     for (const [k, panel] of Object.entries(tabs)) {
@@ -887,6 +904,8 @@ window.lgbnetTest = { decode, cleanG, parseCSV };
       document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(k === id));
     }
     if (id === 'lgbnet') window.startLgbnet();
+    if (id === 'training') startTraining();
+    document.body.classList.toggle('on-training', id === 'training');
     window.dispatchEvent(new Event('resize'));
   };
   window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });

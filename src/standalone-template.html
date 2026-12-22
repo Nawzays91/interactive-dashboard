@@ -66,6 +66,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 .tab[aria-selected=true]{color:var(--top-ink);border-bottom-color:var(--brick)}
 .tab[aria-selected=true] small{color:#c9c0b6}
 .panel[hidden]{display:none}
+.trainframe{display:block;width:100%;min-height:calc(100vh - 140px);border:0;background:#0b1220}
+.trainalt{font-size:13px;color:var(--muted);padding-block:10px}
+.trainalt a{color:inherit}
+body.on-training #refresh,body.on-training .ask-float{display:none}
 
 /* hero */
 .hero{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -318,6 +322,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
   <div class="in" role="tablist">
     <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log">Data Breakdown 33kV from MP 2026<small>Sheet1 · underground cable faults</small></a>
     <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet">LGBNET<small>Medium-voltage breakdowns · 2024 onward</small></a>
+    <a class="tab" id="tabbtn-training" role="tab" href="#training" aria-controls="tab-training">UG Cable Training<small>Installation videos · one-stop centre</small></a>
   </div>
 </nav>
 
@@ -414,6 +419,11 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 </div>
 
 __LGBNET_PANEL__
+
+<div class="panel" id="tab-training" role="tabpanel" aria-labelledby="tabbtn-training" hidden>
+  <iframe class="trainframe" id="trainframe" data-src="training/index.html" title="UG Cable One-Stop Centre: training videos" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+  <p class="in trainalt"><a href="training/index.html" target="_blank" rel="noopener">Open the training centre in its own window</a></p>
+</div>
 
 <footer>
   <div class="in">
