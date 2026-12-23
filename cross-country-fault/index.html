@@ -25,6 +25,7 @@ svg{display:block;width:100%}#net{margin-top:10px;touch-action:pan-y}#net text{f
 .two{display:grid;gap:14px;padding-bottom:24px;border-bottom:1px solid var(--line)}.two h3{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 ol{list-style:none;margin:0;padding:0}li.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:18px 0;border-top:1px solid var(--line)}li.r:last-child{border-bottom:1px solid var(--line)}
 li.r b.n{font:700 clamp(22px,2.6vw,30px)/1.1 "IBM Plex Sans",sans-serif;white-space:nowrap;text-align:right}li.r p{grid-column:1/-1}.hot{color:var(--bad)}.ok{color:var(--good)}li strong{font-weight:600}
+#vs{display:grid;gap:10px;margin-top:14px}#vg{background:var(--earth);border-radius:8px}#vg text{font-family:"IBM Plex Sans",sans-serif}
 .tint{background:var(--tint)}.cmp{display:grid;gap:18px;margin-top:20px}.row{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;gap:6px 24px;align-items:center;padding-top:16px;border-top:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:10px;margin:3px 0;font-weight:600;font-variant-numeric:tabular-nums}.bar i{height:18px;min-width:3px;border-radius:0 4px 4px 0}
 .key{display:flex;gap:8px 24px;flex-wrap:wrap;margin-top:10px}.key i{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:-2px;margin-right:7px}
@@ -46,7 +47,8 @@ ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:76ch}.scroll{overfl
 <div class="two"><h3>Fault 1</h3><fieldset><legend>Phase</legend><div class="p" id="gp1"></div></fieldset><fieldset><legend>Feeder</legend><div class="p" id="gf1"></div></fieldset><fieldset><legend>Cable section, counted from the main substation</legend><div class="p" id="gs1"></div></fieldset></div>
 <div class="two"><h3>Fault 2</h3><fieldset><legend>Has a second fault happened?</legend><div class="p" id="gon"></div></fieldset><div id="b2" style="display:grid;gap:14px"><fieldset><legend>Phase</legend><div class="p" id="gp2"></div></fieldset><fieldset><legend>Feeder</legend><div class="p" id="gf2"></div></fieldset><fieldset><legend>Cable section, counted from the main substation</legend><div class="p" id="gs2"></div></fieldset></div></div>
 <div class="two" style="border:0;padding:0"><h3>Condition of the NER</h3><p class="s m">The NER is a resistor between the transformer neutral and earth. It limits earth-fault current.</p><div class="p" id="gn" role="group" aria-label="Condition of the NER"></div></div></div>
-<div><h2>What happens, step by step</h2><ol id="st"></ol><div class="act"><button id="copy" type="button">Copy this explanation</button><button id="reset" type="button">Reset everything</button></div></div></div>
+<div><h2>What happens, step by step</h2><ol id="st"></ol><div class="act"><button id="copy" type="button">Copy this explanation</button><button id="reset" type="button">Reset everything</button></div>
+<section id="vs"><h2>Voltage during the fault</h2><p class="s" id="vt"></p><svg id="vg" role="img"></svg><p class="s m">Voltage from each phase to earth. This shows the general shape only. Time is not to scale.</p></section></div></div>
 
 <div class="band tint"><h2>Why the NER condition matters</h2><p class="m" style="margin-top:6px">A healthy NER limits the first fault but still lets the relay see it. Once there are two faults, even a healthy NER cannot hold the current down. The bars show the general idea and are not to scale.</p>
 <div class="key"><span><i style="background:var(--s1)"></i>First fault only</span><span><i style="background:var(--s2)"></i>Both faults</span></div><div class="cmp" id="cmp"></div></div>
@@ -89,7 +91,26 @@ function run(){
   +row('The copper screen heats up','Can overheat',`The copper screen is thin and now carries most of the fault current. ${st('The longer it takes to clear, the more damage to the cable.')}`,'hot')
   :row('If a second fault follows','<span aria-hidden="true">?</span>','Choose “Yes” under Fault 2 to see how the current changes.'));
  $('cmp').innerHTML=NR.map(([k,l])=>{const x=G[k];return`<div class="row"><h3>${l}</h3><div>${[[x.w,x.c,'--s1'],[k==='short'?88:85,'Very high','--s2']].map(([w,t,c])=>`<div class="bar"><i style="width:${w*.85}%;background:var(${c})"></i>${t}</div>`).join('')}</div><strong class="s ${x.good?'ok':'hot'}">${x.t.replace(/\.$/,'')}</strong></div>`}).join('');
- draw()}
+ draw();volts()}
+// Voltage to earth of each phase over time, in multiples of Uo. First fault: the failed phase goes to earth, so the
+// other two shift by that phase's voltage (1.73 Uo). A shorted NER holds the neutral near earth, so they shift less.
+// Second fault: both failed phases are at earth and the third is measured from the midpoint of the two.
+function volts(){const s=$('vg'),W=s.clientWidth;if(!W)return;const sm=W<520,H=sm?300:330,L=sm?50:64,R=W-10,T=62,mid=(T+H-14)/2,u=(H-14-T)/2/1.95,X=q=>L+(R-L)*q,sh=S.ner==='short',a=sh?.25:1,p1=+S.p1,p2=+S.p2;
+ const t1=sm?.27:.2,t2=sm?.56:.52,t3=B?.8:{ok:.62,high:.84,open:null,short:.5}[S.ner],N=sm?9:15,ph=[0,-2*Math.PI/3,2*Math.PI/3].map(x=>[Math.cos(x),Math.sin(x)]);
+ const st=[ph,ph.map((v,i)=>i===p1?[0,0]:[v[0]-a*ph[p1][0],v[1]-a*ph[p1][1]]),ph.map((v,i)=>i===p1||i===p2?[0,0]:[v[0]-a*(ph[p1][0]+ph[p2][0])/2,v[1]-a*(ph[p1][1]+ph[p2][1])/2]),ph];
+ const ev=[[t1,1]];if(B)ev.push([t2,2]);if(t3)ev.push([t3,3]);
+ const at=(i,q)=>{let v=st[0][i];for(const[t,k]of ev){const m=Math.max(0,Math.min(1,(q-t)/.012)),w=st[k][i];v=[v[0]+(w[0]-v[0])*m,v[1]+(w[1]-v[1])*m]}const o=2*Math.PI*N*q;return v[0]*Math.sin(o)+v[1]*Math.cos(o)};
+ const tx=(x,y,t,z,w,an='start',f='#fff')=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" text-anchor="${an}" fill="${f}">${t}</text>`,uo=n=>`${n}U<tspan font-size="10" dy="3">o</tspan>`;
+ let o='',end=X(t3||1);
+ o+=`<rect x="${X(t1)}" y="${T}" width="${(B?X(t2):end)-X(t1)}" height="${H-14-T}" fill="#ffd9a0" fill-opacity=".1"/>`;if(B)o+=`<rect x="${X(t2)}" y="${T}" width="${end-X(t2)}" height="${H-14-T}" fill="#ff5a52" fill-opacity=".2"/>`;
+ for(const[k,l]of[[1.732,uo('1.7 ')],[1,uo('')],[0,'0'],[-1,uo('')],[-1.732,uo('1.7 ')]])o+=`<line x1="${L}" x2="${R}" y1="${mid-k*u}" y2="${mid-k*u}" stroke="${Math.abs(k)>1.5?'#ffb27a':'#e8d3c6'}" stroke-opacity="${k?.65:.4}" stroke-width="1.5" ${k?'stroke-dasharray="5 5"':''}/>`+tx(L-8,mid-k*u+5,l,14,600,'end',Math.abs(k)>1.5?'#ffb27a':'#e8d3c6');
+ for(const i of[...[0,1,2].filter(i=>i!==p1),p1]){let d='';const n=Math.round(R-L)*1.5;for(let j=0;j<=n;j++){const q=j/n;d+=(j?'L':'M')+X(q).toFixed(1)+' '+(mid-at(i,q)*u).toFixed(1)}o+=`<path d="${d}" fill="none" stroke="${PH[i][1]}" stroke-width="${sm?2:2.5}" stroke-linejoin="round"/>`}
+ if(B)o+=`<line x1="${X(t2+.02)}" x2="${end}" y1="${mid}" y2="${mid}" stroke="${PH[p2][1]}" stroke-width="3" stroke-dasharray="9 9"/>`; // both failed phases sit at zero
+ for(const[t,k]of ev){const l=[,['First','fault'],['Second','fault'],['Breaker','opens']][k],c=k===3?'#8fe3c4':'#fff';o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${T-6}" y2="${H-14}" stroke="${c}" stroke-width="2"/>`+tx(X(t),24,l[0],15,700,'middle',c)+tx(X(t),43,l[1],15,700,'middle',c)}
+ o+=tx(L,43,'Normal',15,700,'start','#e8d3c6');if(!t3)o+=tx(R-4,24,'Breaker',15,700,'end','#ff8b7e')+tx(R-4,43,'may not open',15,700,'end','#ff8b7e');
+ const nm=i=>PH[i][0].toLowerCase(),oth=[0,1,2].filter(i=>i!==p1),th=oth.find(i=>i!==p2);
+ $('vt').innerHTML=`At the first fault, ${nm(p1)} drops close to zero, while ${nm(oth[0])} and ${nm(oth[1])} ${sh?'rise only a little':`rise to as much as 1.7 ${UO}`}. `+(B?`At the second fault, ${nm(p2)} drops too, and ${nm(th)} stays above normal until the breaker opens.`:{ok:'They return to normal when the breaker opens.',high:'If the relay is slow, they stay high for longer.',open:'If the relay does not trip, they stay high.',short:'They return to normal when the breaker opens.'}[S.ner]);
+ s.setAttribute('aria-label',$('vt').textContent);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';s.innerHTML=o}
 let geo;
 function draw(){const s=$('net'),W=s.clientWidth;if(!W||!cur)return;const sm=W<640,bw=sm?42:118,x0=sm?98:250,x1=W-4,H=sm?404:400,Y=[74,sm?278:284],sw=(x1-x0)/V.ns,cy=(f,p)=>Y[f]+12+p*24,mid=sm?210:214;geo={x0,sw,mid};let o='';
  const tx=(x,y,t,z=15,w=500,an='start',f='#fff')=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" text-anchor="${an}" fill="${f}">${t}</text>`,pl=(q,c,w,e='')=>`<polyline points="${q.map(a=>a.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${e}/>`;
@@ -121,6 +142,6 @@ document.body.addEventListener('input',e=>{const t=e.target;if(t.type==='radio')
 $('reset').addEventListener('click',()=>{S={...DEF};save();run()});
 $('copy').addEventListener('click',async()=>{let m='Copied';try{await navigator.clipboard.writeText(['How a cross-country fault happens',$('hl').textContent,$('hs').textContent,...[...$('st').children].map(l=>`${l.querySelector('h3').textContent}: ${l.querySelector('.n').textContent}`),`NER: ${NR.find(n=>n[0]===S.ner)[1]}. General guide only, not a calculation.`].join('\n'))}catch{m='Copying was blocked'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy this explanation',1800)});
 const start=d=>{if(d?.S){S={...DEF,...d.S};}run()};
-start();hot?.ready?.(d=>{if(d?.S)start(d)});const ro=new ResizeObserver(draw);ro.observe(N);
+start();hot?.ready?.(d=>{if(d?.S)start(d)});const ro=new ResizeObserver(()=>{draw();volts()});ro.observe(N);ro.observe($('vg'));
 }</script>
 </body></html>
