@@ -968,7 +968,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
         });
       } catch (e) {}
     });
-    f.src = f.dataset.src;
+    f.src = f.dataset.src + '?t=' + Math.floor(Date.now() / 6e4);  // new address each minute, so an updated tool is never hidden by an old saved copy
   };
   const show = () => {
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
