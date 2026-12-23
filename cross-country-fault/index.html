@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cross-country fault calculator</title>
-<meta name="description" content="Guided calculator for cross-country faults in 11 kV underground cable networks earthed through a neutral earthing resistor (NER). Pick a situation, move two faults between cable sections and phases, and read in plain steps the fault current, healthy phase voltage and copper screen temperature. Shows an animated copper and brown cable diagram and compares healthy, open, high-resistance and shorted NER.">
+<title>How a cross-country fault happens</title>
+<meta name="description" content="Interactive guide to cross-country faults in 11 kV underground cable with a neutral earthing resistor (NER). Move two faults between phases, feeders and sections and see, in plain words, how the system behaves.">
 <style>
 @font-face{font-family:'IBM Plex Sans';font-weight:100 700;font-display:swap;src:url(../assets/fonts/ibm-plex-sans-latin.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17100d);--ink:light-dark(#21130c,#f6ece6);--mut:light-dark(#6b564b,#c4afa3);--line:light-dark(#d5c5bb,#54413a);--fld:light-dark(#fff,#241915);--tint:light-dark(#f8e7da,#2b1c15);--earth:light-dark(#3b2117,#2c1810);--act:light-dark(#a8410f,#f09a5e);--bad:light-dark(#b3170f,#ff8b7e);--good:light-dark(#1f7a4d,#6fd3a2);--s1:light-dark(#2a78d6,#5b9dea);--s2:light-dark(#d9531e,#eb6834)}
@@ -24,7 +24,7 @@ svg{display:block;width:100%}#net{margin-top:10px;touch-action:pan-y}#net text{f
 .main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 56px}.main>div{display:grid;gap:26px;align-content:start}
 .two{display:grid;gap:14px;padding-bottom:24px;border-bottom:1px solid var(--line)}.two h3{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 ol{list-style:none;margin:0;padding:0}li.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:18px 0;border-top:1px solid var(--line)}li.r:last-child{border-bottom:1px solid var(--line)}
-li.r b.n{font:700 clamp(32px,4vw,44px)/1 "IBM Plex Sans",sans-serif;white-space:nowrap;text-align:right}li.r p{grid-column:1/-1}.hot{color:var(--bad)}.ok{color:var(--good)}li strong{font-weight:600}
+li.r b.n{font:700 clamp(22px,2.6vw,30px)/1.1 "IBM Plex Sans",sans-serif;white-space:nowrap;text-align:right}li.r p{grid-column:1/-1}.hot{color:var(--bad)}.ok{color:var(--good)}li strong{font-weight:600}
 .tint{background:var(--tint)}.cmp{display:grid;gap:18px;margin-top:20px}.row{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;gap:6px 24px;align-items:center;padding-top:16px;border-top:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:10px;margin:3px 0;font-weight:600;font-variant-numeric:tabular-nums}.bar i{height:18px;min-width:3px;border-radius:0 4px 4px 0}
 .key{display:flex;gap:8px 24px;flex-wrap:wrap;margin-top:10px}.key i{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:-2px;margin-right:7px}
@@ -36,7 +36,7 @@ ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:76ch}.scroll{overfl
 #msg{font-weight:600;color:var(--bad)}#msg:empty{display:none}.act{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:12px}.p span{padding-inline:12px}}
 </style></head><body>
-<header class="band"><div class="intro"><div><h1>Cross-country fault calculator</h1><p class="m">See what happens when two phases fail in two different cable sections. For 11 kV underground cable with an NER.</p><p><strong>New to this?</strong> Watch the video first (3&nbsp;min&nbsp;25&nbsp;s, with sound and captions). Then try it yourself in the calculator below.</p></div>
+<header class="band"><div class="intro"><div><h1>How a cross-country fault happens</h1><p class="m">See what happens when two phases fail in two different cable sections. For 11 kV underground cable with an NER.</p><p><strong>New to this?</strong> Watch the video first (3&nbsp;min&nbsp;25&nbsp;s, with sound and captions). Then try it yourself below.</p></div>
 <video id="vid" controls playsinline preload="metadata" poster="media/cross-country-fault.jpg" width="1920" height="1080" aria-label="Video: how a cross-country fault happens"><source src="media/cross-country-fault.mp4?v=3" type="video/mp4"><a href="media/cross-country-fault.mp4">Download the video</a></video></div>
 <fieldset><legend>Choose a situation to start</legend><div class="p" id="sc"></div></fieldset></header>
 
@@ -46,147 +46,54 @@ ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:76ch}.scroll{overfl
 <div class="two"><h3>Fault 1</h3><fieldset><legend>Phase</legend><div class="p" id="gp1"></div></fieldset><fieldset><legend>Feeder</legend><div class="p" id="gf1"></div></fieldset><fieldset><legend>Cable section, counted from the main substation</legend><div class="p" id="gs1"></div></fieldset></div>
 <div class="two"><h3>Fault 2</h3><fieldset><legend>Has a second fault happened?</legend><div class="p" id="gon"></div></fieldset><div id="b2" style="display:grid;gap:14px"><fieldset><legend>Phase</legend><div class="p" id="gp2"></div></fieldset><fieldset><legend>Feeder</legend><div class="p" id="gf2"></div></fieldset><fieldset><legend>Cable section, counted from the main substation</legend><div class="p" id="gs2"></div></fieldset></div></div>
 <div class="two" style="border:0;padding:0"><h3>Condition of the NER</h3><p class="s m">The NER is a resistor between the transformer neutral and earth. It limits earth-fault current.</p><div class="p" id="gn" role="group" aria-label="Condition of the NER"></div></div></div>
-<div><h2>What happens, step by step</h2><ol id="st"></ol><div class="act"><button id="copy" type="button">Copy these results</button><button id="reset" type="button">Reset everything</button></div></div></div>
+<div><h2>What happens, step by step</h2><ol id="st"></ol><div class="act"><button id="copy" type="button">Copy this explanation</button><button id="reset" type="button">Reset everything</button></div></div></div>
 
-<div class="band tint"><h2>Why the NER condition matters</h2><p class="m" style="margin-top:6px">Same faults, four NER conditions. A healthy NER lets the relay see the first fault. Once there are two faults, even a healthy NER cannot hold the current down.</p>
+<div class="band tint"><h2>Why the NER condition matters</h2><p class="m" style="margin-top:6px">A healthy NER limits the first fault but still lets the relay see it. Once there are two faults, even a healthy NER cannot hold the current down. The bars show the general idea and are not to scale.</p>
 <div class="key"><span><i style="background:var(--s1)"></i>First fault only</span><span><i style="background:var(--s2)"></i>Both faults</span></div><div class="cmp" id="cmp"></div></div>
 
 <div class="band"><h2 style="margin-bottom:16px">More detail</h2>
-<details id="dn"><summary>Use my own network values</summary><div class="in"><p class="m">The starting values are examples. Replace them with your own data for a result that fits your network.</p><div class="f" id="net1"></div></div></details>
-<details><summary>What the words mean</summary><div class="in"><dl><dt>Phase</dt><dd>One of the three power conductors in a feeder: red, yellow or blue.</dd><dt>Section</dt><dd>The stretch of cable between two substations.</dd><dt>Copper screen</dt><dd>The thin earthed copper layer around each cable core. Most of the earth-fault current returns through it.</dd><dt>NER</dt><dd>Neutral earthing resistor. It connects the transformer neutral to earth and limits the current of a single earth fault.</dd><dt>Cross-country fault</dt><dd>Two earth faults at the same time, on different phases, in different places.</dd><dt>Healthy phases</dt><dd>The phases that have not failed. Their voltage to earth rises after the first fault.</dd></dl></div></details>
-<details><summary>How far to trust these numbers</summary><div class="in"><ul>
-<li>This is a learning and estimating tool. Do not use it for relay settings or to decide whether a site is safe to work on.</li>
-<li>The NER value and relay setting are examples, not values from any utility.</li>
-<li>The voltage rise is the steady value. In an unearthed network, or with an open NER, repeated arcing can push it higher, to about 2.5 to 3.5 times normal.</li>
-<li>Screen temperature is a worst case: one phase’s copper screen carries all the screen current, starts at 70 °C and loses no heat. The 200 °C warning level is a rough guide.</li>
-<li>The calculation assumes screens are continuous and bonded at every substation, the fault itself has no resistance, and the 33 kV supply is very strong.</li>
-<li>Capacitance per kilometre was chosen to fit published test results. It mainly affects the open NER case.</li></ul>
-<p id="vt"></p><div class="scroll"><table><thead><tr><th>Cable test case, 20 kV</th><th>Published</th><th>This tool</th><th>Difference</th></tr></thead><tbody id="val"></tbody></table></div>
-<p class="s m">Currents in kA at fault 1. Method and test data: Gatta, Geri, Lauria and Maccioni, <a href="https://doi.org/10.3390/en11081929">Energies 2018, 11, 1929</a> (CC BY 4.0), extended here with the NER.</p></div></details>
+<details><summary>What the words mean</summary><div class="in"><dl><dt>Phase</dt><dd>One of the three power conductors in a feeder: red, yellow or blue.</dd><dt>Section</dt><dd>The stretch of cable between two substations.</dd><dt>Copper screen</dt><dd>The thin earthed copper layer around each cable core. Most of the earth-fault current returns through it.</dd><dt>NER</dt><dd>Neutral earthing resistor. It connects the transformer neutral to earth and limits the current of a single earth fault.</dd><dt>Cross-country fault</dt><dd>Two earth faults at the same time, on different phases, in different places.</dd><dt>U<sub>o</sub></dt><dd>The normal voltage between one phase and earth. 1.7 U<sub>o</sub> means about 1.7 times normal.</dd><dt>Healthy phases</dt><dd>The phases that have not failed. Their voltage to earth rises after the first fault.</dd></dl></div></details>
+<details><summary>About this guide</summary><div class="in"><ul>
+<li>This guide shows how the system generally behaves. It does not calculate currents or temperatures.</li>
+<li>What really happens depends on the network, the cable, the NER and the protection settings. Check with the protection team for a real case.</li>
+<li>Do not use it for relay settings or to decide whether a site is safe to work on.</li></ul></div></details>
 <p class="s m" style="margin-top:22px">Prepared by Mohamad Syazwan Bin Mohd Rashid, ATE - Senior Engineer, UG Cable Performance &amp; Diagnostic, Engineering Services</p></div>
-<script>
-/* Cross-country fault solver, after Gatta et al., Energies 2018, 11, 1929.
-   Units: kV, kA, ohm, km, siemens. Complex numbers are [re, im]. */
-const X={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],mul:(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],
- div:(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]},s:(a,k)=>[a[0]*k,a[1]*k],abs:a=>Math.hypot(a[0],a[1]),
- sqrt:a=>{const r=Math.hypot(a[0],a[1]);return[Math.sqrt((r+a[0])/2),(a[1]<0?-1:1)*Math.sqrt(Math.max(0,(r-a[0])/2))]},
- sinh:a=>[Math.sinh(a[0])*Math.cos(a[1]),Math.cosh(a[0])*Math.sin(a[1])],cosh:a=>[Math.cosh(a[0])*Math.cos(a[1]),Math.sinh(a[0])*Math.sin(a[1])]};
-
-/* Screens + distributed substation earths of one stretch, as a pi circuit (paper eq. 1) */
-function stretch(p,len){
- const zsc=X.s(X.add(p.zss,X.s(p.zms,2)),1/3),ye=[1/(p.ress*p.dss),0];
- const Zo=X.sqrt(X.div(zsc,ye)),ka=X.s(X.sqrt(X.mul(zsc,ye)),len);
- const Z=X.mul(Zo,X.sinh(ka)),Y=X.div(X.sub(X.cosh(ka),[1,0]),Z);
- return{zsc,Z,Y,Yopen:X.div(X.sinh(ka),X.mul(Zo,X.cosh(ka)))}}
-
-function gauss(A,b){const n=b.length;
- for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(X.abs(A[r][c])>X.abs(A[m][c]))m=r;
-  if(X.abs(A[m][c])<1e-14)throw Error('Circuit has no unique solution');
-  [A[c],A[m]]=[A[m],A[c]];[b[c],b[m]]=[b[m],b[c]];
-  for(let r=c+1;r<n;r++){const f=X.div(A[r][c],A[c][c]);if(!f[0]&&!f[1])continue;for(let k=c;k<n;k++)A[r][k]=X.sub(A[r][k],X.mul(f,A[c][k]));b[r]=X.sub(b[r],X.mul(f,b[c]))}}
- const x=Array(n);for(let r=n-1;r>=0;r--){let s=b[r];for(let k=r+1;k<n;k++)s=X.sub(s,X.mul(A[r][k],x[k]));x[r]=X.div(s,A[r][r])}return x}
-
-/* p.feeders: [{ohl:km, cable:km}] overhead part first, then cable.
-   p.faults: one or two of {f:feeder index, x:km from primary substation, phase:0|1|2, rp:pole earth ohm} */
-function solve(p){
- const names={},id=n=>names[n]??=Object.keys(names).length,el=[],w=2*Math.PI*p.hz;
- const G=(a,b,y)=>el.push(['G',a,b,y]);            // admittance between nodes (null = remote earth)
- const U=p.kv/Math.sqrt(3),E=[0,1,2].map(k=>[U*Math.cos(-k*2*Math.PI/3),U*Math.sin(-k*2*Math.PI/3)]);
- const yt=X.div([1,0],[0,p.zt*p.kv*p.kv/p.mva]);
- id('P');G('P',null,[1/p.rps,0]);
- for(let k=0;k<3;k++){el.push(['V','N','B'+k,yt,E[k]]);G('B'+k,'P',[0,w*p.c0*1e-6])}
- if(p.zn)G('N','P',X.div([1,0],p.zn));
- const segs=[],nodeAt={};
- p.feeders.forEach((fd,i)=>{
-  const F=p.faults.map((q,k)=>({...q,k})).filter(q=>q.f===i).sort((a,b)=>a.x-b.x),L=fd.ohl+fd.cable;
-  if(!F.length){if(fd.cable&&!fd.ohl)G('P',null,stretch(p,fd.cable).Yopen);return}
-  const cuts=[...new Set([0,fd.ohl,...F.map(q=>q.x),L])].filter(x=>x>=0&&x<=L+1e-9).sort((a,b)=>a-b);
-  const nm=x=>x===0&&fd.ohl===0&&p.bonded?'P':`f${i}s${x}`;
-  F.forEach(q=>{const pole=q.x<=fd.ohl&&fd.ohl>0;nodeAt[q.k]={n:pole?`f${i}p${q.k}`:nm(q.x),pole};
-   if(pole||p.localEarth)G(nodeAt[q.k].n,null,[1/(pole?q.rp:p.ress),0])});
-  for(let j=1;j<cuts.length;j++){const a=cuts[j-1],b=cuts[j],ph=F.filter(q=>q.x>=b-1e-9).map(q=>q.k);
-   if(b<=fd.ohl+1e-9){segs.push({a:b-a,ph,ohl:1});continue}
-   const s=stretch(p,b-a);G(nm(a),nm(b),X.div([1,0],s.Z));G(nm(a),null,s.Y);G(nm(b),null,s.Y);
-   segs.push({a:b-a,ph,s,n0:nm(a),n1:nm(b),i,x0:a,x1:b})}});
- el.forEach(e=>{[e[1],e[2]].forEach(n=>n!=null&&id(n))});
- const nv=Object.keys(names).length,n=nv+p.faults.length,A=Array.from({length:n},()=>Array.from({length:n},()=>[0,0])),B=Array.from({length:n},()=>[0,0]);
- const put=(r,c,v)=>{A[r][c]=X.add(A[r][c],v)},ngt=a=>[-a[0],-a[1]];
- for(const[t,a,b,y,e]of el){const i=a==null?-1:id(a),j=b==null?-1:id(b);
-  if(i>=0)put(i,i,y);if(j>=0)put(j,j,y);if(i>=0&&j>=0){put(i,j,ngt(y));put(j,i,ngt(y))}
-  if(t==='V'){const q=X.mul(y,e);B[i]=X.sub(B[i],q);B[j]=X.add(B[j],q)}}
- p.faults.forEach((q,k)=>{const c=nv+k;put(id('B'+q.phase),c,[1,0]);put(id(nodeAt[k].n),c,[-1,0]);put(c,id('B'+q.phase),[1,0]);put(c,id(nodeAt[k].n),[-1,0])});
- for(const g of segs){
-  if(!g.ohl)for(const k of g.ph){const J=X.div(p.zmps,g.s.zsc);put(id(g.n0),nv+k,ngt(J));put(id(g.n1),nv+k,J)}
-  for(const k of g.ph){const r=nv+k;for(const m of g.ph)put(r,nv+m,ngt(X.s(k===m?(g.ohl?p.zoh:p.zph):(g.ohl?p.zohm:p.zpp),g.a)));
-   if(!g.ohl){const q=X.div(p.zmps,g.s.zsc);put(r,id(g.n0),ngt(q));put(r,id(g.n1),q);for(const m of g.ph)put(r,nv+m,X.s(X.mul(p.zmps,q),g.a))}}}
- const v=gauss(A,B),V=n=>v[id(n)],I=p.faults.map((_,k)=>v[nv+k]),scr=p.faults.map(()=>0),ps=p.faults.map(()=>null);
- for(const g of segs)if(!g.ohl){let S=[0,0];g.ph.forEach(k=>S=X.add(S,I[k]));const J=X.mul(X.div(p.zmps,g.s.zsc),S),d=X.div(X.sub(V(g.n0),V(g.n1)),g.s.Z);
-  g.i0=X.sub(X.add(d,X.mul(g.s.Y,V(g.n0))),J);g.i1=X.sub(X.sub(d,X.mul(g.s.Y,V(g.n1))),J);
-  p.faults.forEach((q,k)=>{if(nodeAt[k].pole)return;if(g.n0===nodeAt[k].n&&q.x>0)scr[k]=Math.max(scr[k],X.abs(g.i0));if(g.n1===nodeAt[k].n)scr[k]=Math.max(scr[k],X.abs(g.i1))});
-  if(g.n0==='P')p.faults.forEach((q,k)=>{if(q.f===g.i)ps[k]=X.abs(g.i0)})}
- return{fault:I.map(X.abs),screen:scr.map((s,k)=>nodeAt[k].pole?null:s),gpr:p.faults.map((_,k)=>X.abs(V(nodeAt[k].n))),ps,psEarth:X.abs(V('P'))/p.rps,psGpr:X.abs(V('P')),
-  pole:p.faults.map((_,k)=>nodeAt[k].pole),phaseV:[0,1,2].map(k=>X.abs(X.sub(V('B'+k),V('P')))),neutral:p.zn?X.abs(X.sub(V('N'),V('P')))/X.abs(p.zn):0,nodes:nv,unknowns:n}}
-
-const BASE={kv:20,hz:50,mva:40,zt:.13,rps:2,ress:5,dss:.5,c0:6,localEarth:true,zn:null,bonded:true,
- zph:[.2028,.7495],zpp:[.0492,.6441],zss:[1.053,.6896],zms:[.0492,.6441],zmps:[.0492,.6620],zoh:[.4783,.7],zohm:[.0493,.35],
- feeders:[...Array.from({length:5},()=>({ohl:0,cable:4.5})),{ohl:15,cable:0},{ohl:10,cable:3}]};
-const f=(f,x,phase,rp=30)=>({f,x,phase,rp});
-/* Paper tables 2 and 3: [fault1,fault2,screen1,screen2,gpr1,gpr2,ps1,ps2,earthPS], proposed model then ATP */
-const N=null,CASES=[
- {id:'a',set:{ress:5},faults:[f(0,1,0),f(1,4.5,1)],pr:[4.86,4.88,4.19,4.45,1.14,2.52,3.99,3.83,.152],atp:[4.85,4.84,4.18,4.40,1.19,2.65,4.06,3.81,.153]},
- {id:'b',set:{ress:5},faults:[f(0,1,0),f(1,3,1)],pr:[5.53,5.55,4.78,4.72,1.27,1.82,4.55,4.35,.143],atp:[5.54,5.53,4.77,4.67,1.33,1.84,4.64,4.35,.142]},
- {id:'c',set:{ress:10},faults:[f(5,10,0,20),f(6,5,1,10)],pr:[.520,.483,N,N,10.44,4.83,N,N,N],atp:[.522,.482,N,N,10.45,4.82,N,N,N]},
- {id:'d',set:{ress:10},faults:[f(5,10,1,30),f(1,3,0)],pr:[.535,.563,N,.464,16.06,.350,N,.369,.064],atp:[.535,.563,N,.455,16.06,.351,N,.357,.071]},
- {id:'e',set:{ress:5,bonded:false},faults:[f(0,3,0),f(1,1,1)],pr:[3.76,3.74,2.55,2.12,2.29,3.05,N,N,.007],atp:[3.87,3.82,2.70,2.08,2.24,3.16,N,N,.004]},
- {id:'f',set:{ress:5},faults:[f(0,1,1),f(0,4,0)],pr:[5.62,5.61,4.74,4.96,1.08,2.21,.97,.97,N],atp:[5.59,5.58,4.74,4.91,1.14,2.15,1.01,1.01,N]},
- {id:'g',set:{ress:10},faults:[f(5,10,0,30),f(5,15,1,15)],pr:[.363,.331,N,N,10.89,4.96,N,N,N],atp:[.362,.330,N,N,10.87,4.96,N,N,N]},
- {id:'h',set:{ress:10},faults:[f(6,10,1,30),f(6,13,0)],pr:[.470,.511,N,.419,14.10,.92,N,N,N],atp:[.472,.500,N,.435,14.16,.88,N,N,N]},
- {id:'i',set:{ress:5,bonded:false},faults:[f(0,1,1),f(0,4,0)],pr:[5.68,5.67,4.89,5.00,1.78,2.12,N,N,N],atp:[5.66,5.66,4.81,4.92,1.74,2.11,N,N,N]}];
-const vec=r=>[...r.fault,...r.screen,...r.gpr,...r.ps,r.psEarth];
-if(typeof module!=='undefined')module.exports={solve,BASE,CASES,vec,X,stretch};
-
-</script>
 <script>{
 const $=i=>document.getElementById(i),PH=[['Red','#ff5a52'],['Yellow','#ffd23f'],['Blue','#5aa2ff']],CU='#e08a4c';
 const DEF={sc:'two',on:'1',p1:'0',f1:'0',s1:'3',p2:'1',f2:'1',s2:'2',ner:'ok'};let S={...DEF};
 const SC=[['one','First fault only',{on:'0',ner:'ok'}],['two','Cross-country: two feeders',{on:'1',f1:'0',s1:'3',f2:'1',s2:'2',ner:'ok'}],['same','Cross-country: same feeder',{on:'1',f1:'0',s1:'3',f2:'0',s2:'1',ner:'ok'}],['open','First fault, but the NER is broken',{on:'0',ner:'open'}]];
 const NR=[['ok','Healthy'],['open','Open circuit'],['high','Resistance too high'],['short','Short-circuited']];
-const NET=[['kv','Cable voltage, kV','Line to line',11],['hv','Incoming voltage, kV','Shown on the diagram only',33],['mva','Transformer size, MVA','',40],['zt','Transformer impedance, %','From the nameplate',13],['rn','NER resistance, Ω','',6.35],['rel','Earth-fault relay setting, A','Current at which the relay picks up',200],['tc','Time to switch off, s','Relay time plus breaker time',.5],['area','Copper screen size, mm²','Per phase',16],['ns','Sections in each feeder','2 to 8',4],['dl','Length of each section, km','',1],['nc','Feeders at the substation','At least 2',5],['ress','Secondary substation earth, Ω','',5],['rps','Main substation earth, Ω','',2],['zcr','Conductor resistance, Ω/km','',.2028],['zsr','Copper screen resistance, Ω/km','',1.053],['cp','Capacitance, µF/km per phase','',.235],['hz','Frequency, Hz','',50]];
-$('net1').innerHTML=NET.map(([i,l,h,v])=>`<label for="${i}">${l}<input id="${i}" type="number" min="0" step="any" value="${v}">${h||i==='rn'?`<small id="${i}h">${h}</small>`:''}</label>`).join('')+'<label for="bond">Screens at the main substation<select id="bond"><option value="1">Connected to earth (usual)</option><option value="0">Disconnected</option></select></label>';
+const V={ns:4,hv:33,kv:11};
 const pills=(box,name,list)=>$(box).innerHTML=list.map(([v,l,c])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><span>${typeof c==='string'?`<i class="dot" style="background:${c}"></i>`:''}${l}</span></label>`).join('');
 pills('sc','sc',SC);pills('gon','on',[['1','Yes'],['0','Not yet']]);pills('gn','ner',NR);for(const k of[1,2]){pills('gp'+k,'p'+k,PH.map((p,i)=>[i,p[0],p[1]]));pills('gf'+k,'f'+k,[['0','Feeder 1'],['1','Feeder 2']])}
-let nsNow=0;const V={};
-function readNet(){for(const[i,l]of NET){const v=parseFloat($(i).value);if(!isFinite(v)||v<=0)throw Error(`“${l}” needs a number above zero.`);V[i]=v}V.ns=Math.max(2,Math.min(8,Math.round(V.ns)));V.nc=Math.max(2,Math.min(40,Math.round(V.nc)));
- if(V.ns!==nsNow){nsNow=V.ns;const l=Array.from({length:V.ns},(_,i)=>[i+1,i+1]);pills('gs1','s1',l);pills('gs2','s2',l)}for(const k of['s1','s2'])if(+S[k]>V.ns)S[k]=String(V.ns)}
-const zn=c=>c==='ok'?[V.rn,0]:c==='high'?[V.rn*10,0]:c==='short'?[.01,0]:null;
-function calc(ner,both){const L=V.ns*V.dl,h=V.hz/50,x=(z,r)=>[r??z[0],z[1]*h],F=k=>({f:+S['f'+k],x:(+S['s'+k]-.5)*V.dl,phase:+S['p'+k]});
- return solve({...BASE,kv:V.kv,mva:V.mva,zt:V.zt/100,hz:V.hz,c0:V.cp*V.nc*L,zn:zn(ner),dss:V.dl,ress:V.ress,rps:V.rps,bonded:$('bond').value==='1',zph:x(BASE.zph,V.zcr),zpp:x(BASE.zpp),zss:x(BASE.zss,V.zsr),zms:x(BASE.zms),zmps:x(BASE.zmps),feeders:Array.from({length:V.nc},()=>({ohl:0,cable:L})),faults:both?[F(1),F(2)]:[F(1)]})}
-const amp=kA=>{const a=kA*1e3;return(a<100?Math.round(a):a<1000?Math.round(a/10)*10:Math.round(a/100)*100).toLocaleString('en-US')+' A'},mx=r=>Math.max(...r.fault);
-const temp=kA=>304.5*Math.exp(Math.min(20,(kA*1e3)**2*V.tc/(226*226*V.area**2)))-234.5;
-const where=k=>`feeder ${+S['f'+k]+1}, section ${S['s'+k]}`,pn=k=>PH[+S['p'+k]][0],trips=r=>r.fault[0]*1e3>=V.rel;
-let A,B,cur;
+for(const k of[1,2])pills('gs'+k,'s'+k,Array.from({length:V.ns},(_,i)=>[i+1,i+1]));
+const where=k=>`feeder ${+S['f'+k]+1}, section ${S['s'+k]}`,pn=k=>PH[+S['p'+k]][0],UO='U<sub>o</sub>';
+// General behaviour for each NER condition. b/s: headline and text for one fault; c: current level, w: bar width; v: healthy phases; t: relay
+const G={
+ok:{b:'The NER limits the fault current',s:'The relay should detect the fault and switch the feeder off. Until then, the other two phases are under higher voltage.',c:'Limited',w:36,one:'The insulation breaks down onto the copper screen. The current returns along the screen and through the NER to the transformer.',t:'Relay should detect it and trip.',good:1},
+open:{b:'Very little current flows, so the fault may go unnoticed',s:'The relay may not trip. The feeder can stay on, with the other two phases under higher voltage for longer.',c:'Very low',w:4,one:'The insulation breaks down onto the copper screen. The NER is open, so the current has lost its proper way back to the transformer.',t:'Relay may not trip.'},
+high:{b:'Less current flows than it should',s:'The relay may be slow, or may not trip. The other two phases can stay under higher voltage for longer.',c:'Low',w:14,one:'The insulation breaks down onto the copper screen. The NER resistance is too high, so less current than intended returns to the transformer.',t:'Relay may be slow, or may not trip.'},
+short:{b:'The NER no longer limits the fault current',s:'The relay should trip, but a much larger current flows until the breaker opens. This puts more stress on the cable.',c:'Very high',w:85,one:'The insulation breaks down onto the copper screen. The current returns through the short-circuited NER, so nothing holds it down.',t:'Relay should trip, but the current is not limited.'}};
+let B=false,cur=true;
 function run(){
- try{readNet();for(const k in S){const e=$(k+'-'+S[k]);if(e)e.checked=true}if(S.sc==='')document.getElementsByName('sc').forEach(e=>e.checked=false);A=calc(S.ner,false);B=S.on==='1'?calc(S.ner,true):null}catch(e){$('msg').textContent=e.message;return}
- cur=B||A;const both=!!B,bad=both&&S.f1===S.f2&&S.s1===S.s2;
+ for(const k in S){const e=$(k+'-'+S[k]);if(e)e.checked=true}if(S.sc==='')document.getElementsByName('sc').forEach(e=>e.checked=false);
+ B=S.on==='1';const g=G[S.ner],bad=B&&S.f1===S.f2&&S.s1===S.s2,a=pn(1).toLowerCase(),b=pn(2).toLowerCase(),sh=S.ner==='short';
  $('msg').textContent=bad?'Both faults are in the same cable section. A cross-country fault needs two different sections, so move one of them.':'';
- $('b2').style.display=both?'grid':'none';$('rnh').textContent=`Limits a single fault to about ${Math.round(V.kv/Math.sqrt(3)/V.rn*1e3).toLocaleString('en-US')} A at most`;
- const I=mx(cur),healthy=calc('ok',false),ratio=I/healthy.fault[0];
- $('hl').textContent=both?`About ${amp(I)} flows between the two faults`:S.ner==='open'?`Only about ${amp(I)} flows, so the fault may go unnoticed`:S.ner==='high'?`Only about ${amp(I)} flows, less than designed`:S.ner==='short'?`About ${amp(I)} flows, because nothing limits it`:`About ${amp(I)} flows, held down by the NER`;
- $('hs').textContent=both?`That is ${ratio<1.5?'about the same as':ratio.toFixed(ratio<10?1:0)+' times'} one fault alone with a healthy NER. ${S.ner==='short'?'With the NER short-circuited, the current can use the neutral as well as the other fault.':`Current can now go from ${pn(1).toLowerCase()} to ${pn(2).toLowerCase()} through the copper screens, so it mostly bypasses the NER.`}`:
-  trips(A)?`The relay should see this and switch the feeder off. Until then, the other two phases are under extra voltage${S.ner==='short'?', though less than with an NER':''}.`:`That is below the relay setting of ${V.rel} A. The feeder may stay on, with the other two phases under extra voltage.`;
- const hv=Math.max(...A.phaseV.filter((_,i)=>i!==+S.p1)),u=V.kv/Math.sqrt(3),up=hv/u,oth=PH.filter((_,i)=>i!==+S.p1).map(p=>p[0]),sc=Math.max(...cur.screen),t=temp(sc),row=(h,n,d,c='')=>`<li class="r"><h3>${h}</h3><b class="n ${c}">${n}</b><p class="s">${d}</p></li>`;
- $('st').innerHTML=row(`${pn(1)} phase fails in ${where(1)}`,amp(A.fault[0]),S.ner==='open'?'The insulation breaks down onto the copper screen. The NER is open, so there is no proper way back. Only a small stray current flows through the cable capacitance.':`The insulation breaks down onto the copper screen. The current returns along the screen and through the ${S.ner==='short'?'short-circuited NER':'NER'} to the transformer.`)
- +row('The other two phases are stressed',up.toFixed(1)+'×',`${oth[0]} and ${oth[1].toLowerCase()} go from ${u.toFixed(1)} kV to as much as ${hv.toFixed(1)} kV to earth. This lasts until the breaker opens. <strong class="${trips(A)?'ok':'hot'}">${trips(A)?`Relay should trip: current is above the ${V.rel} A setting.`:`Relay may not trip: current is below the ${V.rel} A setting.`}</strong>`,up>1.3?'hot':'')
- +(both?row(`${pn(2)} phase fails in ${where(2)}`,amp(I),`${bad?'The':'Now it is a cross-country fault. The'} current goes out on ${pn(1).toLowerCase()}, along the copper screens, and back on ${pn(2).toLowerCase()}. ${zn(S.ner)?`The NER carries about ${amp(B.neutral)}.`:'None of it needs the NER.'}`,'hot'):'')
- +row('The copper screen heats up',t>1083?'Melts':Math.round(t)+' °C',`${both?`Up to ${amp(sc)} flows in the screen beside a fault. `:''}Worst case after ${V.tc} s, starting at 70 °C. <strong class="${t>200?'hot':'ok'}">${t>200?'Hot enough to damage the cable.':'Below the 200 °C warning level.'}</strong>`,t>200?'hot':'ok')
- +(both?'':row('If a second fault follows','<span aria-hidden="true">?</span>','Choose “Yes” under Fault 2 to see how the current jumps.'));
- const D=NR.map(([k,l])=>[k,l,calc(k,false),calc(k,true)]),m=Math.max(...D.map(d=>Math.max(mx(d[2]),mx(d[3]))));
- $('cmp').innerHTML=D.map(([k,l,a,b])=>`<div class="row"><h3>${l}</h3><div>${[[a,'--s1'],[b,'--s2']].map(([r,c])=>`<div class="bar"><i style="width:${(74*mx(r)/m).toFixed(1)}%;background:var(${c})"></i>${amp(mx(r))}</div>`).join('')}</div><strong class="s ${trips(a)&&k!=='short'?'ok':'hot'}">${trips(a)?k==='short'?'Relay trips, but the current is not limited':'Relay should trip':'Relay may not trip'}</strong></div>`).join('');
+ $('b2').style.display=B?'grid':'none';
+ $('hl').textContent=B?'A very large current flows between the two faults':g.b;
+ $('hs').textContent=B?(sh?`Current goes from ${a} to ${b} through the copper screens, and also through the short-circuited NER.`:`Current can now go from ${a} to ${b} through the copper screens, so it mostly bypasses the NER.`):g.s;
+ const oth=PH.filter((_,i)=>i!==+S.p1).map(p=>p[0]),row=(h,n,d,c='')=>`<li class="r"><h3>${h}</h3><b class="n ${c}">${n}</b><p class="s">${d}</p></li>`,st=(t,ok)=>`<strong class="${ok?'ok':'hot'}">${t}</strong>`;
+ $('st').innerHTML=row(`${pn(1)} phase fails in ${where(1)}`,g.c+' current',g.one,sh?'hot':'')
+ +row('The other two phases are stressed',sh?'Smaller rise':`Up to 1.7 ${UO}`,`${oth[0]} and ${oth[1].toLowerCase()} are healthy, but their voltage to earth ${sh?'can still rise a little':'rises'}. This lasts until the breaker opens. ${st(g.t,g.good)}`,sh?'':'hot')
+ +(B?row(`${pn(2)} phase fails in ${where(2)}`,'Very high current',`${bad?'The':'The extra voltage finds a weak point. Now it is a cross-country fault. The'} current goes out on ${a}, along the copper screens, and back on ${b}. ${sh?'':'The NER can no longer limit it.'}`,'hot')
+  +row('The copper screen heats up','Can overheat',`The copper screen is thin and now carries most of the fault current. ${st('The longer it takes to clear, the more damage to the cable.')}`,'hot')
+  :row('If a second fault follows','<span aria-hidden="true">?</span>','Choose “Yes” under Fault 2 to see how the current changes.'));
+ $('cmp').innerHTML=NR.map(([k,l])=>{const x=G[k];return`<div class="row"><h3>${l}</h3><div>${[[x.w,x.c,'--s1'],[k==='short'?88:85,'Very high','--s2']].map(([w,t,c])=>`<div class="bar"><i style="width:${w*.85}%;background:var(${c})"></i>${t}</div>`).join('')}</div><strong class="s ${x.good?'ok':'hot'}">${x.t.replace(/\.$/,'')}</strong></div>`}).join('');
  draw()}
 let geo;
 function draw(){const s=$('net'),W=s.clientWidth;if(!W||!cur)return;const sm=W<640,bw=sm?42:118,x0=sm?98:250,x1=W-4,H=sm?404:400,Y=[74,sm?278:284],sw=(x1-x0)/V.ns,cy=(f,p)=>Y[f]+12+p*24,mid=sm?210:214;geo={x0,sw,mid};let o='';
  const tx=(x,y,t,z=15,w=500,an='start',f='#fff')=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" text-anchor="${an}" fill="${f}">${t}</text>`,pl=(q,c,w,e='')=>`<polyline points="${q.map(a=>a.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${e}/>`;
- const bond=$('bond').value==='1',FL=[1,...(B?[2]:[])].map(k=>({k,f:+S['f'+k],p:+S['p'+k],x:x0+(+S['s'+k]-.5)*sw,sec:+S['s'+k]}));
+ const bond=true,FL=[1,...(B?[2]:[])].map(k=>({k,f:+S['f'+k],p:+S['p'+k],x:x0+(+S['s'+k]-.5)*sw,sec:+S['s'+k]}));
  o+=pl([[x0,cy(0,0)-8],[x0,cy(1,2)+8]],CU,5);
  FL.forEach(a=>o+=`<rect x="${x0+(a.sec-1)*sw+4}" y="${Y[a.f]-6}" width="${sw-8}" height="84" rx="8" fill="${PH[a.p][1]}" fill-opacity=".2" stroke="${PH[a.p][1]}" stroke-width="2"/>`);
  for(const f of[0,1]){o+=tx(x0+8,Y[f]-(sm?32:34),`Feeder ${f+1}`,17,700);for(let i=0;i<V.ns;i++)o+=tx(x0+(i+.5)*sw,Y[f]-13,sw>78?`Section ${i+1}`:i+1,14,500,'middle','#e8d3c6');
@@ -208,15 +115,12 @@ function draw(){const s=$('net'),W=s.clientWidth;if(!W||!cur)return;const sm=W<6
 let drag=null;const N=$('net');N.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;drag=h.dataset.k;N.setPointerCapture(e.pointerId);e.preventDefault()});
 N.addEventListener('pointermove',e=>{if(!drag)return;const r=N.getBoundingClientRect(),n=String(Math.max(1,Math.min(V.ns,Math.ceil((e.clientX-r.left-geo.x0)/geo.sw)))),y=e.clientY-r.top,f=y>geo.mid?'1':'0';if(n!==S['s'+drag]||f!==S['f'+drag]){S['s'+drag]=n;S['f'+drag]=f;S.sc='';save();run()}});
 for(const t of['pointerup','pointercancel'])N.addEventListener(t,()=>drag=null);
-const hot=self.claude?.hot,save=()=>hot?.snapshot(()=>({S,v:[...NET.map(n=>n[0]),'bond'].map(i=>[i,$(i).value])}));
+const hot=self.claude?.hot,save=()=>hot?.snapshot(()=>({S,v:0}));
 document.body.addEventListener('input',e=>{const t=e.target;if(t.type==='radio'){S[t.name]=t.value;if(t.name==='sc')Object.assign(S,SC.find(x=>x[0]===t.value)[2]);else S.sc='';
   if(S.p1===S.p2){const o=t.name==='p1'?'p2':'p1';S[o]=String((+S[o]+1)%3)}}save();run()});
-$('reset').addEventListener('click',()=>{S={...DEF};NET.forEach(([i,,,v])=>$(i).value=v);$('bond').value='1';save();run()});
-$('copy').addEventListener('click',async()=>{let m='Copied';try{await navigator.clipboard.writeText(['Cross-country fault calculator',$('hl').textContent,$('hs').textContent,...[...$('st').children].map(l=>`${l.querySelector('h3').textContent}: ${l.querySelector('.n').textContent}`),`NER: ${NR.find(n=>n[0]===S.ner)[1]}, ${V.rn} ohm. ${V.hv}/${V.kv} kV, ${V.mva} MVA, ${V.zt}%. Estimate only.`].join('\n'))}catch{m='Copying was blocked'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy these results',1800)});
-const nm={a:'Two feeders, 1 km and 4.5 km',b:'Two feeders, 1 km and 3 km',e:'Two feeders, screens disconnected',f:'Same feeder, 1 km and 4 km',i:'Same feeder, screens disconnected'},gap=[];
-$('val').innerHTML=CASES.filter(c=>nm[c.id]).map(c=>{const r=solve({...BASE,...c.set,faults:c.faults});gap.push(...r.fault.map((v,i)=>Math.abs(v/c.atp[i]-1)*100));return`<tr><td>${nm[c.id]}</td><td>${c.atp[0].toFixed(2)}</td><td>${r.fault[0].toFixed(2)}</td><td>${(Math.abs(r.fault[0]/c.atp[0]-1)*100).toFixed(1)}%</td></tr>`}).join('');
-$('vt').textContent=`Checked against five published cable cases with an unearthed neutral, fault currents were within ${Math.max(...gap).toFixed(1)}%. The NER cases have not been checked against outside data.`;
-const start=d=>{if(d?.S){S={...DEF,...d.S};d.v?.forEach(([i,x])=>{if($(i))$(i).value=x})}run()};
+$('reset').addEventListener('click',()=>{S={...DEF};save();run()});
+$('copy').addEventListener('click',async()=>{let m='Copied';try{await navigator.clipboard.writeText(['How a cross-country fault happens',$('hl').textContent,$('hs').textContent,...[...$('st').children].map(l=>`${l.querySelector('h3').textContent}: ${l.querySelector('.n').textContent}`),`NER: ${NR.find(n=>n[0]===S.ner)[1]}. General guide only, not a calculation.`].join('\n'))}catch{m='Copying was blocked'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy this explanation',1800)});
+const start=d=>{if(d?.S){S={...DEF,...d.S};}run()};
 start();hot?.ready?.(d=>{if(d?.S)start(d)});const ro=new ResizeObserver(draw);ro.observe(N);
 }</script>
 </body></html>

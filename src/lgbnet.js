@@ -946,7 +946,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     });
     f.src = f.dataset.src;
   };
-  // Cable Tools and the cross-country fault calculator are their own pages too (cable-tools/index.html,
+  // Cable Tools and the cross-country fault guide are their own pages too (cable-tools/index.html,
   // cross-country-fault/index.html). Their views are short or long, so the frame
   // follows the height of the page's content, and switching tool scrolls back to the top of the frame.
   const startTools = (frame = 'toolframe') => {
