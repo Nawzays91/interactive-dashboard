@@ -2804,6 +2804,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     if (id === 'training') startTraining();
     if (id === 'tools') startTools();
     if (id === 'ccf') startTools('ccfframe');
+    else { try { document.getElementById('ccfframe').contentDocument.getElementById('vid').pause(); } catch (e) { /* not loaded yet */ } }
     document.body.classList.toggle('on-training', id === 'training');
     document.body.classList.toggle('on-tools', id === 'tools' || id === 'ccf');
     window.dispatchEvent(new Event('resize'));
