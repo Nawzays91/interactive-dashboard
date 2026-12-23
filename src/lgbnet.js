@@ -928,7 +928,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 
 // ===== tabs =====
 {
-  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools' };
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools', ccf: 'tab-ccf' };
   // The training centre is its own page (training/index.html), shown in a frame that loads
   // the first time the tab is opened and grows to fit its content.
   const startTraining = () => {
@@ -946,10 +946,11 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     });
     f.src = f.dataset.src;
   };
-  // Cable Tools is its own page too (cable-tools/index.html). Its views are short or long, so the frame
+  // Cable Tools and the cross-country fault calculator are their own pages too (cable-tools/index.html,
+  // cross-country-fault/index.html). Their views are short or long, so the frame
   // follows the height of the page's content, and switching tool scrolls back to the top of the frame.
-  const startTools = () => {
-    const f = document.getElementById('toolframe');
+  const startTools = (frame = 'toolframe') => {
+    const f = document.getElementById(frame);
     if (f.src) return;
     const fit = () => {
       try {
@@ -978,8 +979,9 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     if (id === 'lgbnet') window.startLgbnet();
     if (id === 'training') startTraining();
     if (id === 'tools') startTools();
+    if (id === 'ccf') startTools('ccfframe');
     document.body.classList.toggle('on-training', id === 'training');
-    document.body.classList.toggle('on-tools', id === 'tools');
+    document.body.classList.toggle('on-tools', id === 'tools' || id === 'ccf');
     window.dispatchEvent(new Event('resize'));
   };
   window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });

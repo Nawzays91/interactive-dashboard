@@ -71,7 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans
 .tab{display:flex;align-items:center;flex:none;padding:0 14px;color:var(--top-mute);text-decoration:none;font-weight:500;font-size:14.5px;border-bottom:3px solid transparent;border-top:3px solid transparent;white-space:nowrap}
 .tab:hover{color:var(--top-ink)}
 .tab[aria-selected=true]{color:#fff;font-weight:600;border-bottom-color:#e08a4e}
-@media (max-width:1260px){.tabs{order:3;flex:1 1 100%;margin-inline:-14px;border-top:1px solid var(--top-line)}.tab{min-height:46px}}
+@media (max-width:1460px){.tabs{order:3;flex:1 1 100%;margin-inline:-14px;border-top:1px solid var(--top-line)}.tab{min-height:46px}}
 @media (max-width:600px){.tabs{margin-inline:-16px}.tablist{width:100%}.tab{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.2;font-size:13px;padding:0 6px;min-height:52px}}
 .panel[hidden]{display:none}
 .trainframe{display:block;width:100%;min-height:calc(100vh - 140px);border:0;background:#0d141c}
@@ -79,6 +79,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans
 .trainalt a{color:inherit}
 body.on-training #refresh,body.on-training .ask-float{display:none}
 .toolframe{background:#f6f6f4}
+.ccfframe{background:#fff}
 body.on-tools #refresh,body.on-tools .ask-float{display:none}
 
 /* hero */
@@ -397,6 +398,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
       <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet" title="Medium-voltage breakdowns, 2024 onward">LGBNET</a>
       <a class="tab" id="tabbtn-training" role="tab" href="#training" aria-controls="tab-training" title="Installation videos, one-stop centre">UG Cable Training</a>
       <a class="tab" id="tabbtn-tools" role="tab" href="#tools" aria-controls="tab-tools" title="Bending radius, IR, sheath, voltage drop">Cable Tools</a>
+      <a class="tab" id="tabbtn-ccf" role="tab" href="#ccf" aria-controls="tab-ccf" title="Two faults on different phases, with NER condition">Cross-Country Fault</a>
       </div>
     </nav>
     <div class="tr">
@@ -521,6 +523,11 @@ __LGBNET_PANEL__
 <div class="panel" id="tab-tools" role="tabpanel" aria-labelledby="tabbtn-tools" hidden>
   <iframe class="trainframe toolframe" id="toolframe" data-src="cable-tools/index.html" title="Cable Tools: field calculators" loading="lazy"></iframe>
   <p class="in trainalt"><a href="cable-tools/index.html" target="_blank" rel="noopener">Open Cable Tools in its own window</a></p>
+</div>
+
+<div class="panel" id="tab-ccf" role="tabpanel" aria-labelledby="tabbtn-ccf" hidden>
+  <iframe class="trainframe ccfframe" id="ccfframe" data-src="cross-country-fault/index.html" title="Cross-country fault calculator" loading="lazy"></iframe>
+  <p class="in trainalt"><a href="cross-country-fault/index.html" target="_blank" rel="noopener">Open the cross-country fault calculator in its own window</a></p>
 </div>
 
 <footer>
