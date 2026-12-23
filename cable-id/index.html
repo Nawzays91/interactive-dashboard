@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cable identification trainer</title>
+<meta name="claude:search" content="Step-by-step interactive trainer for identifying an underground cable with a CI TX transmitter and CI RX receiver. You do each step of the procedure in order: prepare both ends, calibrate at the near end, compare at the far end, then identify the cable among three in the joint pit, by flexible clamp or twisted field sensor. A connection diagram reacts to every action, and good, poor or broken grounding can be switched. A Study case button opens two short discussions: a weak green reading, and a stolen far-end earth. A simulator for cable jointers and engineers.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#8fd6ee,#0f3040);--ink:light-dark(#10262e,#eaf6fa);--grass:light-dark(#4f8a3c,#2c5a2a);--wire:light-dark(#17191a,#dfe9ec);
+--soil:#6b3a28;--deep:#3b2019;--pit:#54291c;--cream:#fff3e6;--soft:#e6c9b6;--or:#ff7a1a;--sig:#ffd43b;--ret:#8fdcff;--ok:#7ee08f;--bad:#ff9c8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:1240px;margin:auto}
+header{background:var(--sky);color:var(--ink);padding:24px max(5vw,16px) 12px}
+h1{font-size:clamp(32px,4.6vw,46px);line-height:1.05;font-weight:800;margin:0 0 8px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px}h3{font-size:18px;line-height:1.2;margin:0}
+p{margin:0 0 10px;max-width:68ch}.credit{font-size:14px;margin:0;max-width:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}header :focus-visible{outline-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:14px;align-items:end}
+.seg{border:0;padding:0;margin:0}.seg legend,.lab{font-size:14px;font-weight:600;padding:0;margin-bottom:4px}
+.seg div{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:2px solid currentColor;background:none;padding:4px 13px;font-weight:600}
+#cs0,#cs1{min-width:0}.seg button[aria-pressed=true]{background:var(--cream);color:#2a140d;border-color:var(--cream)}
+header .seg button[aria-pressed=true]{background:var(--ink);color:var(--sky);border-color:var(--ink)}
+#wrap{overflow-x:auto;background:linear-gradient(var(--sky) 240px,var(--soil) 240px)}
+#scene{display:block;height:420px;width:100%;min-width:720px;user-select:none}
+#scene text{font:600 14px Overpass,Arial,sans-serif;fill:var(--cream)}#scene .s{fill:var(--ink)}
+#rx{cursor:grab;touch-action:none}
+#under{background:var(--soil);padding-block:14px 20px}
+#diag{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;align-items:baseline}
+#diag b{font-size:19px}#diag.green b{color:var(--ok)}#diag.red b{color:var(--bad)}#diag.amber b{color:#ffc04d}
+#rail{display:grid;grid-template-columns:2fr 7fr minmax(112px,1fr) 3fr;gap:14px;margin-top:16px}
+#rail div{display:flex;flex-wrap:wrap;gap:4px}#rail span{flex:1 0 100%;font-size:14px;font-weight:600}
+#rail button{flex:1 1 40px;border:0;background:var(--pit);font-weight:800;padding:4px 6px}
+#rail button.done{color:var(--ok)}#rail button[aria-current]{background:var(--or);color:#2a140d}
+#card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,60px);align-items:start}
+#card ul{padding-left:20px;margin:0 0 14px;font-size:17px}#card li{margin-bottom:6px}#card li.ck::marker{content:"✓  ";color:var(--ok)}
+.stage{font-weight:600;color:var(--sig);margin:0 0 4px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.line{border:2px solid #9aa2a7;background:none;padding:6px 16px;font-weight:600}
+.go{border:0;background:var(--or);color:#2a140d;font-weight:800;padding:8px 22px}.go:disabled{background:#6e4a3b;color:var(--soft);cursor:not-allowed}
+#say{min-height:3em;font-weight:600;margin:0}
+#play{display:grid;gap:16px}#side{display:grid;gap:12px;margin-top:24px}#side:empty{display:none}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 0;border-top:1px solid #8c5a45}
+.sw button{min-width:116px;border:2px solid var(--bad);background:none;font-weight:600;padding:4px 12px}.sw button.k{border-color:var(--ok);color:var(--ok)}.sw small{display:block;font-size:14px;color:var(--soft)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.led{width:15px;height:15px;border-radius:50%;background:#7d8589;border:2px solid #33393c;display:inline-block;flex:none}
+.led.green{background:#28c353}.led.amber{background:#ffb21c}.led.red{background:#ec2f20}
+#tx{background:#d3d6d3;border-radius:10px;padding:14px;box-shadow:inset 0 0 0 2px #aab0ac,0 8px 0 #21100b;color:#1c2326}
+.plate{background:#f6f6f2;border:2px solid var(--or);border-radius:4px;padding:12px;display:grid;gap:14px}
+.plate h3{text-align:right}
+.socks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 48px;gap:8px;align-items:start}
+.socks>div{border:2px solid #59646a;border-radius:4px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:6px 2px}
+.socks .out{position:relative;padding-top:30px}.socks>div:first-child{padding-top:30px}
+.sq{position:absolute;top:6px;left:0;right:0;display:flex;gap:6px;justify-content:center;font-size:13px;align-items:center;line-height:1}
+.socks button{background:none;border:0;padding:2px 0;font-size:14px;line-height:1.2;font-weight:600}
+.socks i{display:block;width:40px;height:40px;border-radius:50%;margin:0 auto 4px;border:6px solid var(--c);background:#0a0b0c}
+.socks [aria-pressed=true] i{background:radial-gradient(circle,#eee 0 22%,var(--c) 24%)}
+.fuse{display:block!important;background:var(--or);border-color:var(--or)!important;font-size:13px;text-align:center;padding-top:30px!important}.fuse::before{content:"";width:26px;height:26px;border-radius:50%;background:#1a1d1f;margin:7px auto 9px}
+.pw{display:flex;align-items:center;gap:10px;font-size:14px}
+.pw button,.keys button{width:52px;height:48px;border-radius:4px;border:3px solid #59646a;background:#fdfdfb;color:#1c2326;font-weight:800;font-size:20px;padding:0;box-shadow:5px -5px 0 var(--k)}
+.pw button,.keys .p{--k:#12804a;font-size:15px}
+#rxb{background:linear-gradient(90deg,#e8650b,#ff8a2e 30% 75%,#e8650b);border-radius:34px 34px 60px 60px;padding:20px 20px 30px;width:min(100%,290px);margin:auto;box-shadow:0 8px 0 #21100b;color:#1c2326}
+#rxb>div{background:#eef0ee;border-radius:12px;padding:12px}#rxb h3{text-align:center}
+#rxb svg,.mini{display:block;width:100%}svg.arc text{font:600 11px Overpass,Arial,sans-serif;fill:#1c2326}
+.keys{display:grid;justify-content:center;gap:14px;margin-top:8px}.keys button{--k:var(--or)}
+.pw span{line-height:1.5}
+#read{font-weight:800;font-size:22px;text-align:center}
+.pitbox{background:var(--pit);border-radius:4px 4px 30px 30px;padding:16px;border-top:8px solid var(--grass);display:grid;gap:12px}
+#cabs{display:flex;gap:6px;justify-content:center}
+#cabs button{background:none;border:2px solid transparent;padding:4px;flex:0 1 160px;font-weight:600;line-height:1.3}
+#cabs button[aria-pressed=true]{background:#7b4430}#cabs svg{width:100%;display:block;max-width:120px;margin:auto}#cabs .mini{max-width:none;margin-top:6px}#cabs strong{display:block;font-size:17px;line-height:1.2}
+input[type=range]{width:100%;height:44px;accent-color:var(--or);margin:0}
+.mini{background:#dfe5e6;border-radius:6px;padding:6px;max-width:230px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:14px}
+.tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.eight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px;text-align:center}.eight .mini{padding:2px}.eight>div>svg:first-child{width:56px;display:block;margin:auto}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:18px}.three>div{display:flex;flex-direction:column;gap:8px}.three p{flex:1;margin:0}
+.txl{display:flex;gap:8px;align-items:center;font-weight:600}
+[hidden]{display:none!important}
+#cwrap{overflow-x:auto;background:var(--soil)}#cs{display:block;width:100%;min-width:760px}
+#cs text{font:600 15px Overpass,Arial,sans-serif;fill:var(--cream)}#cs .s{fill:var(--ink)}
+#crail{display:flex;flex-wrap:wrap;gap:6px}#crail button{flex:1 1 100px;border:0;background:var(--pit);font-weight:600;padding:6px 10px}#crail button[aria-current]{background:var(--or);color:#2a140d}
+#ccard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,60px);align-items:start;min-height:320px}
+#cp p,#cp li{font-size:18px}#cp ul{padding-left:20px;margin:0}#cp li{margin-bottom:8px}
+#cv{display:grid;gap:14px}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:center;font-weight:600}.duo>div>svg:first-child{max-width:130px;margin:auto;display:block}.duo .mini{margin:6px auto 0}
+.big .mini{max-width:360px}.big strong{font-size:30px;display:block}
+.ans{display:grid;gap:8px}.ans button{border:2px solid #9aa2a7;background:none;font-weight:600;padding:8px 14px}.ans button[aria-pressed=true]{background:var(--cream);color:#2a140d}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;text-align:center;font-weight:800}.scale span{background:#4b2a1f;padding:10px 0}.scale .in6{background:#17b34a;color:#10180f}.scale .was{background:#ee2a1c;color:#fff}
+@media(max-width:820px){#ccard{grid-template-columns:minmax(0,1fr)}}
+footer{background:#24130e;font-size:14px}
+@media(max-width:820px){#card{grid-template-columns:minmax(0,1fr)}#rail{grid-template-columns:2fr 5fr;}#rail div:nth-child(2){grid-column:auto}}
+@media(max-width:560px){#rail,.three{grid-template-columns:minmax(0,1fr)}#rail{gap:8px}#diag{grid-template-columns:auto minmax(0,1fr)}#diag span{grid-column:1/-1}.eight{grid-template-columns:repeat(2,minmax(0,1fr))}#rail button{flex:0 1 44px}}
+</style></head><body>
+<header><div class="in"><h1>Cable identification trainer</h1>
+<p class="credit">Prepared by Mohamad Syazwan Bin Mohd Rashid · Jurutera Kanan · ATE - UG Cable Performance &amp; Diagnostic · Engineering Services</p>
+<div class="seg" style="margin-top:14px"><div role="group" aria-label="Page"><button id="vT" aria-pressed="true">Training</button><button id="vC" aria-pressed="false">Study case</button></div></div>
+<div class="bar" id="tbar"><fieldset class="seg"><legend>Method</legend><div id="gMeth"></div></fieldset>
+<fieldset class="seg"><legend>Grounding</legend><div id="gQ"></div></fieldset></div></div></header>
+<div id="wrap"><svg id="scene" role="img" aria-label="Connection diagram from the near end, along the buried cable, to the far end"></svg></div>
+<main id="train"><div class="band" id="under"><div class="in"><div id="diag" role="status"><i class="led"></i><b></b><span></span></div>
+<nav id="rail" aria-label="Procedure steps"></nav></div></div>
+<div class="band"><div class="in" id="card"><section><p class="stage" id="stage"></p><h2 id="title"></h2><ul id="todo"></ul><p id="say" role="status"></p>
+<div class="nav"><button class="line" id="back">Back</button><button class="go" id="next">Next step</button><button class="line" id="auto">Show me</button><button class="line" id="reset">Start again</button></div><div id="side"></div></section>
+<section id="play" aria-label="Do this step"></section></div></div>
+<div class="band" style="background:var(--soil)"><div class="in"><h2>If the grounding is not good</h2>
+<p>With Method A the signal returns through the earth, so the transmitter's signal light tells you first. These examples use the same receiver gain at one joint pit.</p><div class="three" id="cmp"></div></div></div></main>
+<section id="case" aria-label="Study case" hidden><div id="cwrap"><svg id="cs" role="img" aria-label="The cable from Substation A to Substation B, and the next cable to Substation C"></svg></div>
+<div class="band" style="background:var(--soil);padding-block:14px 18px"><div class="in"><div class="seg" style="margin-bottom:12px"><div role="group" aria-label="Choose a case"><button id="cs0" data-case="0">Case 1: weak green</button><button id="cs1" data-case="1">Case 2: stolen earth</button></div></div><div id="crail"></div></div></div>
+<div class="band"><div class="in" id="ccard"><div><h2 id="ct"></h2><div id="cp"></div><div class="nav"><button class="line" id="cb">Back</button><button class="go" id="cn">Next</button></div></div><div id="cv"></div></div></div></section>
+<footer class="band"><div class="in"><p>This is a training model. The steps and light patterns follow the procedure. The exact LED levels are made up for practice. Always follow the approved cable fault location procedure on site.</p><p class="credit">Prepared by Mohamad Syazwan Bin Mohd Rashid · Jurutera Kanan · ATE - UG Cable Performance &amp; Diagnostic · Engineering Services</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,GMAX=16;
+const NEW={v:4,step:0,meth:'A',gear:'VCB',q:'good',vcb:false,tag:false,dead:false,nearE:false,link:false,fopen:false,fdead:false,fend:'',red:false,blk:false,grn:false,to:{red:'',blk:'',grn:''},tx:false,plug:false,clamp:'',dir:'',rx:false,gain:1,cal:null,rec:null,pitset:false,cab:0,ang:0,sw:{},found:null,roles:['red','none','mine'],lowL:false,lowC:false,say:''};
+let S=structuredClone(NEW),sweeping=0;
+const A=()=>S.meth==='A',core=t=>'RYB'.includes(t)&&t!=='';
+const place=()=>S.step<=8?'near':S.step===9?'far':'pit';
+const frac=()=>({near:0,far:1,pit:.5})[place()];
+
+/* ---- signal model, relative to a good set-up = 1 ---- */
+const okLeads=(s=S)=>core(s.to.red)&&s.to.grn==='earth'&&(s.meth==='B'?core(s.to.blk)&&s.to.blk!==s.to.red:s.to.blk==='earth'||(s.gear==='VCB'&&!s.link&&s.to.blk==='screen'));
+const safe=(s=S)=>s.vcb&&s.dead&&s.fopen&&s.fdead;
+function current(s=S){
+  if(!s.tx||!safe(s)||!(s.red&&s.blk&&s.grn)||!okLeads(s)||!s.fend)return 0;
+  if(s.meth==='B')return s.fend==='loop'||s.q!=='open'?1:0;
+  return s.q==='open'?0:1.4/(1.4+(s.q==='good'?0:2.9));
+}
+const light=(s=S)=>!s.tx?'':current(s)>.7?'green':current(s)>.03?'amber':'red';
+const isMine=c=>place()!=='pit'||S.roles[c]==='mine',key=c=>place()+(place()==='pit'?c:'');
+function peak(c=S.cab){
+  if(!S.rx||!S.plug||(A()&&place()==='near'&&!S.clamp))return 0;
+  const i=current()*(S.nearE?.06:1)*2*1.2**(S.gain-1);
+  return isMine(c)?i*(1-.3*frac())*(A()&&!S.link?.45:1):A()&&S.roles[c]==='red'?-i*.45*(S.link?1:.45):0;
+}
+const level=(c=S.cab)=>A()?(S.dir?peak(c)*(S.dir==='near'?-1:1):0):peak(c)*-Math.sin(S.ang*Math.PI/180);
+const leds=x=>Math.min(10,Math.round(Math.abs(x))),word=x=>Math.abs(x)>=10?'Over gain':leds(x)<1?'No signal':(x>0?'Green ':'Red ')+leds(x);
+const swept=(c=S.cab)=>S.sw[key(c)]===3,full=()=>peak()>=7.5&&peak()<10;
+
+/* ---- the procedure ---- */
+const P='Preparation',C='1. Calibration, at the near end',M='2. Comparison, at the far end',I='3. Identification, at the joint pit';
+const STEPS=[
+{g:P,k:'Near',t:'Prepare the near end',li:()=>[[S.gear+' in the OFF / Open position, locked and tagged',S.vcb&&S.tag],['Prove the circuit dead',S.dead],['Do NOT cable earth at the near end',!S.nearE],...(A()?[['Recommended: open the connection between the cable sheath and earth',S.link]]:[])],
+ ok:()=>S.vcb&&S.tag&&S.dead&&!S.nearE,do(){Object.assign(S,{vcb:true,tag:true,dead:true,nearE:false,link:true})}},
+{g:P,k:'Far',t:'Prepare the far end',li:()=>[['VCB / RMU in the OFF / Open position',S.fopen],['Prove the circuit dead',S.fdead],[A()?'Apply CME (Earth ON), or loop the phase under test to earth':'Apply CME (Earth ON), or loop the two phases that are connected to the transmitter',!!S.fend]],
+ ok:()=>S.fopen&&S.fdead&&!!S.fend,do(){S.fopen=S.fdead=true;S.fend=S.fend||'cme'}},
+{g:C,k:1,t:'Set up the transmitter',li:()=>[['Red lead to the red socket',S.red],['Black lead to the black socket',S.blk],['Green/yellow lead to the green socket',S.grn]],ok:()=>S.red&&S.blk&&S.grn,do(){S.red=S.blk=S.grn=true}},
+{g:C,k:2,t:()=>A()?'Connect to the cable, core to sheath / earth':'Connect to the cable, core to core',li:()=>[[A()?'Red to the core under test: R, Y or B':'Red to one of the cores: R, Y or B',core(S.to.red)],[A()?(S.gear==='VCB'?(S.link?'Black to the substation earth, because the cable sheath is disconnected':'Black to the cable screen / earth'):'Black to the main substation earth'):'Black to another core',okBlk()],['Green/yellow to the substation earth'+(A()?'':'ing bar'),S.to.grn==='earth']],ok:()=>okLeads(),
+ do(){S.to={red:core(S.to.red)?S.to.red:'R',blk:A()?'earth':S.to.red==='Y'?'B':'Y',grn:'earth'}}},
+{g:C,k:3,t:'Switch on the transmitter',li:()=>[['Press the on/off button',S.tx],['Battery light: green is charged, amber is getting weak, red needs charging now',S.tx],['Signal light: green is a complete circuit, amber is weak but you can test, red means you cannot test',S.tx&&light()!=='red']],ok:()=>S.tx&&light()!=='red',do(){if(safe())S.tx=true}},
+{g:C,k:4,t:()=>A()?'Connect the identification clamp':'Connect the sensor coil',li:()=>A()?[['Plug the clamp into the receiver',S.plug],['Clamp the cable below the earth lead',S.clamp==='below'],['Point the arrow towards the far end, the earthed end',S.dir==='far']]:[['Plug the sensor coil into the receiver',S.plug]],
+ ok:()=>S.plug&&(!A()||(S.clamp==='below'&&S.dir==='far')),do(){S.plug=true;if(A()){S.clamp='below';S.dir='far'}}},
+{g:C,k:5,t:'Switch on the receiver',li:()=>A()?[['Press the on/off button',S.rx]]:[['Press the on/off button',S.rx],['Move the sensor round the cable, preferably below the earth lead. It should show green and red alternately',swept()]],ok:()=>S.rx&&(A()||swept()),do(){S.rx=true;if(!A())S.sw[key()]=3,S.ang=270}},
+{g:C,k:6,t:'Set the gain',li:()=>[['Start from minimum gain and increase slowly'],['Press + and − until you get almost full green deflection',full()],['Do NOT adjust the gain once it is set']],ok:()=>full()||S.cal!==null,do(){if(!A())S.ang=270;for(let g=1;g<=GMAX;g++){S.gain=g;if(full())break}}},
+{g:C,k:7,t:'Correct any over gain',li:()=>[['If the signal is too high, the last green and red lights flash. Press + to see it'],['Reduce the gain until you are back to almost full deflection',full()],['Record the near-end level. Do NOT adjust the gain for the rest of the test',S.cal!==null]],ok:()=>S.cal!==null,do(){STEPS[7].do();if(full())S.cal=leds(peak())}},
+{g:M,k:8,t:'Detect the signal at the far end',li:()=>A()?[['Clamp the same cable below the cable earth braid, arrow towards the far end'],['Green lights chase to show it is the correct cable',level()>1],['Record the level as your reference',S.rec!==null],['Adjusting the gain is NOT ALLOWED']]:[['Move the sensor round the cable, preferably below the earth leads',swept()],['It should show green and red alternately',swept()],['Record the level as your reference',S.rec!==null],['Do NOT adjust the gain']],ok:()=>S.rec!==null,
+ do(){if(!A()){S.sw[key()]=3;S.ang=270}if(leds(peak())>=S.cal-3)S.rec=leds(peak())}},
+{g:I,k:9,t:()=>A()?'Clamp at the joint pit':'Try the sensor at the joint pit',li:()=>A()?[['Open the joint pit. There are three cables and they look the same'],['Clamp one cable at a time'],['Point the arrow towards the earthed end, the far end',S.dir==='far']]:[['Move the sensor right round the cable'],['Try all the other cables in the pit',[0,1,2].every(c=>swept(c))]],ok:()=>A()?S.dir==='far':[0,1,2].every(c=>swept(c)),do(){if(A())S.dir='far';else[0,1,2].forEach(c=>S.sw[key(c)]=3)}},
+{g:I,k:10,t:'Which cable is yours?',li:()=>A()?[['Correct cable: good green signal, between your far-end level of '+S.rec+' and near-end level of '+S.cal],['Wrong cable: red signal, or no signal. Repeat on the other cables']]:[['Correct cable: high green and high red alternately, with zero in between'],['Wrong cable: zero or minimum signal']],ok:()=>S.found,do(){S.cab=S.roles.indexOf('mine');if(!A()){S.sw[key()]=3;S.ang=270}pick()}},
+{g:I,k:11,t:()=>A()?'If the signal is low':'Switch off',li:()=>A()?[['Disconnect the near-end connection between the cable sheath and earth',S.lowL],['Earth only the core under test at the far end',S.lowC]]:[['Switch off the receiver',!S.rx],['Switch off the transmitter',!S.tx]],ok:()=>A()?S.lowL&&S.lowC:!S.rx&&!S.tx,do(){if(A())S.lowL=S.lowC=true;else S.rx=S.tx=false}}];
+function okBlk(){return S.meth==='B'?core(S.to.blk)&&S.to.blk!==S.to.red:S.to.blk==='earth'||(S.gear==='VCB'&&!S.link&&S.to.blk==='screen')}
+const T=x=>typeof x.t==='function'?x.t():x.t;
+function enter(k){clearInterval(sweeping);sweeping=0;S.step=k;S.ang=!A()&&(k===7||k===8)?270:0;S.cab=0;S.say='';if(k===9)S.dir='far';if(k===10&&!S.pitset){S.dir='';S.pitset=true}if(k>10&&!S.dir)S.dir='far'}
+function goto(k){                             // jumping ahead completes the earlier steps for you
+  for(let i=0;i<k;i++){const h=S.step;S.step=i;if(!STEPS[i].ok())STEPS[i].do();
+    if(!STEPS[i].ok()){enter(i);S.say=light()==='red'?'You cannot go past this step. The signal light is red, so the test cannot be done.':'Finish this step first.';draw();follow();return}S.step=h}
+  enter(k);draw();follow();}
+function pick(){const m=leds(peak());
+  if(!A()&&!swept())S.say='Move the sensor right round this cable first.';
+  else if(!isMine(S.cab))S.say=A()?(S.dir==='near'?'Wrong cable, and the arrow is the wrong way round.':(S.roles[S.cab]==='red'?'Wrong cable. It shows red, so the signal is going the other way.':'Wrong cable. It has no signal.')+' Try the others.'):'Wrong cable. It stays at zero all the way round. Try the others.';
+  else if(A()&&S.dir!=='far')S.say='Turn the clamp round. The arrow must point towards the far end.';
+  else if(m<S.rec-1||m>S.cal+1)S.say='The level is '+m+', not between '+S.rec+' and '+S.cal+'. The set-up has changed, so this would be a guess. Check the grounding, then calibrate again from Step 6.';
+  else{S.found=true;S.say=A()?'Correct. Good green signal, between the far-end and near-end levels.':'Correct. Green and red alternate, with zero in between.'}}
+function diag(){const l=light(),a=A();
+  if(S.nearE&&S.step>1)return['red','Near end is earthed','Do NOT cable earth at the near end. The signal goes to earth there and hardly enters the cable.'];
+  if(!l)return['',S.step===12&&!a?'Transmitter off':'No signal yet',S.step<4?'Follow the steps below. The diagram changes as you work.':'Switch on the transmitter to send the signal.'];
+  if(l==='red')return['red','Signal light is red','The circuit is not complete, so the test cannot be done. '+(!okLeads()||!(S.red&&S.blk&&S.grn)?'Check the three leads.':a?'There is no earth at the far end and no other way back. Restore the grounding.':'There is no earth at the far end. Restore it, or loop the two phases instead.')];
+  if(l==='amber')return['amber','Signal light is amber','Weak signal, but the test can be done. The earth contact at '+(S.q==='near'?'the near end':'the far end')+' is poor, so your cable reads low.'];
+  return['green','Signal light is green',a?'Circuit complete: out along the core, back through the earth.':'Circuit complete: out on one core, back on another.'+(S.q!=='good'?' The bad grounding hardly matters here, because the signal does not return through the earth.':'')];}
+
+/* ---- drawings ---- */
+const cores=[[50,37],[39,57],[61,57]];
+const cabSvg=(on,ang=S.ang,clamp=A())=>`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32" fill="#17191a"/><circle cx="50" cy="50" r="28" fill="#b5532f"/><circle cx="50" cy="50" r="24" fill="#2f3437"/>${cores.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#e9e2cf"/><circle cx="${x}" cy="${y}" r="6" fill="#d98b45"/>`).join('')}${!on?'':clamp?'<circle cx="50" cy="50" r="41" fill="none" stroke="#e23a24" stroke-width="7"/><rect x="38" y="1" width="24" height="15" rx="3" fill="#17191a"/>':`<rect x="35" y="1" width="30" height="16" rx="5" fill="var(--or)" stroke="#17191a" transform="rotate(${ang} 50 50)"/>`}</svg>`;
+/* the receiver display: outer green arc, inner red arc, 1 to 10 */
+const arc=(g,r,num=true)=>[...Array(10)].map((_,i)=>{const a=Math.PI*(1-i/9),p=q=>`cx="${100+q*Math.cos(a)}" cy="${96-q*Math.sin(a)}" r="4.6" stroke-width="1.6"`;
+  return`<circle ${p(70)} stroke="#2c6b45" fill="${i<g?'#17b34a':'#fff'}"/><circle ${p(52)} stroke="#a0524a" fill="${i<r?'#ee2a1c':'#fff'}"/>`+(num?`<text x="${100+86*Math.cos(a)}" y="${99-84*Math.sin(a)}" text-anchor="middle">${i+1}</text>`:'')}).join('');
+const mini=(g,r,t)=>`<svg class="mini arc" viewBox="0 0 200 104" role="img" aria-label="${t}">${arc(g,r)}</svg>`;
+
+let G={};
+const LUG={R:[-34,64,'#e23a24'],Y:[0,54,'#f2c21a'],B:[34,64,'#2c6fd6']};
+function scene(){
+  const W=Math.max(720,$('wrap').clientWidth),a=176,b=W-120,s=S,ys=[272,307,342],y=ys[s.roles.indexOf('mine')],mid=(a+b)/2,far=s.fend;
+  const term=x=>Object.values(LUG).map(([d,t,c])=>`<path d="M${x+d*.25} 150Q${x+d} 128 ${x+d} ${t}" stroke="#b5532f" stroke-width="11" fill="none"/><rect x="${x+d-5}" y="${t-12}" width="10" height="16" rx="2" fill="${c}"/>`).join('')+`<rect x="${x-15}" y="144" width="30" height="22" rx="4" fill="#8b979d"/>`;
+  const rod=(x,bad,t,an,tx)=>`<path d="M${x} 205V350" stroke="${bad==='open'?'#ff7466':bad?'#ffb347':'#7ee08f'}" stroke-width="4" ${bad==='open'?'stroke-dasharray="3 14"':bad?'stroke-dasharray="9 6"':''}/><path d="M${x-15} 350h30M${x-9} 357h18M${x-4} 364h8" stroke="#7ee08f" stroke-width="4"/><text x="${tx}" y="386" text-anchor="${an}">${t}</text>`;
+  const qF=s.q==='far'?'poor':s.q==='open'?'open':'',qN=s.q==='near'?'poor':'';
+  let h=`<rect y="240" width="${W}" height="180" fill="var(--soil)"/><path d="M0 268Q${W*.3} 254 ${W*.55} 270T${W} 262V284Q${W*.6} 296 ${W*.3} 284T0 290Z" fill="#7a4631"/><rect y="237" width="${W}" height="8" fill="var(--grass)"/>`;
+  h+=`<path d="M${mid-92} 237H${mid+92}L${mid+80} 366H${mid-80}z" fill="var(--pit)"/><path d="M${mid-92} 237h10l12 129h-10z" fill="#3b1b11"/>`;
+  ys.forEach((q,c)=>{if(s.roles[c]!=='mine')h+=`<path d="M${a+34} ${q}H${b-34}" stroke="#17191a" stroke-width="17"/><path d="M${a+34} ${q}H${b-34}" stroke="#59646a" stroke-width="9"/>`});
+  const Pth=`M${a} 160V${y-26}Q${a} ${y} ${a+26} ${y}H${b-26}Q${b} ${y} ${b} ${y-26}V160`;
+  h+=`<path d="${Pth}" stroke="#17191a" stroke-width="17" fill="none"/><path id="path" d="${Pth}" stroke="#59646a" stroke-width="9" fill="none"/>`;
+  ys.forEach((q,c)=>h+=`<circle cx="${mid-58}" cy="${q}" r="11" fill="var(--cream)"/><text x="${mid-58}" y="${q+5}" text-anchor="middle" style="fill:#17191a">${'ABC'[c]}</text>`);
+  h+=`<text x="${mid}" y="388" text-anchor="middle">Joint pit</text>`;
+  h+=rod(24,qN,'Earth '+(qN||'good'),'start',8)+rod(W-24,qF,qF==='open'?'Earth broken':'Earth '+(qF||'good'),'end',W-8);
+  h+=`<path d="M12 205H112M${b+36} 205H${W-10}" stroke="#d98b45" stroke-width="7"/>`+term(a)+term(b);
+  // sheath to earth, near (can be opened) and far
+  h+=`<path d="M${a-8} 180H${s.link?a-22:112}V${s.link?180:205}" stroke="var(--wire)" stroke-width="4" fill="none"/>`+(s.link?`<path d="M112 205V180H${a-46}" stroke="var(--wire)" stroke-width="4" fill="none"/><path d="M${a-40} 173l12 14m0-14l-12 14" stroke="#ec2f20" stroke-width="4"/>`:'')+`<path d="M${b+8} 180H${b+44}V205" stroke="var(--wire)" stroke-width="4" fill="none"/>`;
+  if(s.nearE)h+=`<path d="M${a-34} 48H${a+60}V222H60V205M${a} 48v-6" stroke="#ec2f20" stroke-width="4" fill="none"/>`;
+  const t=s.to,two=far==='loop'&&!A(),one=far==='loop'&&A(),rc=LUG[core(t.red)?t.red:'R'],bc=LUG[core(t.blk)?t.blk:'Y'];
+  if(far==='cme')h+=`<path d="M${b-34} 52V42H${b+66}V205M${b} 42M${b+34} 52V42" stroke="var(--wire)" stroke-width="4" fill="none"/>`;
+  if(one)h+=`<path d="M${b+rc[0]} ${rc[1]-12}V38H${b+66}V205" stroke="var(--wire)" stroke-width="4" fill="none"/>`;
+  if(two)h+=`<path d="M${b+rc[0]} ${rc[1]-12}V36H${b+bc[0]}V${bc[1]-12}" stroke="var(--wire)" stroke-width="4" fill="none"/>`;
+  h+=`<text class="s" x="${a}" y="15" text-anchor="middle">Near end: ${s.vcb?s.gear+' open'+(s.tag?', locked':''):s.gear+' closed'}</text><text class="s" x="${W-10}" y="15" text-anchor="end">Far end: ${s.fopen?'open'+(far==='cme'?', CME on':far?', looped':''):'closed'}</text>`;
+  // leads
+  const pos={R:[a-34,58],Y:[a,48],B:[a+34,58],screen:[a-12,160],earth:null};
+  const lead=(k,c,x,ex)=>!s[k]?'':!t[k]?`<path d="M${x} 112q0-22 8-30" stroke="${c}" stroke-width="4" fill="none"/>`:t[k]==='earth'?`<path d="M${x} 112C${x} 165 ${ex} 160 ${ex} 203" stroke="${c}" stroke-width="4" fill="none"/>`:(([ux,uy])=>`<path d="M${x} 112C${x} ${Math.min(uy,112)-34} ${ux-26} ${uy-34} ${ux} ${uy}" stroke="${c}" stroke-width="4" fill="none"/>`)(pos[t[k]]);
+  h+=`<rect x="8" y="98" width="86" height="56" rx="4" fill="#c3c8c4"/><rect x="13" y="103" width="76" height="46" fill="#f6f6f2" stroke="var(--or)" stroke-width="2"/><text x="53" y="146" text-anchor="middle" style="fill:#17191a;font-size:12px">CI TX</text><circle cx="53" cy="129" r="5" stroke="#33393c" fill="${{green:'#28c353',amber:'#ffb21c',red:'#ec2f20'}[light()]||'#7d8589'}"/>`+[['#35b04f',30],['#e5281b',54],['#17191a',74]].map(([c,x])=>`<circle cx="${x}" cy="114" r="6" fill="${c}"/>`).join('');
+  h+=lead('grn','#2aa84a',30,30)+lead('blk','#17191a',74,72)+lead('red','#e5281b',54,54);
+  h+=`<g id="dots">${'<circle r="0" fill="var(--sig)"/>'.repeat(3)}${'<circle r="0" fill="var(--ret)"/>'.repeat(3)}</g>`;
+  // receiver
+  const pl=place(),near=pl==='near',cx=near?a:pl==='far'?b:mid,bx=near?a+84:pl==='far'?b-84:cx,by=pl==='pit'?168:150,cy=pl==='pit'?ys[s.cab]:near&&s.clamp==='above'?171:218;
+  let r='';
+  if(s.plug)r+=`<path d="M${bx} ${by}${pl==='pit'?`V${cy-13}`:`C${bx} ${by-40} ${(bx+cx)/2} ${cy} ${cx} ${cy}`}" stroke="var(--wire)" stroke-width="4" fill="none"/>`;
+  if(s.plug&&A()&&(s.clamp||!near)){r+=pl==='pit'?`<ellipse cx="${cx}" cy="${cy}" rx="8" ry="15" fill="none" stroke="#ff4a30" stroke-width="6"/>`:`<ellipse cx="${cx}" cy="${cy}" rx="21" ry="8" fill="none" stroke="#ff4a30" stroke-width="7"/>`;
+    if(s.dir){const f=s.dir==='far',v=pl==='pit'?(f?0:180):pl==='near'?(f?90:-90):(f?-90:90),[ax,ay]=pl==='pit'?[cx+(f?30:-30),cy]:[cx+(near?-34:34),cy];r+=`<path transform="translate(${ax} ${ay}) rotate(${v})" d="M-13 0H12M4 -7l8 7l-8 7" stroke="${pl==='pit'?'#fff3e6':'#ff4a30'}" stroke-width="4" fill="none"/>`}}
+  if(s.plug&&!A())r+=`<rect x="${cx-(pl==='pit'?15:-9)}" y="${pl==='pit'?cy-20:cy-14}" width="${pl==='pit'?30:19}" height="${pl==='pit'?14:28}" rx="6" fill="var(--or)"/>`;
+  r+=`<path d="M${bx-21} ${by}h42q6 0 5 8l-5 52q-1 8-9 8h-24q-8 0-9-8l-5-52q-1-8 5-8z" fill="var(--or)"/><rect x="${bx-17}" y="${by+5}" width="34" height="52" rx="3" fill="#eef0ee"/><path d="M${bx-11} ${by+22}a11 11 0 0 1 22 0" stroke="${s.rx?'#17b34a':'#9aa'}" stroke-width="3" stroke-dasharray="2 2" fill="none"/><path d="M${bx-4} ${by+27}h8v7h-8zM${bx-4} ${by+37}h8v7h-8z" fill="var(--or)"/><path d="M${bx-4} ${by+47}h8v7h-8z" fill="#12804a"/><text class="s" x="${bx}" y="${pl==='pit'?by-8:by+84}" text-anchor="middle">CI RX</text><rect x="${bx-30}" y="${by-6}" width="60" height="76" fill="transparent"/>`;
+  if(s.step>=11&&s.rx&&current())ys.forEach((q,c)=>{const p=A()?level(c):peak(c),z=leds(p)<1,t=z?'No signal':A()?word(p):'Green / red';h+=`<rect x="${mid+88}" y="${q-13}" width="92" height="26" rx="13" fill="${z?'#c9ced0':p>0?'#17b34a':'#ee2a1c'}"/><text x="${mid+134}" y="${q+5}" text-anchor="middle" style="fill:${z||p>0?'#10180f':'#fff'}">${t}</text>`});
+  // recorded levels stay on the picture, at the end where they were taken
+  const note=(id,x,title,g,red,t)=>`<g id="${id}"><rect x="${x}" y="28" width="100" height="94" rx="6" fill="#f6f6f2" stroke="var(--or)" stroke-width="3"/><text x="${x+50}" y="45" text-anchor="middle" style="fill:#17191a">${title}</text><svg x="${x+8}" y="49" width="84" height="48" viewBox="22 18 156 86">${arc(g,red,false)}</svg><text x="${x+50}" y="114" text-anchor="middle" style="fill:${g?'#0b6b31':red?'#b3190e':'#17191a'};font-weight:800">${t}</text></g>`;
+  const end=(id,x,v)=>v===null?'':note(id,x,'Recorded',v,A()?0:v,(A()?'Green ':'Green/red ')+v),pr=s.pitRec;
+  h+=end('recN',a+46,s.cal)+end('recF',b-146,s.rec)+(pr&&s.step>=11?note('recP',mid-50,'Cable '+'ABC'[pr.c],pr.g,pr.r,pr.t):'');
+  h+=`<g id="rx">${r}</g>`;
+  const v=$('scene');v.setAttribute('viewBox',`0 0 ${W} 420`);v.innerHTML=h;G={W,path:$('path'),dots:[...$('dots').children],bx,stops:[['near',a+84],['pit',mid],['far',b-84]]};G.len=G.path.getTotalLength();
+  $('rx').onpointerdown=e=>{const g=$('rx'),R=v.getBoundingClientRect(),k=W/R.width,x0=e.clientX;let d=0;g.setPointerCapture(e.pointerId);
+    g.onpointermove=m=>{d=(m.clientX-x0)*k;g.setAttribute('transform',`translate(${d} 0)`)};
+    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=null;const z=bx+d,n=G.stops.reduce((m,q)=>Math.abs(q[1]-z)<Math.abs(m[1]-z)?q:m);if(Math.abs(d)<8||n[0]===pl){scene();return}goto(n[0]==='near'?7:n[0]==='far'?9:11)}};
+}
+const follow=()=>{const w=$('wrap'),x=S.step===1?G.W:G.bx;w.scrollTo({left:x-w.clientWidth/2,behavior:still?'auto':'smooth'})};
+
+/* ---- controls for each step ---- */
+const seg=(k,v,o,l)=>`<fieldset class="seg"><legend>${l}</legend><div>${segB(k,v,o)}</div></fieldset>`,segB=(k,v,o)=>o.map(([x,t])=>`<button id="${k}-${x}" data-set="${k}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join('');
+const sw=(k,t,d,good,on,off)=>`<div class="sw"><div>${t}<small>${d}</small></div><button id="t-${k}" data-flip="${k}" class="${S[k]===good?'k':''}">${S[k]?on:off}</button></div>`;
+const txBox=()=>{const so=(k,c,t)=>`<button id="t-${k}" data-flip="${k}" style="--c:${c}" aria-pressed="${S[k]}"><i></i>${t}<br>${S[k]?'plugged in':'empty'}</button>`,l=light();
+  return`<div id="tx"><div class="plate"><div class="socks"><div>${so('grn','#2aa84a','Green')}</div><div class="out"><span class="sq"><span class="led ${l}"></span>Signal</span>${so('red','#e5281b','Red')}${so('blk','#2b2f32','Black')}</div><div class="fuse">Fuse</div></div><div class="top"><div class="pw"><button id="t-tx" data-flip="tx" aria-label="Transmitter on/off" aria-pressed="${S.tx}">I/O</button><span>${S.tx?'On':'Off'}<br><span class="led ${S.tx?'green':''}"></span> Battery</span></div><h3>CI TX</h3></div></div></div>`};
+const rxBox=()=>`<div id="rxb"><div><h3>CI RX</h3><svg id="arc" class="arc" viewBox="0 0 200 104" aria-hidden="true"></svg><div class="keys"><button id="gp" data-g="1" aria-label="Increase gain">+</button><button id="gm" data-g="-1" aria-label="Decrease gain">−</button><button class="p" id="t-rx" data-flip="rx" aria-label="Receiver on/off" aria-pressed="${S.rx}">I/O</button></div></div></div><div id="read" role="status">${!S.rx?'Receiver is off':word(level())}</div>`;
+const arrow=()=>seg('dir',S.dir,[['far','Far end'],['near','Near end']],'Arrow points towards the');
+const ring=()=>`<div><label class="lab" for="ang">Move the sensor round the cable</label><input type="range" id="ang" min="0" max="360" step="5" value="${S.ang}"><button class="line" id="sweep">Go once round</button></div>`;
+const cabs=()=>{const p=place()==='pit';return`<div class="pitbox">${p?'<h3>Three cables in the joint pit</h3>':''}<div id="cabs">${(p?[0,1,2]:[0]).map(c=>{const o=c===S.cab,k=peak(c),t=A()?word(level(c)):!swept(c)?'?':leds(k)<1?'No signal':k>=10?'Over gain':'Green/red '+leds(k);return`<button id="cab${c}" data-c="${c}" aria-pressed="${o}">${cabSvg(o)}${p?'Cable '+'ABC'[c]:'Your cable'}<strong>${t}</strong>${p&&A()?mini(level(c)>0?leds(level(c)):0,level(c)<0?leds(level(c)):0,t):''}</button>`}).join('')}</div>${A()?(S.step>=9?arrow():''):ring()}${S.step===11?`<button class="go" id="pick">This is my cable</button><button class="line" id="shuf">Shuffle the pit</button>`:''}</div>`};
+function play(){const s=S,k=s.step,a=A();
+  if(k===0)return seg('gear',s.gear,[['VCB','VCB'],['RMU','RMU']],'Switchgear')+'<div>'+sw('vcb',s.gear+' switch','OFF / Open',true,'Open','Closed')+sw('tag','Lock and tag','After opening',true,'Locked','Not locked')+sw('dead','Prove circuit dead','After opening',true,'Proved dead','Not proved')+sw('nearE','Cable earth','Do NOT apply it here',false,'On','Off')+(a?sw('link','Cable sheath to earth','Open it, especially when the signal is low',true,'Open','Connected'):'')+'</div>';
+  if(k===1)return'<div>'+sw('fopen','VCB / RMU switch','OFF / Open',true,'Open','Closed')+sw('fdead','Prove circuit dead','After opening',true,'Proved dead','Not proved')+'</div>'+seg('fend',s.fend,[['cme','Apply CME (Earth ON)'],['loop',a?'Loop the phase to earth':'Loop the two phases']],'Complete the circuit');
+  if(k===2)return txBox()+'<p>Tap a socket to plug in its lead.</p>';
+  if(k===3){const o=[['R','R core'],['Y','Y core'],['B','B core'],['screen','Cable screen'],['earth','Substation earth']];return seg('red',s.to.red,o,'Red lead goes to').replaceAll('data-set="red"','data-to="red"')+seg('blk',s.to.blk,o,'Black lead goes to').replaceAll('data-set="blk"','data-to="blk"')+seg('grn',s.to.grn,o,'Green/yellow lead goes to').replaceAll('data-set="grn"','data-to="grn"')}
+  if(k===4)return txBox();
+  if(k===5)return'<div>'+sw('plug',a?'Identification clamp':'Identification sensor coil','Plug into the receiver socket',true,'Plugged in','Not plugged')+'</div>'+(a?seg('clamp',s.clamp,[['above','Above the earth lead'],['below','Below the earth lead']],'Clamp the cable')+arrow():'');
+  if(k===6||k===7)return rxBox()+(a?'':cabs());
+  if(k===8)return rxBox()+'<button class="go" id="lock">Record this level</button>'+(a?'':cabs());
+  if(k===9)return rxBox()+'<button class="go" id="rec">Record this level</button>'+(a?'':cabs());
+  if(k===10)return a?cabs().replace(/<div id="cabs">.*?<\/div>/s,''):cabs()+rxBox();
+  if(k===11)return cabs()+rxBox()+(a?'':'<div><p class="lab">What a correct cable shows, position by position</p><div class="eight">'+[[0,0,0],[315,6,0],[270,10,0],[225,6,0],[180,0,0],[135,0,6],[90,0,10],[45,0,6]].map(([g,x,y])=>`<div>${cabSvg(true,g)}${mini(x,y,x?'Green':y?'Red':'Zero')}</div>`).join('')+'</div></div>');
+  if(a){const v=Math.min(9,Math.round(4*(s.lowL?2:1)*(s.lowC?1.12:1)));return'<div>'+sw('lowL','Near end: cable sheath to earth','Example of a low signal',true,'Disconnected','Connected')+sw('lowC','Far end: earthed cores','Example of a low signal',true,'Core under test only','All cores')+'</div>'+mini(v,0,'Green '+v)+`<p>Example reading at the same gain: green ${v}. If you change the earth connections, set the gain again at the near end.</p>`}
+  return txBox()+rxBox();
+}
+function draw(){
+  const s=S,f=document.activeElement?.id,st=STEPS[s.step];
+  if(!A()&&s.rx){const v=-Math.sin(s.ang*Math.PI/180);s.sw[key(s.cab)]=(s.sw[key(s.cab)]||0)|(v>.9?1:0)|(v<-.9?2:0)}
+  $('gMeth').innerHTML=segB('meth',s.meth,[['A','A: flexible clamp'],['B','B: twisted field sensor']]);
+  $('gQ').innerHTML=segB('q',s.q,[['good','Good'],['near','Poor at near end'],['far','Poor at far end'],['open','Broken at far end']]);
+  if(s.step===11){const x=A()?level():peak(),m=leds(x);s.pitRec=!s.rx||(!A()&&!swept())?null:{c:s.cab,g:x>0?m:0,r:!A()||x<0?m:0,t:A()||m<1?word(x):'Green/red '+m}}
+  scene();
+  const d=diag();$('diag').className=d[0];$('diag').children[0].className='led '+light();$('diag').children[1].textContent=d[1];$('diag').children[2].textContent=d[2];
+  $('rail').innerHTML=[P,C,M,I].map(g=>`<div><span>${g.split(',')[0]}</span>${STEPS.map((x,i)=>x.g!==g?'':`<button id="st${i}" data-step="${i}" class="${i<s.step?'done':''}" ${i===s.step?'aria-current="step"':''} aria-label="${typeof x.k==='number'?'Step '+x.k:x.k+' end'}: ${T(x)}">${x.k}</button>`).join('')}</div>`).join('');
+  $('stage').textContent=st.g;$('title').textContent=(typeof st.k==='number'?'Step '+st.k+(st.k===2?(s.gear==='VCB'?'(a)':'(b)'):'')+': ':'')+T(st);
+  $('todo').innerHTML=st.li().map(([t,k])=>`<li class="${k?'ck':''}">${t}</li>`).join('');
+  const ok=st.ok(),end=s.step===12;$('say').textContent=s.say||(ok?(end?'Procedure complete.':'Done. Go to the next step.'):'');
+  $('next').disabled=!ok||end;$('back').disabled=!s.step;$('auto').hidden=ok;
+  const pair=(s.step>=6&&s.step<=9&&!A())||s.step===11||(s.step===10&&!A()),html=play(),rb=pair?rxBox():'';$('play').innerHTML=pair?html.replace(rb,''):html;$('side').innerHTML=rb;lit='';
+  $('cmp').innerHTML=[['good','Good','green',7,4,'Circuit complete. One cable is strong green: that is yours. The others show red or no signal.'],['far','Poor at far end','amber',2,1,'Weak signal, but the test can be done. Your cable falls far below the level you recorded.'],['open','Broken at far end','red',0,0,'No earth and no other way back, so the circuit is not complete. Every cable reads zero. See Study case 2 for a stolen earth where another way back exists.']].map(([k,t,c,x,y,p])=>`<div><h3>${t}</h3><span class="txl"><span class="led ${c}"></span>Transmitter signal light</span><div class="pair tri"><div>${mini(0,y,'Red '+y)}${y?'Red '+y:'No signal'}</div><div>${mini(0,0,'No signal')}No signal</div><div>${mini(x,0,'Your cable, green '+x)}${x?'Green '+x:'No signal'}, yours</div></div><p>${p}</p><button class="line" id="try-${k}" data-try="${k}">Try it</button></div>`).join('');
+  if(still)frame(0);
+  if(f&&$(f)&&document.activeElement!==$(f))$(f).focus({preventScroll:true});
+}
+function flip(k){const s=S,v=!s[k];s.say='';
+  if((k==='tag'||k==='dead')&&v&&!s.vcb)s.say='Put the switch in the OFF / Open position first.';
+  else if(k==='fdead'&&v&&!s.fopen)s.say='Put the switch in the OFF / Open position first.';
+  else if(k==='tx'&&v&&!safe())s.say='Both ends must be open and proved dead before you switch on.';
+  else{s[k]=v;if(k==='vcb'&&!v)s.tag=s.dead=false;if(k==='fopen'&&!v)s.fdead=false;if(s.tx&&!safe()){s.tx=false;s.say='The transmitter is now off, because the circuit is not proved dead.'}
+    if(k==='nearE'&&v)s.say='Do NOT cable earth at the near end. Turn it off.'}
+  if(['link','nearE'].includes(k))wipe();draw();}
+function wipe(){S.cal=S.rec=S.found=S.pitRec=null}
+function gain(d){if(!S.rx)S.say='Switch on the receiver first.';else if(S.step>8)S.say='Adjusting the gain is NOT ALLOWED now. To change it, go back to Step 6 and calibrate again.';
+  else{S.gain=Math.max(1,Math.min(GMAX,S.gain+d));wipe();const p=peak();S.say=p>=10?'Over gain: the last green and red lights flash. Press − to reduce.':S.gain===GMAX&&p<7.5?'Still low at full gain. Check the grounding and the sheath connection.':''}draw();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S;
+  if(d.step)return goto(+d.step);if(d.flip)return flip(d.flip);if(d.g)return gain(+d.g);
+  if(d.to){s.to[d.to]=d.v;s.say='';if(s.meth==='B'&&d.to!=='grn'&&core(d.v)&&s.to.red===s.to.blk)s.say='Red and black must be on two different cores.';if(s.meth==='A'&&s.link&&s.to.blk==='screen')s.say='The sheath is disconnected from earth. With black on the screen, the signal would return along the same cable and cancel the reading. Connect black to the substation earth.';wipe();return draw()}
+  if(d.c){s.cab=+d.c;s.ang=0;s.say='';return draw()}
+  if(d.try){if(s.meth!=='A')S=structuredClone(NEW);S.q='good';wipe();goto(11);S.cab=S.roles.indexOf('mine');S.q=d.try;draw();$('wrap').scrollIntoView({behavior:still?'auto':'smooth'});return}
+  if(d.set){const k=d.set,v=d.v;if(s[k]===v)return;
+    if(k==='meth'){S={...structuredClone(NEW),meth:v,q:s.q,gear:s.gear,roles:s.roles};const t=Math.min(s.step,2);if(t)return goto(t);return draw()}
+    s[k]=v;s.say='';if(k==='gear'){s.to.blk='';}if(k==='fend')wipe();return draw()}
+  if(b.id==='next')return goto(s.step+1);if(b.id==='back'){enter(Math.max(0,s.step-1));draw();return follow()}
+  if(b.id==='auto'){const c=light();STEPS[s.step].do();if(!STEPS[s.step].ok()&&!s.say)s.say=light()==='red'||c==='red'?'This cannot be done while the signal light is red. Check the grounding.':'The level is too far from your near-end level. Check the grounding, then calibrate again from Step 6.';return draw()}
+  if(b.id==='reset'){S={...structuredClone(NEW),meth:s.meth};draw();return follow()}
+  if(b.id==='lock'){const p=peak();if(!A()&&!swept())s.say='Move the sensor right round the cable first.';else if(p>=10)s.say='Over gain. Reduce it first.';else if(p<7.5)s.say='Not almost full yet. Press + to increase the gain.';else{s.cal=leds(p);s.say='Near-end level recorded: '+s.cal+'. Do not touch the gain again.'}return draw()}
+  if(b.id==='rec'){const m=leds(peak());if(!A()&&!swept())s.say='Move the sensor right round the cable first.';else if(A()&&s.dir!=='far')s.say='Point the arrow to the far end first.';else if(m<s.cal-3)s.say='Only '+m+', against '+s.cal+' at the near end. Something changed. Check the grounding, then calibrate again from Step 6.';else{s.rec=m;s.say='Far-end level recorded: '+m+'. This is your reference at the joint pit.'}return draw()}
+  if(b.id==='pick'){pick();return draw()}
+  if(b.id==='shuf'){s.roles=Math.random()<.5?[s.roles[1],s.roles[2],s.roles[0]]:[s.roles[2],s.roles[0],s.roles[1]];s.found=null;s.sw=Object.fromEntries(Object.entries(s.sw).filter(([k])=>!k.startsWith('pit')));s.cab=0;s.ang=0;s.say='Cables moved. Find yours again.';return draw()}
+  if(b.id==='sweep'){clearInterval(sweeping);s.say='';if(!s.rx){s.say='Switch on the receiver first.';return draw()}s.ang=0;sweeping=setInterval(()=>{if(S.ang>=360){clearInterval(sweeping);sweeping=0;return draw()}S.ang+=15;live()},still?1:90)}
+});
+/* light update while the sensor moves, so the slider is not rebuilt under the finger */
+function live(){const v=-Math.sin(S.ang*Math.PI/180);if(S.rx)S.sw[key(S.cab)]=(S.sw[key(S.cab)]||0)|(v>.9?1:0)|(v<-.9?2:0);
+  $('ang').value=S.ang;const b=$('cab'+S.cab);b.querySelector('svg').outerHTML=cabSvg(true);$('read').textContent=S.rx?word(level()):'Receiver is off';if(still)frame(0)}
+document.addEventListener('input',e=>{if(e.target.id==='ang'){clearInterval(sweeping);sweeping=0;S.ang=+e.target.value;live()}});
+document.addEventListener('change',e=>{if(e.target.id==='ang')draw()});
+let lit='';
+function frame(t){
+  const p=still?.5:(t%2200)/2200,i=current(),v=level(),k=still||sweeping?1:p<.25?p/.25:p<.93?1:0;
+  G.dots.forEach((c,j)=>{const back=j>2,q=p*1.5-(j%3)*.07-(back?.4:0);if(i<.01||q<0||q>1)return c.setAttribute('r',0);
+    let x,y;if(back&&A()){x=G.W-24-(G.W-48)*q;y=404}else{const o=G.path.getPointAtLength(G.len*(back?1-q:q));x=o.x;y=o.y+(back?5:0)}
+    c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',3+6*Math.sqrt(i))});
+  const el=$('arc');if(el){const ov=Math.abs(v)>=10,m=Math.round(leds(v)*k),h=ov?(still||t%500<250?'o':'-'):(v>0?'g':'r')+m;
+    if(h!==lit){lit=h;el.innerHTML=ov?arc(0,0)+(h==='o'?'<circle cx="170" cy="96" r="5.5" fill="#17b34a"/><circle cx="152" cy="96" r="5.5" fill="#ee2a1c"/>':''):arc(v>0?m:0,v<0?m:0)}}
+  if(!still)requestAnimationFrame(frame);
+}
+/* ---- study case: a short story for discussion after the training ---- */
+let V={on:false,c:0,k:0,ans:''},K={};
+const both=(l=3)=>`<div class="duo">${[['A',0,'No signal'],['B',l,'Green '+l]].map(([n,g,t])=>`<div>${cabSvg(true,0,true)}Cable ${n}<br>${t}${mini(g,0,t)}</div>`).join('')}</div>`;
+const one=(g,t)=>`<div class="big">${mini(g,0,t)}<strong>${t}</strong></div>`;
+const ruler=(was,t)=>`<div><p class="lab">Receiver level in the pit</p><div class="scale">${[...Array(10)].map((_,i)=>`<span class="${i+1===was?'was':i>=5&&i<8?'in6':''}">${i+1}</span>`).join('')}</div><p style="margin:8px 0 0">${t}</p></div>`;
+const ask=(a,b,n)=>`<div class="ans">${[['A','Cable A'],['B','Cable B'],['N','Neither, stop and check']].map(([v,t])=>`<button data-ans="${v}" id="ans${v}" aria-pressed="${V.ans===v}">${t}</button>`).join('')}</div><p role="status" style="font-weight:600;margin:0">${{A:a,B:b,N:n}[V.ans]||''}</p>`;
+const CASES=[{near:1,far:2,show:4,lvl:3,nt:'Green 7/8'},{near:1,far:1,show:3,lvl:6,nt:'Green 8',stolen:true}];
+CASES[0].parts=[
+['The job','A crew must find the cable between Substation A and Substation B|<ul><li>They use the flexible clamp, Method A.</li><li>The transmitter is at Substation A, the near end.</li><li>Substation B is the far end, with CME on.</li></ul>',()=>''],
+['Near end','The near end reads 7/8|<p>The crew sets the gain at Substation A and records the level.</p>',()=>one(8,'Green 7/8')],
+['Far end','The far end reads 6|<p>At Substation B the signal has dropped a little. This is normal on a long cable. The gain is not changed.</p>',()=>one(6,'Green 6')],
+['Joint pit','The pit has two cables. Which one would you spike?|<p>The arrow is correct and the gain has not been changed.</p>',()=>both()+ask('No signal means this is not your cable.','This is what the crew chose. They spiked it, and it was the wrong cable.','Correct. No cable here reads between 6 and 8, so do not spike.')],
+['What happened','The pit was past the far end|<ul><li>At Substation B, the CME connects the cable to the substation earth.</li><li>The sheath of the next cable is connected to the same earth.</li><li>So part of the current goes on along that sheath. It still flows away from the transmitter, so it shows green, but weak.</li><li>The correct cable was never in this pit.</li></ul>',()=>both()],
+['Lesson','Green alone is not enough|<p>Before spiking, check all three:</p><ul><li>The light is green.</li><li>The level is between the far-end and near-end readings.</li><li>The arrow is correct and the gain has not been changed.</li></ul><p style="margin-top:12px">If one fails, stop and verify. You may have dug in the wrong place.</p>',()=>ruler(3,'Your cable must read 6 to 8. The crew read 3.')]];
+CASES[1].parts=[
+['The job','Same job, and everything looks normal|<ul><li>This is a "what if" example for discussion, not a real event.</li><li>The transmitter is at Substation A. CME is on at Substation B.</li><li>The transmitter signal light is green.</li><li>Nobody has checked the earth connection at Substation B.</li></ul>',()=>`<span class="txl"><span class="led green"></span>Transmitter signal light</span>`],
+['Both ends','The near end reads 8 and the far end reads 6|<p>Both levels are recorded, and the gain is not changed. So your cable must read from 6 to 8 in the pit.</p>',()=>`<div class="pair"><div>${mini(8,0,'Green 8')}Near end, green 8</div><div>${mini(6,0,'Green 6')}Far end, green 6</div></div>`],
+['Joint pit','The pit has two cables. Which one would you spike?|<p>The arrow is correct and the gain has not been changed.</p>',()=>both(6)+ask('No signal means this is not your cable.','It is green and it reads 6, so it passes the level check. But it is the wrong cable. Go to the next part to see why.','Good decision. The level matches, but you have not checked the far-end earth or where the pit is.')],
+['What happened','The far-end earth was stolen|<ul><li>The CME and the cable sheaths are still joined at the earth bar, but the bar is no longer connected to the ground.</li><li>The current cannot go into the ground at Substation B.</li><li>So nearly all of it goes along the sheath of the next cable, and into the ground at Substation C.</li><li>The circuit is still complete, so the transmitter light stays green.</li><li>The pit was past the far end. The wrong cable read almost the same as the correct one.</li></ul>',()=>both(6)],
+['Lesson','A correct level is not enough either|<p>Before you trust any reading:</p><ul><li>Check that the far-end earth is really connected to the ground.</li><li>Check that the pit is between the near end and the far end.</li><li>Then check green, level, arrow and gain.</li></ul><p style="margin-top:12px">A missing earth is also a safety hazard. Stop, keep clear of the earth bar and metalwork, and report it.</p>',()=>ruler(6,'Your cable must read 6 to 8. The wrong cable also read 6.')]];
+function caseScene(){
+  const W=Math.max(1060,$('cwrap').clientWidth),k=V.k,cs=CASES[V.c],shown=k>=cs.show,gone=cs.stolen,a=176,b=176+(W-226)*.5,d=b+118,e=W-50,m=(d+e)/2,y1=330,y2=325,w='stroke="var(--wire)" stroke-width="4" fill="none"';
+  const term=x=>Object.values(LUG).map(([q,t,c])=>`<path d="M${x+q*.25} 150Q${x+q} 128 ${x+q} ${t}" stroke="#b5532f" stroke-width="11" fill="none"/><rect x="${x+q-5}" y="${t-12}" width="10" height="16" rx="2" fill="${c}"/>`).join('')+`<rect x="${x-15}" y="144" width="30" height="22" rx="4" fill="#8b979d"/>`;
+  const cable=(x1,x2,y,id)=>{const p=`M${x1} 160V${y-26}Q${x1} ${y} ${x1+26} ${y}H${x2-26}Q${x2} ${y} ${x2} ${y-26}V160`;return`<path d="${p}" stroke="#17191a" stroke-width="17" fill="none"/><path id="${id}" d="${p}" stroke="#59646a" stroke-width="9" fill="none"/>`};
+  const rod=x=>`<path d="M${x} 205V350" stroke="#7ee08f" stroke-width="4"/><path d="M${x-15} 350h30M${x-9} 357h18M${x-4} 364h8" stroke="#7ee08f" stroke-width="4"/>`;
+  const card=(x,t,g,l)=>`<rect x="${x}" y="28" width="100" height="94" rx="6" fill="#f6f6f2" stroke="var(--or)" stroke-width="3"/><text x="${x+50}" y="45" text-anchor="middle" style="fill:#17191a">${t}</text><svg x="${x+8}" y="49" width="84" height="48" viewBox="22 18 156 86">${arc(g,0,false)}</svg><text x="${x+50}" y="114" text-anchor="middle" style="fill:#0b6b31;font-weight:800">${l}</text>`;
+  const rx=(x,y,cx,cy,ring)=>`<path d="${ring==='v'?`M${x} ${y+60}V${cy-13}`:`M${x} ${y}C${x} ${y-40} ${(x+cx)/2} ${cy} ${cx} ${cy}`}" ${w}/><ellipse cx="${cx}" cy="${cy}" rx="${ring==='v'?8:21}" ry="${ring==='v'?15:8}" fill="none" stroke="#ff4a30" stroke-width="6"/><path d="M${x-21} ${y}h42q6 0 5 8l-5 52q-1 8-9 8h-24q-8 0-9-8l-5-52q-1-8 5-8z" fill="var(--or)"/><rect x="${x-17}" y="${y+5}" width="34" height="52" rx="3" fill="#eef0ee"/><path d="M${x-11} ${y+22}a11 11 0 0 1 22 0" stroke="#17b34a" stroke-width="3" stroke-dasharray="2 2" fill="none"/><path d="M${x-4} ${y+27}h8v7h-8zM${x-4} ${y+37}h8v7h-8z" fill="var(--or)"/><path d="M${x-4} ${y+47}h8v7h-8z" fill="#12804a"/>`;
+  let h=`<rect width="${W}" height="240" fill="var(--sky)"/><rect y="240" width="${W}" height="180" fill="var(--soil)"/><path d="M0 268Q${W*.3} 254 ${W*.55} 270T${W} 262V284Q${W*.6} 296 ${W*.3} 284T0 290Z" fill="#7a4631"/><rect y="237" width="${W}" height="8" fill="var(--grass)"/>`;
+  if(shown)h+=`<path d="M${m-72} 237H${m+72}L${m+60} 366H${m-60}z" fill="var(--pit)"/><path d="M${m-72} 237h10l12 129h-10z" fill="#3b1b11"/><path d="M${d+34} 285H${e-34}" stroke="#17191a" stroke-width="17"/><path d="M${d+34} 285H${e-34}" stroke="#59646a" stroke-width="9"/>`;
+  h+=cable(a,b,y1,'cp1')+cable(d,e,y2,'cp2')+rod(24)+(!gone?rod(b+84):shown?`<path d="M${b+84} 205v26" stroke="#ff7466" stroke-width="4"/><path d="M${b+75} 238l18 18m0-18l-18 18" stroke="#ff7466" stroke-width="5"/><text x="${b+84}" y="386" text-anchor="middle">Earth stolen</text>`:`<path d="M${b+84} 205V350" stroke="#c9ced0" stroke-width="4" stroke-dasharray="5 7"/><text x="${b+84}" y="386" text-anchor="middle">Earth not checked</text>`)+`<path d="M12 205H112M${b+36} 205H${b+98}" stroke="#d98b45" stroke-width="7"/>`+term(a)+term(b)+term(d)+term(e);
+  h+=`<path d="M112 205V180H${a-46}M${a-8} 180H${a-22}M${b+8} 180H${b+44}V205M${b-34} 52V42H${b+66}V205M${b+34} 52V42M${d-8} 180H${b+90}V205M${e-8} 180H${e-34}V205M${e-62} 205H${e-24}" ${w}/><path d="M${a-40} 173l12 14m0-14l-12 14" stroke="#ec2f20" stroke-width="4"/><path d="M${e-52} 205V222M${e-62} 222h20M${e-58} 228h12" stroke="#7ee08f" stroke-width="4"/>`;
+  h+=`<path d="M54 112C54 24 ${a-60} 24 ${a-34} 58" stroke="#e5281b" stroke-width="4" fill="none"/><rect x="8" y="98" width="86" height="56" rx="4" fill="#c3c8c4"/><rect x="13" y="103" width="76" height="46" fill="#f6f6f2" stroke="var(--or)" stroke-width="2"/><path d="M30 114V203" stroke="#2aa84a" stroke-width="4"/><path d="M74 114V203" stroke="var(--wire)" stroke-width="4"/>${[['#35b04f',30],['#e5281b',54],['#17191a',74]].map(([c,x])=>`<circle cx="${x}" cy="114" r="6" fill="${c}"/>`).join('')}<text x="70" y="142" text-anchor="end" style="fill:#17191a;font-size:12px">CI TX</text>`;
+  h+=`<text class="s" x="${a}" y="15" text-anchor="middle">Substation A, near end</text><text class="s" x="${b+24}" y="15" text-anchor="middle">Substation B, far end</text><text class="s" x="${W-8}" y="15" text-anchor="end">Substation C</text><text x="${(a+b)/2}" y="366" text-anchor="middle">${shown?'Correct cable':'Cable to find'}</text><text x="${m}" y="388" text-anchor="middle">${shown?'The pit was here':'Next cable'}</text>`;
+  h+=`<g id="cd">${[0,1,2,3,4,5,6,7,8].map(i=>`<circle r="0" fill="${i<3?'var(--sig)':i<6?'var(--ret)':'#7ee08f'}" stroke="#17191a" stroke-width="${i>5?1:0}"/>`).join('')}</g>`;
+  if(k>=cs.near)h+=card(a+46,'Recorded',8,cs.nt);if(k>=cs.far)h+=card(b-146,'Recorded',6,'Green 6');
+  if(k===cs.near&&cs.far>k)h+=rx(a+84,150,a,218,'h');if(k===cs.far)h+=rx(b-84,150,b,218,'h');
+  if(shown)h+=card(m-50,'Cable B',cs.lvl,'Green '+cs.lvl)+rx(m,168,m,y2,'v')+`<circle cx="${m-42}" cy="285" r="11" fill="var(--cream)"/><circle cx="${m-42}" cy="${y2}" r="11" fill="var(--cream)"/><text x="${m-42}" y="290" text-anchor="middle" style="fill:#17191a">A</text><text x="${m-42}" y="${y2+5}" text-anchor="middle" style="fill:#17191a">B</text>`;
+  const v=$('cs');v.setAttribute('viewBox',`0 0 ${W} 420`);v.innerHTML=h;K={W,b,e,p:$('cp1'),q:$('cp2'),d:[...$('cd').children],x:shown?m:k>=cs.far?b:200};K.l=K.p.getTotalLength();K.m=K.q.getTotalLength();
+}
+function caseDraw(){
+  $('vT').setAttribute('aria-pressed',!V.on);$('vC').setAttribute('aria-pressed',V.on);
+  $('case').hidden=!V.on;for(const i of['train','wrap','tbar'])$(i).hidden=V.on;
+  if(!V.on)return;
+  const P=CASES[V.c].parts,c=P[V.k],[t,p]=c[1].split('|'),f=document.activeElement?.id;
+  for(const i of[0,1])$('cs'+i).setAttribute('aria-pressed',V.c===i);
+  $('crail').innerHTML=P.map((x,i)=>`<button id="cr${i}" data-ck="${i}" ${i===V.k?'aria-current="step"':''}>${i+1}. ${x[0]}</button>`).join('');
+  $('ct').textContent=t;$('cp').innerHTML=p;$('cv').innerHTML=c[2]();$('cb').disabled=!V.k;$('cn').textContent=V.k===P.length-1?'Back to training':'Next';
+  caseScene();if(still)caseFrame(0);
+  const w=$('cwrap');w.scrollLeft=K.x*$('cs').clientWidth/K.W-w.clientWidth/2;
+  if(f&&$(f)&&document.activeElement!==$(f))$(f).focus({preventScroll:true});
+}
+function caseFrame(t){
+  if(V.on&&K.d){const p=still?.5:(t%2600)/2600;K.d.forEach((c,i)=>{const g=i/3|0,q=p*1.5-(i%3)*.07-(g?.4:0);
+    const cs=CASES[V.c],sh=V.k>=cs.show,all=cs.stolen&&sh;if((V.k<1&&!cs.stolen)||q<0||q>1||(g===2&&!sh)||(g===1&&cs.stolen&&!sh))return c.setAttribute('r',0);
+    let x,y;if(g===1){const from=all?K.e-52:K.b+84;x=from-(from-24)*q;y=404}else{const o=(g?K.q:K.p).getPointAtLength((g?K.m:K.l)*q);x=o.x;y=o.y}
+    c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',g===2&&!all?5:8)})}
+  if(!still)requestAnimationFrame(caseFrame);
+}
+$('vT').onclick=()=>{V.on=false;caseDraw()};$('vC').onclick=()=>{V.on=true;V.k=0;V.ans='';caseDraw()};
+$('cb').onclick=()=>{V.k=Math.max(0,V.k-1);caseDraw()};$('cn').onclick=()=>{if(V.k<CASES[V.c].parts.length-1)V.k++;else{V.on=false;document.body.scrollIntoView()}caseDraw()};
+$('case').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.case){V.c=+d.case;V.k=0;V.ans='';caseDraw()}else if(d?.ck){V.k=+d.ck;caseDraw()}else if(d?.ans){V.ans=d.ans;caseDraw()}});
+let cw=0;const cro=new ResizeObserver(()=>{const w=$('cwrap').clientWidth;if(V.on&&w&&w!==cw){cw=w;caseScene();if(still)caseFrame(0)}});cro.observe($('cwrap'));
+
+let lastW=0;const ro=new ResizeObserver(()=>{const w=$('wrap').clientWidth;if(w!==lastW){lastW=w;scene();if(still)frame(0)}});
+const start=d=>{if(d?.S?.v===4)S=d.S;if(d?.V)V={...V,...d.V};draw();caseDraw();if(!still)requestAnimationFrame(caseFrame);ro.observe($('wrap'));if(!still)requestAnimationFrame(frame)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,V}));if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>

@@ -40,6 +40,7 @@ nav .links a:hover{background:#1a2633;color:#fff}
     <div class="links">
       <a href="#watch">Watch</a>
       <a href="#library">All videos</a>
+      <a href="#citrainer">CI trainer</a>
       <a href="#models3d">3D models</a>
       <a href="#about">About</a>
     </div>
@@ -78,7 +79,7 @@ nav .links a:hover{background:#1a2633;color:#fff}
     <div class="stage">
       <div class="player">
         <video id="vid" controls playsinline preload="metadata"></video>
-        <div class="nowbar"><h2 id="vtitle"></h2><span class="chip red" id="vcat"></span><span class="chip" id="vlen"></span><button class="chip go3d" id="v3d" hidden>Explore in 3D ›</button></div>
+        <div class="nowbar"><h2 id="vtitle"></h2><span class="chip red" id="vcat"></span><span class="chip" id="vlen"></span><button class="chip go3d" id="v3d" hidden>Explore in 3D ›</button><button class="chip go3d" id="vci" hidden>Practise it yourself ›</button></div>
         <div class="bar"><i id="prog"></i></div>
       </div>
       <aside class="steps" aria-label="Step breakdown">
@@ -127,6 +128,7 @@ nav .links a:hover{background:#1a2633;color:#fff}
 /* fixed pixel height: this page may itself sit in a frame that grows to fit it, so no vh units here */
 .m3d iframe{display:block;width:100%;height:760px;border:0}
 @media(max-width:700px){.m3d iframe{height:640px}}
+.m3d #frameci:not([src]){height:300px}
 .m3d .start{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:linear-gradient(180deg,#0f1a25cc,#0a1118ee);color:#fff;cursor:pointer;border:0;width:100%}
 .m3d .start b{font-size:22px}
 .m3d .start span{color:#b7c3d0}
@@ -136,6 +138,18 @@ nav .links a:hover{background:#1a2633;color:#fff}
 .go3d{border:0;cursor:pointer;background:var(--cu);color:#fff;margin-left:auto}
 .go3d:hover{filter:brightness(1.1)}
 </style>
+<section class="m3d" id="citrainer">
+  <div class="wrap">
+    <h2>Cable identification trainer</h2>
+    <p class="note">Practise the procedure yourself with the transmitter and receiver: prepare both ends, calibrate, compare, then find your cable among three in the joint pit. Then discuss two study cases: a weak green signal and a stolen earth.</p>
+    <div class="frame">
+      <iframe id="frameci" title="Cable identification trainer" allow="fullscreen" allowfullscreen></iframe>
+      <button class="start" id="startci" type="button"><b>Open the trainer</b><span>It loads when you open it.</span><i>▶ Start the trainer</i></button>
+    </div>
+    <p class="alt"><a href="../cable-id/index.html" target="_blank" rel="noopener">Open the trainer full screen in a new window</a></p>
+  </div>
+</section>
+
 <section class="m3d" id="models3d">
   <div class="wrap">
     <h2>Interactive 3D models</h2>
@@ -272,6 +286,25 @@ const sync3d = () => { const m = cur && M3D[cur.id]; $('v3d').hidden = !m; if (m
 new MutationObserver(sync3d).observe($('vtitle'), { childList: true });
 pick3d(m3d, false);
 sync3d();
+
+// ---- cable identification trainer (its own page, ../cable-id/): loads when opened, and the frame grows to fit it
+function openCI() {
+  const f = $('frameci');
+  if (f.getAttribute('src')) return;
+  f.addEventListener('load', () => {
+    try {
+      const b = f.contentDocument.body, fit = () => { f.style.height = b.scrollHeight + 'px'; };
+      fit(); new ResizeObserver(fit).observe(b);
+    } catch (e) { /* not same-origin (opened from file://): keep the fixed height */ }
+  });
+  f.src = '../cable-id/index.html?v=' + Math.floor(Date.now() / 60000);
+  $('startci').remove();
+}
+$('startci').addEventListener('click', openCI);
+$('vci').addEventListener('click', () => { openCI(); $('citrainer').scrollIntoView({ behavior: 'smooth' }); });
+const syncCI = () => { $('vci').hidden = !cur || cur.id !== 'cable-identification'; };
+new MutationObserver(syncCI).observe($('vtitle'), { childList: true });
+syncCI();
 }
 </script>
 </body>
