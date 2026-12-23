@@ -116,8 +116,8 @@ def main():
     geo = (ROOT / "data" / "geo" / "peninsular-paths.json").read_text(encoding="utf-8")
     site = (ROOT / "src" / "standalone-template.html").read_text(encoding="utf-8")
     site = site.replace("__LOGO__", logo_html())
-    font = ROOT / "assets" / "fonts" / "ibm-plex-sans-latin.woff2"  # IBM Plex Sans (SIL OFL, assets/fonts/OFL.txt), built in so it works offline
-    site = site.replace("__FONT_FACE__", "@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:100 700;font-display:swap;src:url(data:font/woff2;base64,"
+    font = ROOT / "assets" / "fonts" / "manrope-latin-wght.woff2"  # Manrope (SIL OFL, assets/fonts/OFL-Manrope.txt), built in so it works offline
+    site = site.replace("__FONT_FACE__", "@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url(data:font/woff2;base64,"
                         + base64.b64encode(font.read_bytes()).decode() + ") format('woff2')}")
     site = site.replace("// __SHEET1_REPORT_JS__", (ROOT / "src" / "sheet1-report.js").read_text(encoding="utf-8"))
     site = site.replace("__LGBNET_PANEL__", (ROOT / "src" / "lgbnet-panel.html").read_text(encoding="utf-8"))
