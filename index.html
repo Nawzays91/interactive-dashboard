@@ -437,6 +437,16 @@ th{background:var(--panel);text-transform:uppercase;letter-spacing:.12em;font-si
 .tip{border-radius:0}
 .jump a{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600}
 footer{border-top:0}
+/* source switch inside the Breakdown Data tab */
+.subtabs{background:var(--top);border-bottom:1px solid var(--top-line)}
+.subtabs[hidden]{display:none}
+.subtabs .in{display:flex;align-items:center;gap:6px;padding-block:14px 0;flex-wrap:wrap}
+.sub-l{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--top-mute);margin-right:10px;display:inline-flex;align-items:center;gap:8px;padding:8px 0 12px}
+.sub-l::before{content:"";width:7px;height:7px;background:var(--amber)}
+.subtab{color:var(--top-mute);text-decoration:none;font-size:15px;padding:8px 14px 12px;border-bottom:2px solid transparent}
+.subtab:hover{color:var(--top-ink)}
+.subtab[aria-current=page]{color:var(--top-ink);border-bottom-color:var(--amber);font-weight:500}
+@media (max-width:600px){.sub-l{width:100%;padding-bottom:2px}.subtab{flex:1 1 0;text-align:center;font-size:13.5px;padding:8px 6px 12px;line-height:1.25}}
 footer .in{padding-block:34px 90px}
 </style>
 </head>
@@ -449,8 +459,7 @@ footer .in{padding-block:34px 90px}
     </div>
     <nav class="tabs" aria-label="Dashboards">
       <div class="tablist" role="tablist">
-      <a class="tab" id="tabbtn-log" role="tab" href="#log" aria-controls="tab-log" title="Sheet1, underground cable faults">Data Breakdown 33kV from MP 2026</a>
-      <a class="tab" id="tabbtn-lgbnet" role="tab" href="#lgbnet" aria-controls="tab-lgbnet" title="Medium-voltage breakdowns, 2024 onward">LGBNET</a>
+      <a class="tab" id="tabbtn-data" role="tab" href="#log" aria-controls="tab-log" title="MP 33kV breakdown list and LGBNET">Breakdown Data</a>
       <a class="tab" id="tabbtn-training" role="tab" href="#training" aria-controls="tab-training" title="Installation videos, one-stop centre">UG Cable Training</a>
       <a class="tab" id="tabbtn-tools" role="tab" href="#tools" aria-controls="tab-tools" title="Bending radius, IR, sheath voltage, induced sheath voltage, fault mapping, PD severity, voltage drop, material finder">Cable Tools</a>
       <a class="tab" id="tabbtn-ccf" role="tab" href="#ccf" aria-controls="tab-ccf" title="Two faults on different phases, with NER condition">Cross-Country Fault</a>
@@ -461,8 +470,15 @@ footer .in{padding-block:34px 90px}
     </div>
   </div>
 </header>
+<nav class="subtabs" id="subtabs" aria-label="Breakdown data source">
+  <div class="in">
+    <span class="sub-l">Source</span>
+    <a class="subtab" id="subbtn-log" href="#log" title="Sheet1, underground cable faults">Data Breakdown 33kV from MP 2026</a>
+    <a class="subtab" id="subbtn-lgbnet" href="#lgbnet" title="Medium-voltage breakdowns, 2024 onward">LGBNET</a>
+  </div>
+</nav>
 
-<div class="panel" id="tab-log" role="tabpanel" aria-labelledby="tabbtn-log">
+<div class="panel" id="tab-log" role="tabpanel" aria-labelledby="tabbtn-data">
 <section class="hero">
   <div class="in">
     <div>
@@ -568,7 +584,7 @@ footer .in{padding-block:34px 90px}
 </main>
 </div>
 
-<div class="panel" id="tab-lgbnet" role="tabpanel" aria-labelledby="tabbtn-lgbnet" hidden>
+<div class="panel" id="tab-lgbnet" role="tabpanel" aria-labelledby="tabbtn-data" hidden>
 <section class="hero">
   <div class="in">
     <div>
@@ -2851,10 +2867,11 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
   };
   const show = () => {
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
-    for (const [k, panel] of Object.entries(tabs)) {
-      document.getElementById(panel).hidden = k !== id;
-      document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(k === id));
-    }
+    const data = id === 'log' || id === 'lgbnet';  // both breakdown sources live under the one "Breakdown Data" tab
+    for (const [k, panel] of Object.entries(tabs)) document.getElementById(panel).hidden = k !== id;
+    for (const k of ['data', 'training', 'tools', 'ccf']) document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(data ? k === 'data' : k === id));
+    document.getElementById('subtabs').hidden = !data;
+    for (const k of ['log', 'lgbnet']) { const b = document.getElementById('subbtn-' + k); if (k === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     if (id === 'lgbnet') window.startLgbnet();
     if (id === 'training') startTraining();
     if (id === 'tools') startTools();

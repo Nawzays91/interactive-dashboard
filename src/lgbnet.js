@@ -972,10 +972,11 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
   };
   const show = () => {
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
-    for (const [k, panel] of Object.entries(tabs)) {
-      document.getElementById(panel).hidden = k !== id;
-      document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(k === id));
-    }
+    const data = id === 'log' || id === 'lgbnet';  // both breakdown sources live under the one "Breakdown Data" tab
+    for (const [k, panel] of Object.entries(tabs)) document.getElementById(panel).hidden = k !== id;
+    for (const k of ['data', 'training', 'tools', 'ccf']) document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(data ? k === 'data' : k === id));
+    document.getElementById('subtabs').hidden = !data;
+    for (const k of ['log', 'lgbnet']) { const b = document.getElementById('subbtn-' + k); if (k === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     if (id === 'lgbnet') window.startLgbnet();
     if (id === 'training') startTraining();
     if (id === 'tools') startTools();
