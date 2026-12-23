@@ -148,18 +148,24 @@ async function makeReport1() {
   if (recs.length) {
     need(70);
     h2('Latest breakdowns', `${recs.length} most recent`);
-    const rc = [['Date', 0], ['State / station', 62], ['Section fault', 170], ['Component', 370], ['Cause', 440]];
+    const rc = [['Date', 0], ['State / station', 62], ['Section fault / remarks', 170], ['Component', 370], ['Cause', 440]];
     const rh = () => { D.rect(M, y, CW, 16, SOFT, { r: 4 }); rc.forEach(([t, x]) => D.text(M + x + 4, y + 11, t, { size: 7.5, bold: true, color: MUTED })); y += 18; };
     rh();
     recs.forEach((r) => {
-      if (need(22)) rh();
+      // section fault on the first lines; the remarks run underneath, across the component and cause columns
+      const sec = D.wrap(r['Section Fault'] || r.Source || '-', 194, 7, false, 2);
+      const remTxt = String(r.Remarks || "").replace(/^[\s\-–—,;:]+/, "");
+      const rem = remTxt ? D.wrap(`Remarks: ${remTxt}`, CW - 178, 7, false, 4) : [];
+      const remY = 10 + sec.length * 8 + 2, h = Math.max(23, rem.length ? remY + rem.length * 8 + 4 : 23);
+      if (need(h)) rh();
       D.text(M + 4, y + 10, dateLong(r.Date), { size: 7.5 });
       D.text(M + 66, y + 10, D.fit(r.Station, 102, 7.5), { size: 7.5, bold: true });
       D.text(M + 66, y + 18, D.fit(nm(r.State), 102, 6.5), { size: 6.5, color: MUTED });
-      D.wrap(r['Section Fault'] || r.Source || '-', 194, 7, false, 2).forEach((l, i) => D.text(M + 174, y + 10 + i * 8, l, { size: 7 }));
+      sec.forEach((l, i) => D.text(M + 174, y + 10 + i * 8, l, { size: 7 }));
+      rem.forEach((l, i) => D.text(M + 174, y + remY + i * 8, l, { size: 7, color: MUTED }));
       D.text(M + 374, y + 10, D.fit(r.Component, 64, 7.5), { size: 7.5 });
       D.text(M + 444, y + 10, D.fit(r.Cause, CW - 446, 7.5), { size: 7.5 });
-      y += 23; D.line(M, y - 2, M + CW, y - 2, '#efebe6');
+      y += h; D.line(M, y - 2, M + CW, y - 2, '#efebe6');
     });
   }
 
