@@ -1,0 +1,364 @@
+WEBVTT
+
+00:00:01.199 --> 00:00:04.353
+Welcome back to the Distribution Protection Guidebook series.
+
+00:00:04.603 --> 00:00:09.442
+This episode: Chapter Four, Instrument Transformers, built up from first principles.
+
+00:00:11.642 --> 00:00:12.488
+Let's begin.
+
+00:00:14.188 --> 00:00:17.519
+Start with the problem. A feeder carries hundreds of amps,
+
+00:00:17.519 --> 00:00:19.586
+at eleven or thirty three kilovolts.
+
+00:00:19.836 --> 00:00:23.786
+But a relay is a small electronic device. It works with a few amps,
+
+00:00:23.786 --> 00:00:25.790
+and about a hundred and ten volts.
+
+00:00:26.040 --> 00:00:29.401
+So we need a translator in between: the instrument transformer.
+
+00:00:30.601 --> 00:00:32.709
+Instrument transformers do three jobs.
+
+00:00:32.959 --> 00:00:38.096
+They transform high primary currents and voltages down to values suitable for relays.
+
+00:00:38.346 --> 00:00:43.384
+They isolate the high voltage primary from the secondary circuits that people can touch.
+
+00:00:43.634 --> 00:00:48.159
+And they let relays and instruments be standardized to a rated current and voltage.
+
+00:00:49.359 --> 00:00:50.319
+Quick refresher.
+
+00:00:50.319 --> 00:00:54.522
+Current in the primary winding creates magnetic flux in the iron core.
+
+00:00:54.772 --> 00:00:58.474
+That flux links the secondary winding, and induces a voltage there.
+
+00:00:58.724 --> 00:01:03.020
+Voltage scales with the turns ratio. Current scales the opposite way:
+
+00:01:03.020 --> 00:01:05.199
+more secondary turns, less current.
+
+00:01:06.399 --> 00:01:10.161
+Real transformers aren't perfect. Here is the equivalent circuit,
+
+00:01:10.161 --> 00:01:11.665
+referred to the secondary.
+
+00:01:11.915 --> 00:01:16.444
+R p and L p are the primary winding's resistance and inductance.
+
+00:01:16.444 --> 00:01:18.707
+R s and L s are the secondary's.
+
+00:01:18.957 --> 00:01:24.786
+Z e is the magnetizing impedance. Some current is always spent magnetizing the core,
+
+00:01:24.786 --> 00:01:29.920
+and never reaches the burden. That is the root of CT error and saturation.
+
+00:01:31.120 --> 00:01:36.088
+Now, the current transformer. A CT senses system current, and sends a proportional,
+
+00:01:36.088 --> 00:01:39.439
+much smaller current to the relay, at a standard rating.
+
+00:01:39.689 --> 00:01:42.871
+Notice the CT is in series with the main circuit.
+
+00:01:42.871 --> 00:01:46.377
+Its primary current is set by the load, not by the CT.
+
+00:01:46.627 --> 00:01:51.417
+In a ring CT, the conductor passes once through the core: a one turn primary.
+
+00:01:51.417 --> 00:01:56.021
+So eight hundred to five simply means a hundred and sixty secondary turns.
+
+00:01:57.221 --> 00:02:01.742
+A critical safety point. Because primary current is forced by the load,
+
+00:02:01.742 --> 00:02:04.225
+a CT secondary must never be left open.
+
+00:02:04.475 --> 00:02:08.966
+Normally, secondary current cancels the primary ampere turns. Open it,
+
+00:02:08.966 --> 00:02:11.917
+and everything goes into magnetizing the core.
+
+00:02:11.917 --> 00:02:15.509
+A dangerously high voltage appears across the terminals.
+
+00:02:15.759 --> 00:02:20.517
+So a CT must carry rated primary current for one minute with its secondary open.
+
+00:02:20.517 --> 00:02:24.740
+And where open circuit voltage would exceed three point five kilovolts,
+
+00:02:24.740 --> 00:02:27.893
+protection must be fitted at the secondary terminals.
+
+00:02:29.093 --> 00:02:32.108
+CTs are dry type, epoxy resin insulated,
+
+00:02:32.108 --> 00:02:36.328
+and tested to I E C sixty thousand forty four, part one.
+
+00:02:36.578 --> 00:02:39.018
+They sit on the circuit side of the breaker,
+
+00:02:39.018 --> 00:02:42.068
+except on busbar sectionalising and coupling equipment.
+
+00:02:42.318 --> 00:02:46.563
+Two types are common. The ring type, where the conductor passes through the window,
+
+00:02:46.813 --> 00:02:49.640
+and the wound type, which has its own primary winding.
+
+00:02:49.890 --> 00:02:53.772
+Secondary wiring is typically four square millimetres, colour coded.
+
+00:02:54.972 --> 00:02:59.309
+To understand CT classes, we need one more idea: saturation.
+
+00:02:59.559 --> 00:03:03.857
+This is the excitation curve. At first, as secondary voltage rises,
+
+00:03:03.857 --> 00:03:06.872
+the core needs very little magnetizing current.
+
+00:03:07.122 --> 00:03:10.015
+At the knee point, the core starts to saturate:
+
+00:03:10.015 --> 00:03:14.754
+a ten percent rise in voltage needs a fifty percent rise in exciting current.
+
+00:03:15.004 --> 00:03:18.070
+Beyond it, the magnetizing branch swallows the current,
+
+00:03:18.070 --> 00:03:20.857
+and secondary current stops following the primary.
+
+00:03:22.057 --> 00:03:25.037
+This explains metering versus protection CTs.
+
+00:03:25.287 --> 00:03:29.977
+A metering CT feeds meters. Accuracy is paramount in its normal range,
+
+00:03:29.977 --> 00:03:34.132
+up to a hundred and twenty percent. Beyond that, it saturates,
+
+00:03:34.132 --> 00:03:36.477
+and secondary current stops rising.
+
+00:03:36.727 --> 00:03:41.033
+A protection CT feeds relays. It must stay reliable during faults,
+
+00:03:41.033 --> 00:03:45.013
+right up to its accuracy limit current, many times full load.
+
+00:03:45.263 --> 00:03:50.277
+So metering CTs are specified by accuracy class, like zero point five.
+
+00:03:50.277 --> 00:03:53.429
+Protection CTs add an accuracy limit factor.
+
+00:03:54.629 --> 00:03:59.812
+Let's decode a typical protection CT rating: fifteen VA, five P twenty.
+
+00:04:00.062 --> 00:04:03.337
+Fifteen VA is the rated burden the CT can drive.
+
+00:04:03.587 --> 00:04:07.984
+Five is the composite error: five percent, at the accuracy limit current.
+
+00:04:08.234 --> 00:04:09.669
+P means protection class.
+
+00:04:09.919 --> 00:04:12.469
+And twenty is the accuracy limit factor.
+
+00:04:12.469 --> 00:04:15.529
+Accuracy holds up to twenty times rated current.
+
+00:04:15.779 --> 00:04:21.171
+At rated current, class five P allows one percent current error. Ten P allows three,
+
+00:04:21.171 --> 00:04:22.839
+and ten percent composite.
+
+00:04:23.089 --> 00:04:26.855
+For high impedance unit protection, class X CTs are used,
+
+00:04:26.855 --> 00:04:30.091
+with knee point voltage confirmed by calculation.
+
+00:04:31.291 --> 00:04:36.453
+How do we size a CT? From the primary equipment rating. Take a fifteen MVA,
+
+00:04:36.453 --> 00:04:39.206
+thirty three over eleven kV transformer.
+
+00:04:39.456 --> 00:04:40.827
+At thirty three kV:
+
+00:04:40.827 --> 00:04:46.887
+fifteen MVA over root three times thirty three kV is two hundred and sixty two amps.
+
+00:04:46.887 --> 00:04:48.763
+So, three hundred to five.
+
+00:04:49.013 --> 00:04:54.083
+At eleven kV: seven hundred and eighty seven amps. So, eight hundred to five.
+
+00:04:54.333 --> 00:04:59.132
+The rule: calculate full load current, then pick the next standard ratio above it.
+
+00:05:00.332 --> 00:05:05.846
+A practical check. A three hundred to five, ten P ten CT, rated fifteen VA,
+
+00:05:05.846 --> 00:05:09.595
+feeds a five amp relay of zero point zero two ohms.
+
+00:05:09.845 --> 00:05:14.666
+At rated current, the CT delivers fifteen VA over five amps: three volts.
+
+00:05:14.916 --> 00:05:19.475
+A factor of ten puts the knee point near thirty volts. That's our voltage budget.
+
+00:05:19.725 --> 00:05:24.343
+Overcurrent and earth fault relays need at least twenty times rated current:
+
+00:05:24.343 --> 00:05:25.376
+one hundred amps.
+
+00:05:25.376 --> 00:05:30.298
+Thirty volts over one hundred amps allows just zero point three ohms in the loop.
+
+00:05:30.548 --> 00:05:35.682
+Seven by zero point two nine cable is about five point seven ohms per kilometre.
+
+00:05:35.682 --> 00:05:38.506
+So the cable can be only about fifty metres.
+
+00:05:38.756 --> 00:05:44.101
+Fortunately, modern relays have very low burden, so this seldom becomes a problem,
+
+00:05:44.101 --> 00:05:45.274
+even with old CTs.
+
+00:05:46.474 --> 00:05:51.277
+Now the voltage transformer. It steps down voltage for measurement,
+
+00:05:51.277 --> 00:05:55.434
+protection and control. TNB uses only electromagnetic VTs.
+
+00:05:55.684 --> 00:05:59.434
+Unlike a CT, a VT connects in parallel, across the system,
+
+00:05:59.434 --> 00:06:02.926
+like a small power transformer with a very light load.
+
+00:06:03.176 --> 00:06:06.901
+Three single phase units are star connected, neutral earthed.
+
+00:06:06.901 --> 00:06:11.910
+The ratio is system voltage over root three, to a hundred and ten over root three.
+
+00:06:12.160 --> 00:06:16.615
+They are cast resin, class zero point five, at least fifty VA per phase,
+
+00:06:16.615 --> 00:06:19.771
+and isolatable for testing, by links or withdrawal.
+
+00:06:20.971 --> 00:06:23.692
+What are VTs used for? Measurement and metering.
+
+00:06:23.942 --> 00:06:25.676
+Automatic voltage regulation.
+
+00:06:25.926 --> 00:06:28.800
+Directional overcurrent and earth fault protection,
+
+00:06:28.800 --> 00:06:31.280
+which needs voltage to tell fault direction.
+
+00:06:31.530 --> 00:06:33.003
+Automatic transfer schemes.
+
+00:06:33.253 --> 00:06:36.618
+Reverse power relays, in renewable energy interconnection.
+
+00:06:36.868 --> 00:06:41.288
+And under and over voltage protection, though not widely used in distribution.
+
+00:06:42.488 --> 00:06:46.944
+A VT may be shared between protection and metering, with separate fusing,
+
+00:06:46.944 --> 00:06:49.325
+if the shared burden is ten VA or less.
+
+00:06:49.575 --> 00:06:52.196
+Above ten VA, use a hundred VA VT.
+
+00:06:53.396 --> 00:06:56.915
+Finally, VT fusing. Each VT has a primary fuse,
+
+00:06:56.915 --> 00:06:59.985
+normally rated three point one five amps.
+
+00:07:00.235 --> 00:07:04.186
+A fault inside the VT, in its winding or secondary bushing,
+
+00:07:04.186 --> 00:07:08.272
+blows the fuse and isolates the VT. The system does not trip.
+
+00:07:08.522 --> 00:07:12.328
+But a secondary circuit fault won't blow it. Reflected to the primary,
+
+00:07:12.328 --> 00:07:14.775
+the current is about a hundred times smaller.
+
+00:07:15.025 --> 00:07:17.450
+So an MCB protects the secondary side.
+
+00:07:17.450 --> 00:07:20.896
+But MCBs are prone to tampering and nuisance tripping,
+
+00:07:20.896 --> 00:07:23.895
+causing incorrect energy readings at the meter.
+
+00:07:25.095 --> 00:07:25.985
+Let's recap.
+
+00:07:26.235 --> 00:07:29.821
+Instrument transformers scale down, isolate, and standardize.
+
+00:07:30.071 --> 00:07:33.597
+A CT is a series device. Never open its secondary.
+
+00:07:33.847 --> 00:07:38.030
+Five P twenty means five percent error, at twenty times rated current.
+
+00:07:38.280 --> 00:07:42.926
+VTs are parallel devices: star connected, a hundred and ten volts,
+
+00:07:42.926 --> 00:07:45.390
+fused at three point one five amps.
+
+00:07:46.590 --> 00:07:50.638
+Next episode: Chapter Five, the DC System. Thanks for watching.
