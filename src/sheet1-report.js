@@ -1,5 +1,6 @@
 // ---------- report card (PDF) for this tab; the PDF writer is shared from the LGBNET script (window.PDFKIT) ----------
-async function makeReport1() {
+async function makeReport1(opts = {}) {
+  const full = opts.kind === 'full';  // full: list every record in view (with remarks) instead of the latest 15
   const { pdfDoc, logoJpeg } = window.PDFKIT;
   const D = pdfDoc(), M = 36, CW = D.PW - 2 * M;
   const INK = '#151311', MUTED = '#6b645c', LINE = '#e2ddd6', SOFT = '#f6f4f1', BRICK = '#c8371e';
@@ -144,10 +145,14 @@ async function makeReport1() {
   pair(['Top stations', sn.slice(0, 10), (v) => stOf.get(v)], ['By state', st.map((o) => ({ ...o, label: title(o.v) }))]);
 
   // latest records
-  const recs = rows.filter((r) => r.Date).sort((a, b) => (a.Date < b.Date ? 1 : a.Date > b.Date ? -1 : b.No - a.No)).slice(0, 15);
+  const newest = (a, b) => (a.Date < b.Date ? 1 : a.Date > b.Date ? -1 : b.No - a.No);
+  const recs = full
+    ? [...rows.filter((r) => r.Date).sort(newest), ...rows.filter((r) => !r.Date)]  // undated ones last
+    : rows.filter((r) => r.Date).sort(newest).slice(0, 15);
   if (recs.length) {
     need(70);
-    h2('Latest breakdowns', `${recs.length} most recent`);
+    if (full) h2('All breakdowns', `${recs.length} record${recs.length === 1 ? '' : 's'} matching the filters, newest first, with remarks`);
+    else h2('Latest breakdowns', `${recs.length} most recent`);
     const rc = [['Date', 0], ['State / station', 62], ['Section fault / remarks', 170], ['Component', 370], ['Cause', 440]];
     const rh = () => { D.rect(M, y, CW, 16, SOFT, { r: 4 }); rc.forEach(([t, x]) => D.text(M + x + 4, y + 11, t, { size: 7.5, bold: true, color: MUTED })); y += 18; };
     rh();
@@ -155,10 +160,10 @@ async function makeReport1() {
       // section fault on the first lines; the remarks run underneath, across the component and cause columns
       const sec = D.wrap(r['Section Fault'] || r.Source || '-', 194, 7, false, 2);
       const remTxt = String(r.Remarks || "").replace(/^[\s\-–—,;:]+/, "");
-      const rem = remTxt ? D.wrap(`Remarks: ${remTxt}`, CW - 178, 7, false, 4) : [];
+      const rem = remTxt ? D.wrap(`Remarks: ${remTxt}`, CW - 178, 7, false, full ? 12 : 4) : [];
       const remY = 10 + sec.length * 8 + 2, h = Math.max(23, rem.length ? remY + rem.length * 8 + 4 : 23);
       if (need(h)) rh();
-      D.text(M + 4, y + 10, dateLong(r.Date), { size: 7.5 });
+      D.text(M + 4, y + 10, r.Date ? dateLong(r.Date) : 'No date', { size: 7.5, color: r.Date ? INK : MUTED });
       D.text(M + 66, y + 10, D.fit(r.Station, 102, 7.5), { size: 7.5, bold: true });
       D.text(M + 66, y + 18, D.fit(nm(r.State), 102, 6.5), { size: 6.5, color: MUTED });
       sec.forEach((l, i) => D.text(M + 174, y + 10 + i * 8, l, { size: 7 }));
@@ -176,7 +181,7 @@ async function makeReport1() {
     D.text(M, D.PH - 18, `Source: Sheet1 of the breakdown Google Sheet (Data Breakdown 33kV from MP ${FIRST_YEAR}). Annualised figures are estimates.`, { size: 6.5, color: MUTED });
     D.text(D.PW - M, D.PH - 18, `Page ${i + 1} of ${np}`, { size: 7, color: MUTED, align: 'right' });
   }
-  const name = `33kV breakdown report ${Y}${F.state.size ? ' ' + [...F.state].map(title).join(' ') : ''}${F.station.size === 1 ? ' ' + [...F.station][0] : ''}.pdf`.replace(/[\\/:*?"<>|]+/g, '-');
+  const name = `33kV breakdown report ${Y}${full ? ' full' : ''}${F.state.size ? ' ' + [...F.state].map(title).join(' ') : ''}${F.station.size === 1 ? ' ' + [...F.station][0] : ''}.pdf`.replace(/[\\/:*?"<>|]+/g, '-');
   return { bytes: D.bytes(), name };
 }
 $('report').addEventListener('click', async () => {
@@ -184,7 +189,7 @@ $('report').addEventListener('click', async () => {
   bt.disabled = true; lab.textContent = 'Making report…';
   try {
     if (!window.PDFKIT) throw new Error('the report maker has not loaded yet');
-    const { bytes, name } = await makeReport1();
+    const { bytes, name } = await makeReport1({ kind: $('report-kind').value });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);

@@ -238,6 +238,9 @@ button.bar:hover{background:var(--soft)}
 .dl svg{width:18px;height:18px}
 .rep-btn{background:light-dark(#13212d,#e08a4e);color:light-dark(#fff,#13212d);min-height:40px}
 .rep-btn[disabled]{opacity:.6;cursor:progress}
+.rep-opt{flex:0 1 auto;min-height:40px}
+.rep-opt select{min-width:170px}
+@media (max-width:600px){.rep-opt{flex:1 1 100%;width:100%;box-sizing:border-box}.rep-opt select{min-width:0;width:100%}}
 @media (max-width:600px){.rep-btn{width:100%;justify-content:center}}
 th.ck,td.ck{width:34px;padding-right:0}
 th.ck input,td.ck input{width:18px;height:18px;accent-color:var(--acc);cursor:pointer;margin:0}
@@ -431,6 +434,10 @@ footer .link{color:var(--top-ink);text-decoration:underline}
     </div>
     <button type="button" class="reset" id="reset" hidden>Clear all</button>
     <span class="showing" id="showing"></span>
+    <label class="psel rep-opt"><small>PDF report</small><select id="report-kind" aria-label="What the PDF report includes">
+      <option value="short">Summary (latest 15)</option>
+      <option value="full">Full (all records)</option>
+    </select></label>
     <button type="button" class="dl rep-btn" id="report" title="A PDF report card of the records in view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Generate report (PDF)</span></button>
   </div>
   <div class="in fsub"><div class="chips" aria-label="Filters in use"></div></div>
