@@ -37,8 +37,7 @@ __FONT_FACE__
   --r:0px;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:170px}
-@media (max-width:600px){html{scroll-padding-top:56px}}
+html{scroll-padding-top:calc(var(--top-h,110px) + 60px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;font-feature-settings:"tnum" 0;overflow-x:clip;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .in{max-width:1320px;margin:0 auto;padding:0 28px}
@@ -117,7 +116,7 @@ h1{font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.02em;margi
 @media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.kpi,.kpi+.kpi{padding:14px 10px 10px 0;border-left:0}.kpi:nth-child(even){padding-left:14px;border-left:1px solid var(--line)}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.kv{font-size:32px}}
 
 /* filter bar */
-.fbar{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(19,33,45,.04)}
+.fbar{position:sticky;top:var(--top-h,0px);z-index:30;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(19,33,45,.04)}
 .fbar .in{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding-block:12px}
 .fl{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
 .ms{position:relative;flex:1 1 170px;max-width:260px}
@@ -143,7 +142,7 @@ main .in{display:grid;gap:18px 40px;padding-block:32px 56px;grid-template-column
 @media (min-width:1100px){
   main .in{grid-template-columns:200px minmax(0,1fr)}
   main .in>*{grid-column:2}
-  main .in>.grp{grid-column:1;align-self:start;position:sticky;top:calc(var(--fbar-h,120px) + 20px);display:block;padding-top:14px;margin-top:0;border-top:2px solid var(--ink)}
+  main .in>.grp{grid-column:1;align-self:start;position:sticky;top:calc(var(--top-h,0px) + var(--fbar-h,120px) + 20px);display:block;padding-top:14px;margin-top:0;border-top:2px solid var(--ink)}
   main .in>.grp:first-child{padding-top:14px;border-top:2px solid var(--ink)}
   main .in>.grp h2{font-size:24px;margin-bottom:8px}
   main .in>#records,main .in>#g-sec-rec~*:not(.grp){grid-column:1/-1}
@@ -383,7 +382,7 @@ footer .link{color:var(--top-ink);text-decoration:underline}
 .grp:first-child{margin-top:0;padding-top:4px;border-top:0}
 .grp h2{font-size:22px;font-weight:500;color:var(--ink);letter-spacing:-.015em}
 .grp p{margin:0;font-size:14px;line-height:1.45;color:var(--muted);max-width:34ch}
-@media (max-width:600px){.fbar{top:var(--hide,0px)}.fbar .in:first-child{gap:8px}.ms{max-width:none;flex-basis:calc(50% - 4px)}.more-btn,.more-btn.ph{display:inline-flex;flex:1 1 calc(50% - 4px);justify-content:center}.fbar:not(.open) .fmore.ph{display:none}.showing{margin-left:0;width:100%}.fl{display:none}.psel{flex-basis:calc(50% - 4px)}.grp h2{font-size:20px}}
+@media (max-width:600px){.fbar{top:calc(var(--top-h,0px) + var(--hide,0px))}.fbar .in:first-child{gap:8px}.ms{max-width:none;flex-basis:calc(50% - 4px)}.more-btn,.more-btn.ph{display:inline-flex;flex:1 1 calc(50% - 4px);justify-content:center}.fbar:not(.open) .fmore.ph{display:none}.showing{margin-left:0;width:100%}.fl{display:none}.psel{flex-basis:calc(50% - 4px)}.grp h2{font-size:20px}}
 @media print{.fbar{position:static}.ask-float,.search,.reset{display:none}.tw{max-height:none;overflow:visible}}
 /* ---- editorial theme (near-black bands, paper background, amber accents, square corners) ---- */
 .top{border-bottom-color:var(--top-line)}
@@ -437,6 +436,17 @@ th{background:var(--panel);text-transform:uppercase;letter-spacing:.12em;font-si
 .tip{border-radius:0}
 .jump a{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600}
 footer{border-top:0}
+/* sticky nav: the header stays at the top; it tightens once the page is scrolled */
+.top{position:sticky;top:0;z-index:45;transition:box-shadow .2s}
+.top .brand,.top .brand img,.top .tab{transition:padding .2s,height .2s,min-height .2s}
+.top.scrolled{box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.top.scrolled .in{min-height:52px}
+.top.scrolled .brand{padding-block:5px}
+.top.scrolled .brand img{height:32px}
+.top.scrolled .brand small{display:none}
+.top.scrolled .tab{min-height:42px}
+@media (max-width:600px){.top.scrolled .brand,.top.scrolled .tr{display:none}.top.scrolled .tabs{border-top:0}.top.scrolled .tab{min-height:56px;padding-block:6px}}
+@media print{.top{position:static}}
 /* source switch inside the Breakdown Data tab */
 .subtabs{background:var(--top);border-bottom:1px solid var(--top-line)}
 .subtabs[hidden]{display:none}
@@ -1030,6 +1040,15 @@ document.querySelectorAll('.more-btn').forEach((b) => b.addEventListener('click'
   const bar = b.closest('.fbar'), open = !bar.classList.contains('open');
   bar.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
 }));
+// Sticky nav: keep --top-h equal to the header's height (the filter bar and section headings
+// stick just below it), and tighten the header once the page is scrolled (with a gap, so it never flickers).
+{
+  const top = document.querySelector('.top');
+  const setH = () => document.documentElement.style.setProperty('--top-h', `${top.offsetHeight}px`);
+  setH(); if ('ResizeObserver' in window) new ResizeObserver(setH).observe(top);
+  const onScroll = () => { const y = scrollY; if (y > 90) top.classList.add('scrolled'); else if (y < 20) top.classList.remove('scrolled'); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+}
 // Phones: the filter bar scrolls away but its section menu stays pinned at the top.
 function pinJump() {
   document.querySelectorAll('.fbar').forEach((bar) => {

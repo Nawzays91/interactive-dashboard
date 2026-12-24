@@ -963,8 +963,8 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
       try {
         new ResizeObserver(fit).observe(f.contentDocument.body);
         f.contentWindow.addEventListener('hashchange', () => {
-          const top = f.getBoundingClientRect().top;
-          if (top < 0) window.scrollBy({ top: top - 70 });
+          const top = f.getBoundingClientRect().top, nav = document.querySelector('.top').offsetHeight;
+          if (top < nav) window.scrollBy({ top: top - nav - 10 });
         });
       } catch (e) {}
     });
