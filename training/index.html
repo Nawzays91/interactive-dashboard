@@ -30,6 +30,8 @@ nav .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wra
 nav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 nav .links a{color:#c9d3de;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
 nav .links a:hover{background:#1a2633;color:#fff}
+nav .links a.on{background:var(--red);color:#fff}
+nav .links a.vt{font-size:16px;padding:10px 18px}
 </style>
 <nav>
   <div class="wrap">
@@ -38,11 +40,8 @@ nav .links a:hover{background:#1a2633;color:#fff}
       UG Cable One-Stop Centre
     </div>
     <div class="links">
-      <a href="#watch">Watch</a>
-      <a href="#library">All videos</a>
-      <a href="#citrainer">CI trainer</a>
-      <a href="#models3d">3D models</a>
-      <a href="#about">About</a>
+      <a href="#videos" class="vt" data-view="videos">Videos</a>
+      <a href="#interactive" class="vt" data-view="interactive">Interactive</a>
     </div>
   </div>
 </nav>
@@ -72,15 +71,23 @@ nav .links a:hover{background:#1a2633;color:#fff}
 .bar{height:4px;background:#223246;border-radius:4px;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--red)}
 </style>
+<div id="view-videos">
 <section class="hero" id="watch">
   <div class="wrap">
     <h1>Underground cable work, step by step</h1>
     <p class="lead">Short narrated animations of the main UG cable jobs, plus lessons from the Distribution Protection Guidebook. Pick a video, then use its breakdown to jump straight to any step.</p>
     <div class="stage">
+      <div class="left">
       <div class="player">
         <video id="vid" controls playsinline preload="metadata"></video>
-        <div class="nowbar"><h2 id="vtitle"></h2><span class="chip red" id="vcat"></span><span class="chip" id="vlen"></span><button class="chip go3d" id="v3d" hidden>Explore in 3D ›</button><button class="chip go3d" id="vci" hidden>Practise it yourself ›</button><a class="chip go3d" id="vtr" href="../cable-tracer/index.html#learn" target="_blank" rel="noopener" style="text-decoration:none" hidden>Practise tracing ›</a></div>
+        <div class="nowbar"><h2 id="vtitle"></h2><span class="chip red" id="vcat"></span><span class="chip" id="vlen"></span><button class="chip go3d" id="v3d" hidden>Explore in 3D ›</button><button class="chip go3d" id="vci" hidden>Practise it yourself ›</button><a class="chip go3d" id="vtr" href="#tracing" style="text-decoration:none" hidden>Practise tracing ›</a></div>
         <div class="bar"><i id="prog"></i></div>
+      </div>
+      <div class="vkeys" id="about">
+        <h3 id="ktitle">Remember</h3>
+        <ul id="keylist"></ul>
+        <p class="warnbox">These videos show the basic sequence only. Always follow the full installation instructions for exact dimensions and torque values.</p>
+      </div>
       </div>
       <aside class="steps" aria-label="Step breakdown">
         <h3>Step breakdown</h3>
@@ -118,6 +125,7 @@ nav .links a:hover{background:#1a2633;color:#fff}
     <div class="groups" id="cards"></div>
   </div>
 </section>
+</div>
 
 <style>
 .m3d{background:#0f1a25;color:#eef2f6;padding-block:clamp(28px,4vw,56px)}
@@ -132,7 +140,17 @@ nav .links a:hover{background:#1a2633;color:#fff}
 /* fixed pixel height: this page may itself sit in a frame that grows to fit it, so no vh units here */
 .m3d iframe{display:block;width:100%;height:760px;border:0}
 @media(max-width:700px){.m3d iframe{height:640px}}
-.m3d #frameci:not([src]){height:300px}
+.m3d #frameci:not([src]),.m3d #frametr:not([src]){height:300px}
+.ihead{padding-bottom:0}
+.ihead h1{font-size:clamp(30px,4.2vw,48px);font-weight:800}
+.ihead + .m3d{padding-top:clamp(20px,2.5vw,32px)}
+.ipick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.ipick button{display:grid;gap:4px;text-align:left;background:#182533;border:1px solid #223246;border-radius:14px;padding:16px 18px;color:#e6edf4;cursor:pointer;font:inherit}
+.ipick button b{font-size:18px;font-weight:800;color:#fff}
+.ipick button span{color:#a9b6c4;font-size:14.5px;line-height:1.4}
+.ipick button:hover{border-color:#3a506a}
+.ipick button.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset;background:#2a1714}
+[hidden]{display:none!important}
 .m3d .start{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:linear-gradient(180deg,#0f1a25cc,#0a1118ee);color:#fff;cursor:pointer;border:0;width:100%}
 .m3d .start b{font-size:22px}
 .m3d .start span{color:#b7c3d0}
@@ -142,6 +160,18 @@ nav .links a:hover{background:#1a2633;color:#fff}
 .go3d{border:0;cursor:pointer;background:var(--cu);color:#fff;margin-left:auto}
 .go3d:hover{filter:brightness(1.1)}
 </style>
+<div id="view-interactive" hidden>
+<section class="m3d ihead">
+  <div class="wrap">
+    <h1>Interactive training</h1>
+    <p class="note">Hands-on practice that goes with the videos. Pick one; it loads when you open it.</p>
+    <div class="ipick" id="ipick">
+      <button data-p="citrainer"><b>Cable identification trainer</b><span>Transmitter and receiver: calibrate, compare and find your cable, plus three study cases.</span></button>
+      <button data-p="tracing"><b>Cable tracing</b><span>Practise tracing live and dead cables with the RD8200 locator.</span></button>
+      <button data-p="models3d"><b>3D cable accessories</b><span>Build, take apart and cut open a connector, a joint and a termination.</span></button>
+    </div>
+  </div>
+</section>
 <section class="m3d" id="citrainer">
   <div class="wrap">
     <h2>Cable identification trainer</h2>
@@ -154,7 +184,19 @@ nav .links a:hover{background:#1a2633;color:#fff}
   </div>
 </section>
 
-<section class="m3d" id="models3d">
+<section class="m3d" id="tracing" hidden>
+  <div class="wrap">
+    <h2>Cable tracing practice</h2>
+    <p class="note">Trace live and dead cables with the RD8200 locator: lessons, a practice locator, situations, frequencies and procedures.</p>
+    <div class="frame">
+      <iframe id="frametr" title="Cable tracing practice" allow="fullscreen" allowfullscreen></iframe>
+      <button class="start" id="starttr" type="button"><b>Open cable tracing</b><span>It loads when you open it.</span><i>▶ Start cable tracing</i></button>
+    </div>
+    <p class="alt"><a href="../cable-tracer/index.html#learn" target="_blank" rel="noopener">Open cable tracing full screen in a new window</a></p>
+  </div>
+</section>
+
+<section class="m3d" id="models3d" hidden>
   <div class="wrap">
     <h2>Interactive 3D models</h2>
     <p class="note">Build each accessory step by step, take it apart, cut it open or slice across it to see every layer. Drag to rotate, scroll or pinch to zoom, and click any part for details.</p>
@@ -170,28 +212,20 @@ nav .links a:hover{background:#1a2633;color:#fff}
     <p class="alt"><a id="full3d" href="../connector-3d/index.html#connector" target="_blank" rel="noopener">Open the 3D models full screen in a new window</a></p>
   </div>
 </section>
+</div>
 
 <style>
-.keys{background:var(--panel);border-block:1px solid var(--line);padding-block:clamp(28px,4vw,56px)}
-.keys .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
-@media(max-width:860px){.keys .cols{grid-template-columns:minmax(0,1fr)}}
-.keys h2{font-size:clamp(24px,2.8vw,34px);font-weight:800}
-.keys ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.keys li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 46px;position:relative;font-size:16px}
-.keys li::before{content:"";position:absolute;left:14px;top:15px;width:18px;height:18px;border-radius:50%;background:var(--cu)}
-.keys li.w::before{background:var(--red)}
-.warnbox{margin-top:14px;background:#3b2a0a;color:#ffd58a;border-radius:12px;padding:14px 16px;font-weight:700}
+/* "Remember" key points, under the player */
+.left{display:grid;gap:16px;min-width:0}
+.vkeys{background:#121c27;border-radius:14px;padding:16px 18px 18px}
+.vkeys h3{font-size:17px;font-weight:800;color:#fff;margin:0 0 10px}
+.vkeys ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.vkeys li{background:#182533;border:1px solid #223246;border-radius:10px;padding:10px 12px 10px 38px;position:relative;font-size:15px;line-height:1.4;color:#e6edf4}
+.vkeys li::before{content:"";position:absolute;left:12px;top:13px;width:14px;height:14px;border-radius:50%;background:var(--cu)}
+.vkeys li.w::before{background:var(--red)}
+.warnbox{margin:12px 0 0;background:#3b2a0a;color:#ffd58a;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px}
 </style>
-<section class="keys" id="about">
-  <div class="wrap cols">
-    <div>
-      <h2 id="ktitle">Remember</h2>
-      <p style="color:var(--mut)">Key points for the video you are watching.</p>
-      <div class="warnbox">These videos show the basic sequence only. Always follow the full installation instructions for exact dimensions and torque values.</div>
-    </div>
-    <ul id="keylist"></ul>
-  </div>
-</section>
+
 
 <style>
 footer{background:#0a1118;color:#b7c3d0;padding-block:28px}
@@ -278,8 +312,31 @@ vid.addEventListener('timeupdate', () => {
   cur.steps.forEach((s, i) => { if (t >= s.t - 0.05) k = i; });
   cur.steps.forEach((s, i) => { const li = $('st-' + i); if (li) li.classList.toggle('on', i === k); });
 });
-const start = () => { const h = location.hash.slice(1); load(V.some(x => x.id === h) ? h : V[0].id, false); };
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (cur && h !== cur.id && V.some(x => x.id === h)) load(h, false); });
+// Two views: Videos (player, steps, key points, library) and Interactive (CI trainer, cable tracing, 3D models, one at a time).
+// The address keeps the place: a video id for Videos; citrainer, tracing or models3d for Interactive.
+const PANES = ['citrainer', 'tracing', 'models3d'];
+let pane = 'citrainer';
+const toTop = () => { try { if (window.frameElement) window.frameElement.scrollIntoView({ block: 'start' }); else scrollTo(0, 0); } catch (e) { scrollTo(0, 0); } };
+function view(v, p) {
+  $('view-videos').hidden = v !== 'videos'; $('view-interactive').hidden = v !== 'interactive';
+  document.querySelectorAll('nav .vt').forEach(a => a.classList.toggle('on', a.dataset.view === v));
+  if (v === 'interactive') {
+    if (p) pane = p;
+    PANES.forEach(x => { $(x).hidden = x !== pane; });
+    document.querySelectorAll('#ipick button').forEach(b => b.classList.toggle('on', b.dataset.p === pane));
+    vid.pause();
+    try { history.replaceState(null, '', '#' + pane); } catch (e) {}
+  } else if (cur) { try { history.replaceState(null, '', '#' + cur.id); } catch (e) {} }
+}
+document.querySelectorAll('nav .vt').forEach(a => a.addEventListener('click', e => { e.preventDefault(); view(a.dataset.view); toTop(); }));
+$('ipick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) view('interactive', b.dataset.p); });
+const route = () => {
+  const h = location.hash.slice(1);
+  if (PANES.includes(h) || h === 'interactive') { if (!cur) load(V[0].id, false); view('interactive', PANES.includes(h) ? h : null); }
+  else { if (V.some(x => x.id === h) && (!cur || h !== cur.id)) load(h, false); else if (!cur) load(V[0].id, false); view('videos'); }
+};
+const start = route;
+addEventListener('hashchange', route);
 addEventListener('claude:export', e => e.detail.setRows('#cards', V.flatMap(v => v.steps.map(s => ({ Video: v.title, Time: fmt(s.t), Step: s.title, Details: s.items.join(' ') })))));
 start();
 
@@ -296,7 +353,7 @@ function pick3d(m, open) {
 }
 $('pick3d').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick3d(b.dataset.m, true); });
 $('start3d').addEventListener('click', () => pick3d(m3d, true));
-$('v3d').addEventListener('click', () => { if (!cur || !M3D[cur.id]) return; pick3d(M3D[cur.id], true); $('models3d').scrollIntoView({ behavior: 'smooth' }); });
+$('v3d').addEventListener('click', () => { if (!cur || !M3D[cur.id]) return; view('interactive', 'models3d'); pick3d(M3D[cur.id], true); toTop(); });
 const sync3d = () => { const m = cur && M3D[cur.id]; $('v3d').hidden = !m; if (m && !$('frame3d').getAttribute('src')) pick3d(m, false); };
 new MutationObserver(sync3d).observe($('vtitle'), { childList: true });
 pick3d(m3d, false);
@@ -316,7 +373,22 @@ function openCI() {
   $('startci').remove();
 }
 $('startci').addEventListener('click', openCI);
-$('vci').addEventListener('click', () => { openCI(); $('citrainer').scrollIntoView({ behavior: 'smooth' }); });
+$('vci').addEventListener('click', () => { view('interactive', 'citrainer'); openCI(); toTop(); });
+// ---- cable tracing practice (its own page, ../cable-tracer/): loads when opened, and the frame grows to fit it
+function openTR() {
+  const f = $('frametr');
+  if (f.getAttribute('src')) return;
+  f.addEventListener('load', () => {
+    try {
+      const b = f.contentDocument.body, fit = () => { f.style.height = b.scrollHeight + 'px'; };
+      fit(); new ResizeObserver(fit).observe(b);
+    } catch (e) { /* not same-origin (opened from file://): keep the fixed height */ }
+  });
+  f.src = '../cable-tracer/index.html?v=' + Math.floor(Date.now() / 60000) + '#learn';
+  $('starttr').remove();
+}
+$('starttr').addEventListener('click', openTR);
+$('vtr').addEventListener('click', e => { e.preventDefault(); view('interactive', 'tracing'); openTR(); toTop(); });
 const syncCI = () => { $('vci').hidden = !cur || cur.id !== 'cable-identification'; $('vtr').hidden = !cur || !cur.id.startsWith('cable-tracing-'); };
 new MutationObserver(syncCI).observe($('vtitle'), { childList: true });
 syncCI();
