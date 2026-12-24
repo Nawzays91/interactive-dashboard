@@ -209,3 +209,8 @@ html[data-es=ccf] .act button+button{background:transparent;color:var(--es-ink)}
 
 /* ================= cable identification trainer (inside Training > Interactive) ================= */
 html[data-es=cableid] body{font-family:var(--es-font)}
+/* material finder category chips: neutral, the chosen one dark; one swipeable row on phones */
+html[data-es=tools] .mfcats button{background:var(--es-panel);color:var(--es-ink);border:1px solid var(--es-line)}
+html[data-es=tools] .mfcats button:hover{background:var(--es-soft);border-color:var(--es-muted)}
+html[data-es=tools] .mfcats button[aria-pressed=true]{background:var(--es-ink);color:var(--es-panel);border-color:var(--es-ink)}
+@media (max-width:600px){html[data-es=tools] .mfcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--es-pad));padding-inline:var(--es-pad)}html[data-es=tools] .mfcats::-webkit-scrollbar{display:none}html[data-es=tools] .mfcats button{flex:none;white-space:nowrap}}
