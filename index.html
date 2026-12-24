@@ -2914,5 +2914,52 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 }
 
 </script>
+
+<style>
+/* magnetic buttons and tilt cards (mouse only; off for touch and reduced motion) */
+.mag{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+.mag.mag-on{transition:translate .12s ease-out}
+.tilt{position:relative;transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.tilt.tilt-on{transition:transform .1s ease-out,box-shadow .35s;box-shadow:0 22px 44px -18px rgba(12,13,15,.35);z-index:2}
+.tilt::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.16),transparent 55%)}
+.tilt.tilt-on::after{opacity:1}
+</style>
+<script>
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const MAG = '.ask,.rep-btn,.dl,.reset,.more-btn,.tab,.subtab,.jump a,.seg button', TILT = '.kpi,.ins,.card,.verdict';
+  const seen = new WeakSet(), clamp = (v, m) => Math.max(-m, Math.min(m, v));
+  // Magnetic: the button drifts towards the pointer (its own size sets how far), and springs back on leave.
+  const magnet = (el) => {
+    let tx = 0, ty = 0;
+    el.classList.add('mag');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect(), cx = r.left - tx + r.width / 2, cy = r.top - ty + r.height / 2;
+      const max = Math.min(10, Math.max(4, r.height / 4));
+      tx = clamp((e.clientX - cx) * 0.3, max); ty = clamp((e.clientY - cy) * 0.35, max);
+      el.classList.add('mag-on'); el.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
+    });
+    el.addEventListener('pointerleave', () => { tx = ty = 0; el.classList.remove('mag-on'); el.style.translate = ''; });
+  };
+  // Tilt: the card leans towards the pointer with a soft sheen; big cards lean less so their charts stay easy to click.
+  const tilt = (el) => {
+    el.classList.add('tilt');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      const max = el.querySelector('svg, .chart') ? Math.min(2.5, 1500 / r.width) : Math.min(10, 2600 / Math.max(r.width, r.height));
+      el.classList.add('tilt-on');
+      el.style.transform = `perspective(1000px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg) translateY(-2px)`;
+      el.style.setProperty('--gx', `${((px + 0.5) * 100).toFixed(1)}%`); el.style.setProperty('--gy', `${((py + 0.5) * 100).toFixed(1)}%`);
+    });
+    el.addEventListener('pointerleave', () => { el.classList.remove('tilt-on'); el.style.transform = ''; });
+  };
+  document.addEventListener('pointerover', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const m = e.target.closest(MAG); if (m && !seen.has(m)) { seen.add(m); magnet(m); }
+    const t = e.target.closest(TILT); if (t && !seen.has(t) && !t.querySelector('table, .tw')) { seen.add(t); tilt(t); }
+  });
+})();
+</script>
 </body>
 </html>
