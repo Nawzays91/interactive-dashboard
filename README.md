@@ -53,3 +53,18 @@ The header logo is built into `index.html` from `assets/logo.svg` (or `.png`, `.
 ### Look
 
 Steel blue is the page's base colour. Red is kept for faults and increases, and green for improvements. The text font is IBM Plex Sans (SIL Open Font License, `assets/fonts/OFL.txt`). It is built into `index.html` from `assets/fonts/`, so the page needs no internet for fonts. Each tab opens with a summary band, then sections (Trend, Where, What fails, Where to act, Records) reached from the menu under the filters. Less-used filters sit under **More filters**, and every filter in use shows as a chip you can remove.
+
+## House style for tab pages
+
+Every page shown in a dashboard tab (training, cable tools, cable tracer, cross-country fault, and the
+cable identification trainer) shares `assets/es-theme.css`, so all tabs look like the Breakdown Data tab:
+Manrope, a black header band with a light-weight title, a "■ LABEL" sub-tab row, amber accent and square cards.
+
+To give a new tab page the same look:
+
+1. Put `data-es="<name>"` on its `<html>` element.
+2. Link `../assets/es-theme.css` as the last thing before `</body>`.
+3. Add a `html[data-es=<name>]` section to `assets/es-theme.css` that maps the page's own colour variables
+   to the `--es-*` tokens and styles its header like the others.
+
+Don't load Google Fonts: the theme maps Figtree, Barlow, IBM Plex Sans, Inter, Overpass and Segoe UI to Manrope.

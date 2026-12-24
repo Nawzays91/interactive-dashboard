@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-es="tools"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MVUG Cable Tools</title>
 <style>
@@ -270,7 +270,7 @@ details.ishd{margin-top:10px;font-size:14px}.ishd summary{cursor:pointer;color:v
 <template id="cfm-tpl"><style>
 :host{display:block;--navy:#14284b;--blue:#2457c5;--blue2:#eaf1ff;--ink:#182338;--muted:#667085;--line:#e1e7f0;--bg:#f3f6fa;--white:#fff;--red:#d84b45;--green:#16835d;--amber:#d58a20;--purple:#8455b7;--shadow:0 8px 24px rgba(23,43,77,.07)}
 *{box-sizing:border-box}.cfm{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;overflow:hidden}
-header{background:linear-gradient(115deg,var(--navy),#2858a6);color:#fff;padding:25px 18px 22px}
+header{background:var(--navy);color:#fff;padding:25px 18px 22px}
 .wrap{max-width:1260px;margin:auto;padding:0 18px}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:clamp(22px,3vw,31px);margin:0;line-height:1.15}header p{margin:7px 0 0;color:#d8e5ff;font-size:13px}.brand{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b9cefa;font-weight:800}
 main{padding:20px 0 42px}.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 button,.btn{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer}.btn-light{background:#fff;color:var(--navy)}.btn-blue{background:var(--blue);color:white}.btn-soft{background:var(--blue2);color:var(--blue)}.btn-grey{background:#eef1f5;color:#344054}.btn-red{background:#fff0ef;color:#ae332e}
@@ -1026,4 +1026,5 @@ $('tt').onchange=render;['ir1','ir2','ir3','dr1','dr2','dr3','kv','len'].forEach
 function route(){const h=location.hash,m={'#bend':'v-bend','#ir':'v-ir','#sheath':'v-sheath','#vd':'v-vd','#mat':'v-mat','#isv':'v-isv','#cfm':'v-cfm','#pdsi':'v-pdsi'},t=m[h];
  $('v-home').hidden=!!t;['v-bend','v-ir','v-sheath','v-vd','v-mat','v-isv','v-cfm','v-pdsi'].forEach(i=>$(i).hidden=i!==t);if(h==='#ir')loadIR();document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===(m[h]?h:'#')));window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();
-</script></body></html>
+</script><link rel="stylesheet" href="../assets/es-theme.css?v=1">
+</body></html>

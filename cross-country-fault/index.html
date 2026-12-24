@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-es="ccf" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How a cross-country fault happens</title>
 <meta name="description" content="Interactive guide to cross-country faults in 11 kV underground cable with a neutral earthing resistor (NER). Move two faults between phases, feeders and sections and see, in plain words, how the system behaves.">
 <style>
@@ -150,4 +150,5 @@ $('copy').addEventListener('click',async()=>{let m='Copied';try{await navigator.
 const start=d=>{if(d?.S){S={...DEF,...d.S};}run()};
 start();hot?.ready?.(d=>{if(d?.S)start(d)});const ro=new ResizeObserver(()=>{draw();volts()});ro.observe(N);ro.observe($('vg'));
 }</script>
+<link rel="stylesheet" href="../assets/es-theme.css?v=1">
 </body></html>

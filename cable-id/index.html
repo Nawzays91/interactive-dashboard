@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-es="cableid"><head><meta charset="utf-8">
 <title>Cable identification trainer</title>
 <meta name="claude:search" content="Step-by-step interactive trainer for identifying an underground cable with a CI TX transmitter and CI RX receiver. You do each step of the procedure in order: prepare both ends, calibrate at the near end, compare at the far end, then identify the cable among three in the joint pit, by flexible clamp or twisted field sensor. A connection diagram reacts to every action, and good, poor or broken grounding can be switched. A Study case button opens three short discussions: a weak green reading, a stolen far-end earth, and a cable loop in the ground. A simulator for cable jointers and engineers.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#8fd6ee,#0f3040);--ink:light-dark(#10262e,#eaf6fa);--grass:light-dark(#4f8a3c,#2c5a2a);--wire:light-dark(#17191a,#dfe9ec);
 --soil:#6b3a28;--deep:#3b2019;--pit:#54291c;--cream:#fff3e6;--soft:#e6c9b6;--or:#ff7a1a;--sig:#ffd43b;--ret:#8fdcff;--ok:#7ee08f;--bad:#ff9c8f}
@@ -408,4 +407,5 @@ let cw=0;const cro=new ResizeObserver(()=>{const w=$('cwrap').clientWidth;if(V.o
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('wrap').clientWidth;if(w!==lastW){lastW=w;scene();if(still)frame(0)}});
 const start=d=>{if(d?.S?.v===4)S=d.S;if(d?.V)V={...V,...d.V};draw();caseDraw();if(!still)requestAnimationFrame(caseFrame);ro.observe($('wrap'));if(!still)requestAnimationFrame(frame)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,V}));if(hot?.ready)hot.ready(start);else start(hot?.data);
-}</script></body></html>
+}</script><link rel="stylesheet" href="../assets/es-theme.css?v=1">
+</body></html>

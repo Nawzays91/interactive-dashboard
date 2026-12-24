@@ -1,0 +1,211 @@
+/* UG Cable ES house style, shared by every tab page (training, cable tools, cable tracer,
+   cross-country fault, cable identification trainer). It matches the dashboard (src/standalone-template.html):
+   Manrope, warm off-white page, black header bands with light-weight titles, amber accent,
+   square corners, small uppercase labels with an amber square.
+   Link it as the LAST thing before </body>, and set data-es="<page>" on <html>:
+     <html data-es="tools"> ... <link rel="stylesheet" href="../assets/es-theme.css"></body>
+   Fonts: every family these pages ask for is mapped to Manrope below, so no Google Fonts are needed. */
+
+@font-face{font-family:'Manrope';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+@font-face{font-family:'Overpass';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+@font-face{font-family:'Segoe UI';font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght.woff2) format('woff2')}
+
+/* ---------- tokens (same values as the dashboard) ---------- */
+html:root[data-es]{
+  color-scheme:light dark;
+  --es-font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --es-bg:light-dark(#f6f5f2,#0c0d0f);
+  --es-panel:light-dark(#ffffff,#141619);
+  --es-ink:light-dark(#0c0d0f,#ecebe7);
+  --es-muted:light-dark(#5b626b,#a6acb4);
+  --es-line:light-dark(#e2dfd8,#2a2d32);
+  --es-soft:light-dark(#f1efea,#1b1d21);
+  --es-acc:light-dark(#b06a12,#d98e2b);
+  --es-acc-soft:light-dark(#f6ead8,#2f2414);
+  --es-amber:#d98e2b;
+  --es-brick:light-dark(#c62d1f,#f0604a);
+  --es-good:light-dark(#1f7a4d,#4cc38a);
+  --es-top:#0c0d0f;
+  --es-top-2:#17191c;
+  --es-top-3:#1f2226;
+  --es-top-ink:#f6f5f2;
+  --es-top-mute:#a6acb4;
+  --es-top-line:#26292e;
+  --es-pad:28px;
+  --es-max:1320px;
+  /* content edge: lines up with the dashboard's tabs above the frame */
+  --es-side:max(var(--es-pad),calc((100vw - var(--es-max))/2 + var(--es-pad)));
+}
+@media (max-width:600px){html:root[data-es]{--es-pad:16px}}
+html[data-es] body{font-family:var(--es-font);background:var(--es-bg);color:var(--es-ink);-webkit-font-smoothing:antialiased}
+html[data-es] :is(button,input,select,textarea){font-family:var(--es-font)}
+html[data-es] ::selection{background:var(--es-amber);color:#0c0d0f}
+html[data-es] :focus-visible{outline:2px solid var(--es-amber);outline-offset:2px}
+
+/* ---------- shared pieces ---------- */
+/* the small uppercase label with an amber square ("■ SOURCE" on the dashboard) */
+html[data-es=training] nav .logo,
+html[data-es=tools] header.site .logo,
+html[data-es=tracer] header nav::before,
+html[data-es=ccf] header.band::before{
+  font-size:10.5px!important;font-weight:600!important;letter-spacing:.16em;text-transform:uppercase;color:var(--es-top-mute)!important;
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+html[data-es=training] nav .logo::before,
+html[data-es=tools] header.site .logo::before{content:"";width:7px;height:7px;background:var(--es-amber);flex:none}
+/* label drawn by the theme itself: the amber square is a background, the text is the content */
+html[data-es=tracer] header nav::before,html[data-es=ccf] header.band::before{
+  padding-left:15px;background:linear-gradient(var(--es-amber),var(--es-amber)) 0 50%/7px 7px no-repeat}
+html[data-es=tracer] header nav::before{content:"Cable tracer";flex:none;padding-block:8px 12px;margin-right:10px}
+html[data-es=ccf] header.band::before{content:"Cross-country fault"}
+
+/* ================= training ================= */
+html[data-es=training]{--bg:var(--es-bg);--ink:var(--es-ink);--mut:var(--es-muted);--panel:var(--es-panel);--line:var(--es-line);--red:var(--es-amber);--cu:var(--es-amber)}
+html[data-es=training] .wrap{max-width:var(--es-max);padding-inline:var(--es-pad)}
+html[data-es=training] nav{background:var(--es-top);border-bottom:1px solid var(--es-top-line)}
+html[data-es=training] nav .wrap{min-height:0;padding-top:14px;gap:6px}
+html[data-es=training] nav .logo{padding:8px 0 12px;margin-right:10px}
+html[data-es=training] nav .logo svg{display:none}
+html[data-es=training] nav .links{margin-left:0;gap:6px}
+html[data-es=training] nav .links a,html[data-es=training] nav .links a.vt{color:var(--es-top-mute);font-size:15px;font-weight:500;padding:8px 14px 12px;border-radius:0;border-bottom:2px solid transparent;background:none}
+html[data-es=training] nav .links a:hover{background:none;color:var(--es-top-ink)}
+html[data-es=training] nav .links a.on{background:none;color:var(--es-top-ink);border-bottom-color:var(--es-amber)}
+html[data-es=training] .hero,html[data-es=training] .m3d{background:var(--es-top);color:var(--es-top-ink)}
+html[data-es=training] .hero{padding-block:48px 56px}
+html[data-es=training] :is(.hero h1,.ihead h1){font-weight:300;letter-spacing:-.04em;font-size:clamp(34px,5vw,72px);line-height:1}
+html[data-es=training] :is(.hero .lead,.m3d .note){color:var(--es-top-mute)}
+html[data-es=training] .hero .lead{margin:16px 0 30px}
+html[data-es=training] :is(.player,.steps,.vkeys,.m3d .frame,.card,.ipick button,.warnbox,.player video){border-radius:0}
+html[data-es=training] .player{box-shadow:none}
+html[data-es=training] .nowbar,html[data-es=training] .steps,html[data-es=training] .vkeys{background:var(--es-top-2)}
+html[data-es=training] :is(.steps li button,.vkeys li,.ipick button,.m3d .pick button){background:var(--es-top-3);border-color:var(--es-top-line);border-radius:0}
+html[data-es=training] :is(.steps li button:hover,.ipick button:hover,.m3d .pick button:hover){border-color:#3d4249}
+html[data-es=training] .steps li.on button{background:#2f2414;border-color:var(--es-amber)}
+html[data-es=training] .steps .tm{color:var(--es-amber)}
+html[data-es=training] :is(.steps h3,.vkeys h3){font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--es-top-mute)}
+html[data-es=training] .steps p.sub{color:#80868e}
+html[data-es=training] :is(.steps .ds,.ipick button span){color:var(--es-top-mute)}
+html[data-es=training] .chip{border-radius:0;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;background:var(--es-top-3);color:var(--es-top-ink)}
+html[data-es=training] .chip.red{background:var(--es-amber);color:#0c0d0f}
+html[data-es=training] .go3d{background:transparent;color:var(--es-amber);box-shadow:inset 0 0 0 1px var(--es-amber)}
+html[data-es=training] .go3d:hover{background:var(--es-amber);color:#0c0d0f;filter:none}
+html[data-es=training] .bar{border-radius:0;background:var(--es-top-3)}
+html[data-es=training] .vkeys li::before{border-radius:0;width:7px;height:7px;top:17px;left:16px;background:var(--es-top-mute)}
+html[data-es=training] .vkeys li.w::before{background:#f0604a}
+html[data-es=training] .vkeys li{padding-left:34px}
+html[data-es=training] .warnbox{background:#2f2414;color:#f3c98a;border-left:3px solid var(--es-amber)}
+/* library */
+html[data-es=training] .lib{background:var(--es-bg)}
+html[data-es=training] :is(.lib h2,.m3d h2){font-weight:300;letter-spacing:-.03em;font-size:clamp(28px,3vw,40px)}
+html[data-es=training] :is(.lib h2,.m3d:not(.ihead) h2)::before{content:"";display:block;width:7px;height:7px;background:var(--es-amber);margin-bottom:14px}
+html[data-es=training] .vgrp h3.gh{font-weight:500;letter-spacing:-.015em;border-top:2px solid var(--es-ink);padding-top:16px}
+html[data-es=training] .vgrp h3.gh span{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--es-acc)}
+html[data-es=training] .card{background:var(--es-panel);border:0;border-top:2px solid var(--es-ink)}
+html[data-es=training] .card:hover{border-color:var(--es-amber)}
+html[data-es=training] .card.on,html[data-es=training] .card.on.tilt-on{border-top-color:var(--es-amber);box-shadow:0 0 0 2px var(--es-amber) inset}
+html[data-es=training] .card.on.tilt-on{box-shadow:0 0 0 2px var(--es-amber) inset,0 22px 44px -18px rgba(12,13,15,.35)}
+html[data-es=training] .card .cat{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--es-acc)}
+html[data-es=training] .card h3{font-weight:600;letter-spacing:-.01em}
+html[data-es=training] .card .dur{border-radius:0;background:rgba(12,13,15,.85)}
+/* interactive */
+html[data-es=training] .ihead{padding-top:48px}
+html[data-es=training] .ipick button.on{background:#2f2414;border-color:var(--es-amber);box-shadow:0 0 0 1px var(--es-amber) inset}
+html[data-es=training] .m3d .pick button.on{background:var(--es-amber);border-color:var(--es-amber);color:#0c0d0f}
+html[data-es=training] .m3d .frame{box-shadow:none;border:1px solid var(--es-top-line)}
+html[data-es=training] .m3d .start{background:linear-gradient(180deg,#17191ccc,#0c0d0fee)}
+html[data-es=training] .m3d .start i{border-radius:0;background:var(--es-amber);color:#0c0d0f;font-weight:700}
+html[data-es=training] .m3d .start span{color:var(--es-top-mute)}
+html[data-es=training] footer{background:var(--es-top);border-top:1px solid var(--es-top-line)}
+
+/* ================= cable tools ================= */
+html:root[data-es=tools]{--bg:var(--es-bg);--card:var(--es-panel);--tx:var(--es-ink);--mut:var(--es-muted);--bd:var(--es-line);--red:var(--es-acc);--min:var(--es-amber)}
+html[data-es=tools] main,html[data-es=tools] :is(header.site,footer.site) .in{max-width:var(--es-max);padding-inline:var(--es-pad)}
+html[data-es=tools] header.site{position:static;background:var(--es-top);border-bottom:0}
+html[data-es=tools] header.site .in{padding-top:14px;padding-bottom:0;gap:6px}
+html[data-es=tools] header.site .logo{padding:8px 0 12px;margin-right:10px}
+html[data-es=tools] header.site .logo i{display:none}
+html[data-es=tools] .nav{gap:6px}
+html[data-es=tools] .nav a{color:var(--es-top-mute);font-size:15px;font-weight:500;padding:8px 14px 12px;border-radius:0;border-bottom:2px solid transparent;background:none}
+html[data-es=tools] .nav a:hover{background:none;color:var(--es-top-ink)}
+html[data-es=tools] .nav a.on{background:none;color:var(--es-top-ink);border-bottom-color:var(--es-amber)}
+/* the home hero joins the header as one black band, full width */
+html[data-es=tools] main{padding-top:0}
+html[data-es=tools] main>section:not(#v-home){padding-top:28px}
+html[data-es=tools] #v-home .hero{background:var(--es-top);color:var(--es-top-ink);box-shadow:0 0 0 100vmax var(--es-top);clip-path:inset(0 -100vmax);border-top:1px solid var(--es-top-line);padding:48px 0 56px;margin-bottom:12px}
+html[data-es=tools] #v-home .hero h1{font-weight:300;letter-spacing:-.04em;font-size:clamp(34px,5vw,72px);line-height:1;margin-bottom:16px}
+html[data-es=tools] #v-home .lead{color:var(--es-top-mute)}
+html[data-es=tools] main>section:not(#v-home)>h1,html[data-es=tools] .pagehead h1{font-weight:300;letter-spacing:-.03em;font-size:clamp(28px,3vw,40px);line-height:1.05;margin-bottom:6px}
+html[data-es=tools] .sh{font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--es-muted);display:flex;align-items:center;gap:8px;margin-top:34px}
+html[data-es=tools] .sh::before{content:"";width:7px;height:7px;background:var(--es-amber)}
+html[data-es=tools] :is(.tile,.card,.lbside details){border:0;border-top:2px solid var(--es-ink);border-radius:0;background:var(--es-panel)}
+html[data-es=tools] .tile{padding:18px 20px 20px}
+html[data-es=tools] .tile:hover{box-shadow:0 14px 30px -18px rgba(12,13,15,.4);border-top-color:var(--es-amber)}
+html[data-es=tools] .tile .ic{border-radius:0;background:var(--es-soft)}
+html[data-es=tools] .tile b{font-weight:600}
+html[data-es=tools] .tile.feat{border-top-color:var(--es-amber)}
+html[data-es=tools] :is(input,select,.res,.mfr,#lb_wrap,.lbb){border-radius:0}
+html[data-es=tools] button:not(.lbb){border-radius:0;background:var(--es-amber);color:#0c0d0f}
+html[data-es=tools] button:not(.lbb):hover{background:#e7a046}
+html[data-es=tools] .lbb.on{background:var(--es-ink);border-color:var(--es-ink);color:var(--es-panel)}
+html[data-es=tools] footer.site{border-top:1px solid var(--es-line)}
+/* the two embedded tools keep their own styles inside; give them the same colours */
+html[data-es=tools] #cfm-host{--navy:#0c0d0f;--blue:#b06a12;--blue2:#f6ead8;--ink:#0c0d0f;--muted:#5b626b;--line:#e2dfd8;--bg:#f6f5f2;--amber:#d98e2b}
+html[data-es=tools] #pdsi-host{--bg:var(--es-bg);--card:var(--es-panel);--tx:var(--es-ink);--mu:var(--es-muted);--bd:var(--es-line);--ac:var(--es-acc)}
+
+/* ================= cable tracer ================= */
+html:root[data-es=tracer]{--bg:var(--es-bg);--ink:var(--es-ink);--soft:var(--es-muted);--line:var(--es-line);--panel:var(--es-soft);--blue:#17191c;--act:var(--es-acc)}
+html[data-es=tracer] :is(header,#rule,main section,footer){padding-inline:var(--es-side)}
+html[data-es=tracer] header{background:var(--es-top);display:flex;flex-direction:column;padding-top:14px;padding-bottom:0}
+html[data-es=tracer] header nav{order:-1;margin:0 0 0;gap:6px;align-items:center;border-bottom:1px solid var(--es-top-line);padding-bottom:0}
+html[data-es=tracer] header nav a{color:var(--es-top-mute);font-weight:500;font-size:15px;padding:8px 14px 12px;border-radius:0;border-bottom:2px solid transparent}
+html[data-es=tracer] header nav a:hover{background:none;color:var(--es-top-ink)}
+html[data-es=tracer] header nav a[aria-current]{background:none;color:var(--es-top-ink);border-bottom-color:var(--es-amber)}
+html[data-es=tracer] header .top{padding:48px 0 52px;align-items:flex-end}
+html[data-es=tracer] header h1{font-weight:300;letter-spacing:-.04em;font-size:clamp(34px,5vw,72px);line-height:1}
+html[data-es=tracer] header p{color:var(--es-top-mute);margin-top:16px}
+html[data-es=tracer] #sw2{border:1px solid #3d4249;border-radius:0}
+html[data-es=tracer] #sw2 button{border-radius:0;color:var(--es-top-ink)}
+html[data-es=tracer] #sw2 button[aria-pressed=true]{background:var(--es-amber);color:#0c0d0f}
+html[data-es=tracer] #rule{background:#8a2a14;font-weight:600}
+html[data-es=tracer] #rule[data-c=dead]{background:var(--es-top-3)}
+html[data-es=tracer] main section>h2{font-weight:300;letter-spacing:-.03em;font-size:clamp(28px,3vw,40px)}
+html[data-es=tracer] main section>h2::before{content:"";display:block;width:7px;height:7px;background:var(--es-amber);margin-bottom:14px}
+html[data-es=tracer] h3{font-weight:600;letter-spacing:-.01em}
+html[data-es=tracer] :is(button,select,input[type=number],input[type=search],.say,.ans,.scene){border-radius:0}
+html[data-es=tracer] :is(button.go,button[aria-pressed=true]){background:var(--es-amber);border-color:var(--es-amber);color:#0c0d0f}
+html[data-es=tracer] button.go:hover{background:#e7a046;color:#0c0d0f}
+html[data-es=tracer] button:hover{border-color:var(--es-acc);color:var(--es-acc)}
+html[data-es=tracer] :is(button.go,button[aria-pressed=true]):hover{color:#0c0d0f}
+html[data-es=tracer] .say{background:var(--es-panel);border-top:2px solid var(--es-ink)}
+html[data-es=tracer] .ans{background:var(--es-top-2)}
+html[data-es=tracer] .ans dt{color:var(--es-top-mute)}
+html[data-es=tracer] input[type=range]{accent-color:var(--es-amber)}
+html[data-es=tracer] input[type=checkbox]{accent-color:var(--es-acc)}
+
+/* ================= cross-country fault ================= */
+html:root[data-es=ccf]{color-scheme:light;--bg:var(--es-bg);--ink:var(--es-ink);--mut:var(--es-muted);--line:var(--es-line);--fld:var(--es-panel);--tint:var(--es-soft);--earth:var(--es-top-2);--act:var(--es-acc)}
+html[data-es=ccf] .band{padding-inline:var(--es-side)}
+html[data-es=ccf] header.band{background:var(--es-top);color:var(--es-top-ink);padding-top:28px;padding-bottom:40px!important;gap:28px}
+html[data-es=ccf] header.band::before{justify-self:start}
+html[data-es=ccf] header h1{font-weight:300;letter-spacing:-.04em;font-size:clamp(34px,4.6vw,64px);line-height:1}
+html[data-es=ccf] header :is(.m,legend){color:var(--es-top-mute)}
+html[data-es=ccf] header p{color:#d6d8db}
+html[data-es=ccf] header .p span{background:var(--es-top-2);border-color:var(--es-top-line);color:var(--es-top-ink)}
+html[data-es=ccf] .p span{border-radius:0;border-width:1px}
+html[data-es=ccf] .p input:checked+span{background:var(--es-amber);border-color:var(--es-amber);color:#0c0d0f}
+html[data-es=ccf] .earth{background:var(--es-top-2)}
+html[data-es=ccf] .earth p{color:var(--es-top-mute)}
+html[data-es=ccf] :is(.earth h2,#vs h2){font-weight:300;letter-spacing:-.03em}
+html[data-es=ccf] .band:not(header):not(.earth)>h2,html[data-es=ccf] .main>div>h2{font-weight:300;letter-spacing:-.03em;font-size:clamp(28px,3vw,40px)}
+html[data-es=ccf] .band:not(header):not(.earth)>h2::before,html[data-es=ccf] .main>div>h2::before{content:"";display:block;width:7px;height:7px;background:var(--es-amber);margin-bottom:14px}
+html[data-es=ccf] .two h3,html[data-es=ccf] summary{font-weight:600;letter-spacing:-.01em}
+html[data-es=ccf] :is(.f input,select,button,video){border-radius:0}
+html[data-es=ccf] .act button{background:var(--es-ink);color:var(--es-panel);border-color:var(--es-ink);font-weight:600}
+html[data-es=ccf] .act button+button{background:transparent;color:var(--es-ink)}
+
+/* ================= cable identification trainer (inside Training > Interactive) ================= */
+html[data-es=cableid] body{font-family:var(--es-font)}
