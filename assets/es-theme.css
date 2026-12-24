@@ -214,3 +214,12 @@ html[data-es=tools] .mfcats button{background:var(--es-panel);color:var(--es-ink
 html[data-es=tools] .mfcats button:hover{background:var(--es-soft);border-color:var(--es-muted)}
 html[data-es=tools] .mfcats button[aria-pressed=true]{background:var(--es-ink);color:var(--es-panel);border-color:var(--es-ink)}
 @media (max-width:600px){html[data-es=tools] .mfcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--es-pad));padding-inline:var(--es-pad)}html[data-es=tools] .mfcats::-webkit-scrollbar{display:none}html[data-es=tools] .mfcats button{flex:none;white-space:nowrap}}
+/* material finder ticks */
+html[data-es=tools] label.mfr{border:1px solid var(--es-line);background:var(--es-panel)}
+html[data-es=tools] label.mfr input{accent-color:var(--es-acc)}
+html[data-es=tools] label.mfr.on{border-color:var(--es-amber);box-shadow:inset 3px 0 0 var(--es-amber);background:var(--es-acc-soft)}
+html[data-es=tools] .mftick button{background:var(--es-panel);color:var(--es-ink);border:1px solid var(--es-line)}
+html[data-es=tools] .mftick button:hover{background:var(--es-soft)}
+html[data-es=tools] .mfbar{border-radius:0}
+html[data-es=tools] .mfbar .ghost2{background:transparent;color:#f6f5f2;border:1px solid #3d4249}
+html[data-es=tools] .mfcats .mfticked{border-color:var(--es-amber)}
