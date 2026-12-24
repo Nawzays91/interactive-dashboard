@@ -928,7 +928,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 
 // ===== tabs =====
 {
-  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools', ccf: 'tab-ccf' };
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools', tracer: 'tab-tracer', ccf: 'tab-ccf' };
   // The training centre is its own page (training/index.html), shown in a frame that loads
   // the first time the tab is opened and grows to fit its content.
   const startTraining = () => {
@@ -946,8 +946,8 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     });
     f.src = f.dataset.src;
   };
-  // Cable Tools and the cross-country fault guide are their own pages too (cable-tools/index.html,
-  // cross-country-fault/index.html). Their views are short or long, so the frame
+  // Cable Tools, Cable Tracer and the cross-country fault guide are their own pages too (cable-tools/index.html,
+  // cable-tracer/index.html, cross-country-fault/index.html). Their views are short or long, so the frame
   // follows the height of the page's content, and switching tool scrolls back to the top of the frame.
   const startTools = (frame = 'toolframe') => {
     const f = document.getElementById(frame);
@@ -974,16 +974,18 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
     const data = id === 'log' || id === 'lgbnet';  // both breakdown sources live under the one "Breakdown Data" tab
     for (const [k, panel] of Object.entries(tabs)) document.getElementById(panel).hidden = k !== id;
-    for (const k of ['data', 'training', 'tools', 'ccf']) document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(data ? k === 'data' : k === id));
+    for (const k of ['data', 'training', 'tools', 'tracer', 'ccf']) document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(data ? k === 'data' : k === id));
     document.getElementById('subtabs').hidden = !data;
     for (const k of ['log', 'lgbnet']) { const b = document.getElementById('subbtn-' + k); if (k === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     if (id === 'lgbnet') window.startLgbnet();
     if (id === 'training') startTraining();
     if (id === 'tools') startTools();
+    if (id === 'tracer') startTools('tracerframe');
+    else { try { document.getElementById('tracerframe').contentDocument.querySelectorAll('video').forEach(v => v.pause()); } catch (e) { /* not loaded yet */ } }
     if (id === 'ccf') startTools('ccfframe');
     else { try { document.getElementById('ccfframe').contentDocument.getElementById('vid').pause(); } catch (e) { /* not loaded yet */ } }
     document.body.classList.toggle('on-training', id === 'training');
-    document.body.classList.toggle('on-tools', id === 'tools' || id === 'ccf');
+    document.body.classList.toggle('on-tools', id === 'tools' || id === 'tracer' || id === 'ccf');
     window.dispatchEvent(new Event('resize'));
   };
   window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });

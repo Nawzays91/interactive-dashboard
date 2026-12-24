@@ -74,7 +74,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Sego
 .tab:hover{color:var(--top-ink)}
 .tab[aria-selected=true]{color:#fff;font-weight:600;border-bottom-color:var(--amber)}
 @media (max-width:1460px){.tabs{order:3;flex:1 1 100%;margin-inline:-14px;border-top:1px solid var(--top-line)}.tab{min-height:46px}}
-@media (max-width:600px){.tabs{margin-inline:-16px}.tablist{width:100%}.tab{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.2;font-size:13px;padding:0 6px;min-height:52px}}
+@media (max-width:600px){.tabs{margin-inline:-16px}.tablist{width:100%}.tab{flex:1 1 0;min-width:min-content;justify-content:center;text-align:center;white-space:normal;line-height:1.2;font-size:13px;padding:0 4px;min-height:52px}}
 .panel[hidden]{display:none}
 .trainframe{display:block;width:100%;min-height:calc(100vh - 140px);border:0;background:#0d141c}
 .trainalt{font-size:13px;color:var(--muted);padding-block:10px}
@@ -462,6 +462,7 @@ footer .in{padding-block:34px 90px}
       <a class="tab" id="tabbtn-data" role="tab" href="#log" aria-controls="tab-log" title="MP 33kV breakdown list and LGBNET">Breakdown Data</a>
       <a class="tab" id="tabbtn-training" role="tab" href="#training" aria-controls="tab-training" title="Installation videos, one-stop centre">UG Cable Training</a>
       <a class="tab" id="tabbtn-tools" role="tab" href="#tools" aria-controls="tab-tools" title="Bending radius, IR, sheath voltage, induced sheath voltage, fault mapping, PD severity, voltage drop, material finder">Cable Tools</a>
+      <a class="tab" id="tabbtn-tracer" role="tab" href="#tracer" aria-controls="tab-tracer" title="Trace live and dead cables with the RD8200: practice locator, lessons, situations, frequencies and procedures">Cable Tracer</a>
       <a class="tab" id="tabbtn-ccf" role="tab" href="#ccf" aria-controls="tab-ccf" title="Two faults on different phases, with NER condition">Cross-Country Fault</a>
       </div>
     </nav>
@@ -740,6 +741,11 @@ footer .in{padding-block:34px 90px}
 <div class="panel" id="tab-tools" role="tabpanel" aria-labelledby="tabbtn-tools" hidden>
   <iframe class="trainframe toolframe" id="toolframe" data-src="cable-tools/index.html" title="Cable Tools: field calculators" loading="lazy"></iframe>
   <p class="in trainalt"><a href="cable-tools/index.html" target="_blank" rel="noopener">Open Cable Tools in its own window</a></p>
+</div>
+
+<div class="panel" id="tab-tracer" role="tabpanel" aria-labelledby="tabbtn-tracer" hidden>
+  <iframe class="trainframe toolframe" id="tracerframe" data-src="cable-tracer/index.html" title="Cable Tracer: live and dead cable tracing" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+  <p class="in trainalt"><a href="cable-tracer/index.html" target="_blank" rel="noopener">Open Cable Tracer in its own window</a></p>
 </div>
 
 <div class="panel" id="tab-ccf" role="tabpanel" aria-labelledby="tabbtn-ccf" hidden>
@@ -2823,7 +2829,7 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
 
 // ===== tabs =====
 {
-  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools', ccf: 'tab-ccf' };
+  const tabs = { log: 'tab-log', lgbnet: 'tab-lgbnet', training: 'tab-training', tools: 'tab-tools', tracer: 'tab-tracer', ccf: 'tab-ccf' };
   // The training centre is its own page (training/index.html), shown in a frame that loads
   // the first time the tab is opened and grows to fit its content.
   const startTraining = () => {
@@ -2841,8 +2847,8 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     });
     f.src = f.dataset.src;
   };
-  // Cable Tools and the cross-country fault guide are their own pages too (cable-tools/index.html,
-  // cross-country-fault/index.html). Their views are short or long, so the frame
+  // Cable Tools, Cable Tracer and the cross-country fault guide are their own pages too (cable-tools/index.html,
+  // cable-tracer/index.html, cross-country-fault/index.html). Their views are short or long, so the frame
   // follows the height of the page's content, and switching tool scrolls back to the top of the frame.
   const startTools = (frame = 'toolframe') => {
     const f = document.getElementById(frame);
@@ -2869,16 +2875,18 @@ window.lgbnetTest = { decode, cleanG, parseCSV, makeReport };
     const id = location.hash.slice(1) in tabs ? location.hash.slice(1) : 'log';
     const data = id === 'log' || id === 'lgbnet';  // both breakdown sources live under the one "Breakdown Data" tab
     for (const [k, panel] of Object.entries(tabs)) document.getElementById(panel).hidden = k !== id;
-    for (const k of ['data', 'training', 'tools', 'ccf']) document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(data ? k === 'data' : k === id));
+    for (const k of ['data', 'training', 'tools', 'tracer', 'ccf']) document.getElementById('tabbtn-' + k).setAttribute('aria-selected', String(data ? k === 'data' : k === id));
     document.getElementById('subtabs').hidden = !data;
     for (const k of ['log', 'lgbnet']) { const b = document.getElementById('subbtn-' + k); if (k === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     if (id === 'lgbnet') window.startLgbnet();
     if (id === 'training') startTraining();
     if (id === 'tools') startTools();
+    if (id === 'tracer') startTools('tracerframe');
+    else { try { document.getElementById('tracerframe').contentDocument.querySelectorAll('video').forEach(v => v.pause()); } catch (e) { /* not loaded yet */ } }
     if (id === 'ccf') startTools('ccfframe');
     else { try { document.getElementById('ccfframe').contentDocument.getElementById('vid').pause(); } catch (e) { /* not loaded yet */ } }
     document.body.classList.toggle('on-training', id === 'training');
-    document.body.classList.toggle('on-tools', id === 'tools' || id === 'ccf');
+    document.body.classList.toggle('on-tools', id === 'tools' || id === 'tracer' || id === 'ccf');
     window.dispatchEvent(new Event('resize'));
   };
   window.addEventListener('hashchange', () => { show(); window.scrollTo({ top: 0 }); });
