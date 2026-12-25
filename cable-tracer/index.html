@@ -81,7 +81,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}
 .try{border-left:5px solid #ff7a1f;margin-bottom:14px}.try button{margin-top:10px}.dots{display:inline-flex;gap:4px;margin:0 6px;vertical-align:middle}.dots i{width:12px;height:12px;border-radius:50%;outline:1px solid currentColor}.dots i.f{background:#ff7a1f}
 button:disabled{opacity:.4;cursor:default}
 </style></head><body>
-<header><div class="top"><div><h1>Cable Tracer - Live &amp; Dead Tracing</h1><p>Plan, practise and check a locate with the RD8200. Page numbers refer to the operation manual.</p></div><div id="sw2" role="group" aria-label="Cable state"><button data-c="live">Live cable</button><button data-c="dead">Dead cable</button></div></div>
+<header><div class="top"><div><h1>Cable Tracer - Live &amp; Dead Tracing</h1><p>Plan, practise and check a locate with the RD8200.</p></div><div id="sw2" role="group" aria-label="Cable state"><button data-c="live">Live cable</button><button data-c="dead">Dead cable</button></div></div>
 <nav aria-label="Views"></nav></header>
 <div id="rule" aria-live="polite"></div>
 <main>
@@ -102,7 +102,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="say" id="fsay2" aria-live="polite"></div><div class="say" id="fcard" style="margin-top:12px" aria-live="polite"></div>
 <fieldset style="margin-top:16px"><legend>Or pick by job</legend><div class="row" id="jobs"></div></fieldset>
 <fieldset style="margin-top:16px"><legend>Cable outer sheath</legend><div class="row" id="shs"><button data-h="good">Good</button><button data-h="leaky">Old or damaged</button></div></fieldset>
-<details><summary>Numbers and accuracy</summary><p id="fnum" style="margin:4px 0 8px"></p><ul style="margin-top:8px;padding-left:20px"><li><b>Which frequency goes further or strays more:</b> reliable. It follows cable physics and agrees with p. 23 of the manual.</li><li><b>How far, and how many mA:</b> a rough guide only. The yellow part shows how much it changes with soil, sheath and screen. At 33 kHz and above that is a lot.</li><li><b>Good for, not so good for, and the five-step meters:</b> a summary of p. 23, not measurements. The manual does not describe 65 kHz, so that card is an estimate between 33 kHz and 131 kHz.</li><li><b>Stray signal on a neighbour:</b> the direction is right, the percentage is not a prediction.</li><li><b>Not included:</b> joints and link boxes, cross-bonding, branches, signal bouncing back from the far end, interference, and your transmitter's real output.</li><li>It has not been checked against field readings. To calibrate it, write down the locator's current at two or three known distances on a known cable and compare.</li></ul></details></section>
+<details><summary>Numbers and accuracy</summary><p id="fnum" style="margin:4px 0 8px"></p><ul style="margin-top:8px;padding-left:20px"><li><b>Which frequency goes further or strays more:</b> reliable. It follows cable physics and the manual.</li><li><b>How far, and how many mA:</b> a rough guide only. The yellow part shows how much it changes with soil, sheath and screen. At 33 kHz and above that is a lot.</li><li><b>Good for, not so good for, and the five-step meters:</b> a summary of the manual, not measurements. The manual does not describe 65 kHz, so that card is an estimate between 33 kHz and 131 kHz.</li><li><b>Stray signal on a neighbour:</b> the direction is right, the percentage is not a prediction.</li><li><b>Not included:</b> joints and link boxes, cross-bonding, branches, signal bouncing back from the far end, interference, and your transmitter's real output.</li><li>It has not been checked against field readings. To calibrate it, write down the locator's current at two or three known distances on a known cable and compare.</li></ul></details></section>
 </div><div class="setup"><div class="stack2"><fieldset><legend>How the signal gets on</legend><div class="row" id="srcs"></div></fieldset>
 <fieldset id="atw"><legend>Where do you clamp?</legend><div class="row"><button data-at="term">Near-end termination</button><button data-at="pit">Joint pit</button></div></fieldset>
 <div><svg class="scene" id="iv" role="img" aria-label="Signal reaching your cable and the neighbour"></svg><p class="pg" id="ivc" style="margin-top:6px"></p></div>
@@ -111,7 +111,7 @@ button:disabled{opacity:.4;cursor:default}
 <label class="f" id="cw"><span>Return current on neighbour <output id="co"></output></span><input type="range" id="c" min="0" max="100" step="5"></label>
 <label class="f"><span>Neighbour distance <output id="so"></output></span><input type="range" id="s" min="0.3" max="2" step="0.05"></label><div style="margin-top:26px"><h3>Where each mark lands</h3><div id="gv" style="margin-top:8px"></div></div></div></div></div>
 <div class="half" style="margin-top:22px"><div class="say" id="lsay"></div><div class="say" id="ltruth"></div></div>
-<p class="pg" style="margin-top:14px">Technique from pp. 24–26 and 29–30. The field shape is a simplified model of long straight cables with a 0.4 m antenna spacing, which is an assumption and not a manual figure. Induction assumes both cables take up signal equally well, which real cables may not. Where to clamp and how to treat the screen earth is field practice, not from the manual. Use it for training only.</p></section>
+<p class="pg" style="margin-top:14px">Technique from the manual. The field shape is a simplified model of long straight cables with a 0.4 m antenna spacing, which is an assumption and not a manual figure. Induction assumes both cables take up signal equally well, which real cables may not. Where to clamp and how to treat the screen earth is field practice, not from the manual. Use it for training only.</p></section>
 
 <section id="v-learn"><h2>Learn cable tracing</h2><p class="lead">Go through the method first, then test yourself on real situations.</p><div class="row" id="lsw"></div><div id="lbody"></div></section>
 
@@ -125,30 +125,30 @@ button:disabled{opacity:.4;cursor:default}
 <div class="row"><button class="go" id="mark">Mark fault here</button><button id="show" aria-pressed="false">Show faults</button></div>
 <div class="row"><button id="n1">New: one fault</button><button id="n2">New: two faults</button></div><p id="fres" aria-live="polite"></p></div></div>
 <details><summary>Readings taken</summary><div class="scroll"><table><thead><tr><th>Position</th><th>Arrow</th><th>dB</th></tr></thead><tbody id="flog"></tbody></table></div></details>
-<div class="half" style="margin-top:22px"><div><h3>What this method finds</h3><p style="margin-top:6px">Faults where the cable sheath leaks to earth. It will not find a core-to-core fault: for three-phase core shorts the parts list has a separate Tx-10 isolation transformer (p. 61).</p></div><div><h3>Before the first reading</h3><p style="margin-top:6px">Remove every earth bond on the cable, and put them back afterwards. A bonded sheath gives the signal an easier path to earth, so the arrow leads you to the bond (p. 34).</p></div></div>
-<p class="pg" style="margin-top:14px">Method from pp. 34–35. The dB values come from a simplified point-leak model in uniform soil, scaled so the reference is 60 dB. Your site values will differ.</p></section>
+<div class="half" style="margin-top:22px"><div><h3>What this method finds</h3><p style="margin-top:6px">Faults where the cable sheath leaks to earth. It will not find a core-to-core fault: for three-phase core shorts the parts list has a separate Tx-10 isolation transformer.</p></div><div><h3>Before the first reading</h3><p style="margin-top:6px">Remove every earth bond on the cable, and put them back afterwards. A bonded sheath gives the signal an easier path to earth, so the arrow leads you to the bond.</p></div></div>
+<p class="pg" style="margin-top:14px">Method from the manual. The dB values come from a simplified point-leak model in uniform soil, scaled so the reference is 60 dB. Your site values will differ.</p></section>
 
 <section id="v-plan"><h2>Plan the signal</h2><p class="lead">Set the cable live or dead at the top, then describe the job.</p>
 <div class="two" style="grid-template-columns:var(--pc,330px minmax(0,1fr))" id="pgrid"><div class="stack2" id="pform"></div><div class="stack2" id="pout" aria-live="polite"></div></div>
-<p class="pg" style="margin-top:18px">The planner combines the manual's guidance on pp. 22–33 with its model tables. It is a starting point: site conditions and your safety rules and work procedure come first.</p></section>
+<p class="pg" style="margin-top:18px">The planner combines the manual's guidance with its model tables. It is a starting point: site conditions and your safety rules and work procedure come first.</p></section>
 
-<section id="v-frequencies"><h2>Choose a frequency</h2><p class="lead">Each wave below is drawn over the same one-thousandth of a second (p. 23).</p><div class="bands" id="bands"></div>
+<section id="v-frequencies"><h2>Choose a frequency</h2><p class="lead">Each wave below is drawn over the same one-thousandth of a second.</p><div class="bands" id="bands"></div>
 <div class="row" id="ffil" style="margin-bottom:12px"></div><p id="fcount" class="pg"></p>
 <div class="scroll"><table id="ft"><thead></thead><tbody></tbody></table></div>
 <h3 style="margin:26px 0 4px" id="fph"></h3><div id="pairs"></div></section>
 
-<section id="v-depth"><h2>Check a depth reading</h2><p class="lead warn">Depth is a guide only. Never use it to set mechanical digging depth (p. 29).</p>
+<section id="v-depth"><h2>Check a depth reading</h2><p class="lead warn">Depth is a guide only. Never use it to set mechanical digging depth.</p>
 <div class="three" id="calcs"></div>
-<h3 style="margin:32px 0 4px">Is this spot fit for a depth reading?</h3><p class="pg">Tick what you have confirmed on site (pp. 29–30).</p><div id="dchk"></div><p class="res" id="dres" aria-live="polite"></p></section>
+<h3 style="margin:32px 0 4px">Is this spot fit for a depth reading?</h3><p class="pg">Tick what you have confirmed on site.</p><div id="dchk"></div><p class="res" id="dres" aria-live="polite"></p></section>
 
 <section id="v-procedures"><h2>Procedures</h2><p class="lead" id="plead"></p><p class="pg" style="margin:-12px 0 16px">Ticks are kept on this device until you clear them.</p><div class="two" style="grid-template-columns:var(--pc,330px minmax(0,1fr))"><div class="plist" id="plist"></div><div id="proc"></div></div></section>
 
 <section id="v-reference"><h2>Look it up</h2><p class="lead">Error codes, symptoms, keys, menus, key figures and part numbers.</p>
 <div class="row"><input type="search" id="q" aria-label="Search the reference" placeholder="Try BT005, flashing or clamp" style="flex:1 1 260px"><select id="cat" aria-label="Category"></select></div>
-<p class="pg" id="rcount" style="margin:10px 0" aria-live="polite"></p><table id="reft"><thead><tr><th>Item</th><th>Meaning</th><th>Type</th><th>Page</th></tr></thead><tbody></tbody></table>
-<h3 style="margin:34px 0 4px">Mistakes in the manual</h3><p class="pg">Found while checking edition 90/RD8200-OM-ENG/06.</p><table><tbody id="err"></tbody></table></section>
+<p class="pg" id="rcount" style="margin:10px 0" aria-live="polite"></p><table id="reft"><thead><tr><th>Item</th><th>Meaning</th><th>Type</th></tr></thead><tbody></tbody></table>
+</section>
 </main>
-<footer>Independent summary of the RD8200 operation manual, edition 90/RD8200-OM-ENG/06 (2022). Not made or approved by Radiodetection. Read the full manual before using the equipment: only qualified, trained people should operate it.</footer>
+<footer>Independent summary of the RD8200 operation manual. Not made or approved by Radiodetection. Read the full manual before using the equipment: only qualified, trained people should operate it.</footer>
 <script src="data.js"></script><script src="model.js"></script><script src="learn.js"></script><script src="app.js"></script>
 <link rel="stylesheet" href="../assets/es-theme.css?v=1">
 </body></html>

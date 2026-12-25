@@ -112,7 +112,7 @@ function drawLocate() {
 function conText(live) {
   if (!live) return '<b>Signal goes in at the near end</b>Red on the conductor at the switchgear termination, black on an earth stake well away. The signal runs to the far-end earth and comes back through the ground and any neighbour bonded to the same earths.';
   return S.at === 'pit' ? `<b>From a joint pit, you can trace both ways</b>The clamp sits part-way along, so the signal runs through the cable on both sides of the pit.<ul><li>Clamp the insulated cable beside the joint, not the joint itself.</li><li>Several cables in the pit? Clamp only yours, and check which one it is first.</li><li>Using Current Direction, the arrow points away on one side of the pit and back on the other. Reset CD on the side you are tracing.</li><li>If the screen is broken or cross-bonded at the joint, the signal may not carry past it.</li></ul>`
-    : `<b>From the termination, you trace one way</b>The signal enters at the near end and runs to the far-end earth.<ul><li>Clamp the insulated cable below the switchgear termination, in the cable basement or trench. Keep your safe distance from the exposed live parts above.</li><li>Leave the screen earth lead outside the clamp. If it passes back through, it can cancel the signal.</li><li>The signal flows best with the screen earthed at both ends. If one end is open, expect a weaker signal (p. 46).</li></ul>`; }
+    : `<b>From the termination, you trace one way</b>The signal enters at the near end and runs to the far-end earth.<ul><li>Clamp the insulated cable below the switchgear termination, in the cable basement or trench. Keep your safe distance from the exposed live parts above.</li><li>Leave the screen earth lead outside the clamp. If it passes back through, it can cancel the signal.</li><li>The signal flows best with the screen earthed at both ends. If one end is open, expect a weaker signal.</li></ul>`; }
 // clamp or direct lead: side view along the route, not to scale
 function drawSide(b) {
   const el = $('iv'), W = el.clientWidth || 360, G = 118, H = 262, live = S.cable === 'live', pit = live && S.at === 'pit', y = G + 58, ny = G + 104, far = W - 34, sh = 'stroke="#3b2a1b" stroke-width="3" paint-order="stroke"', sky = 'stroke="#1b5a98" stroke-width="4" paint-order="stroke"';
@@ -255,7 +255,7 @@ function drawLearn(focus) { const L = S.le, n = SITS.filter((_, i) => L.done[i])
   $('lsw').innerHTML = `<button data-part="method" aria-pressed="${L.part === 'method'}">The method</button><button data-part="sits" aria-pressed="${L.part === 'sits'}">Situations (${n} of ${SITS.length} done)</button>`;
   if (L.part === 'method') { const k = L.step, l = LESSONS[k]; L.seen[k] = 1;
     $('lbody').innerHTML = `<div class="stp">${LESSONS.map((x, i) => `<button data-step="${i}" class="${L.seen[i] ? 'ok' : ''}" aria-pressed="${i === k}" aria-label="Step ${i + 1}: ${x.t}">${i + 1}</button>`).join('')}</div>
-      <div class="les">${lpic(l.p)}<div><h3 tabindex="-1">${l.t}</h3><p>${l.s}</p><ul class="gb">${l.d.map(x => `<li>${x}</li>`).join('')}</ul><p class="watch"><strong>Common mistake:</strong> ${l.x}</p><p class="pg">${l.g}</p>
+      <div class="les">${lpic(l.p)}<div><h3 tabindex="-1">${l.t}</h3><p>${l.s}</p><ul class="gb">${l.d.map(x => `<li>${x}</li>`).join('')}</ul><p class="watch"><strong>Common mistake:</strong> ${l.x}</p>
       <div class="row">${k ? `<button data-step="${k - 1}">Back</button>` : ''}${k < LESSONS.length - 1 ? `<button class="go" data-step="${k + 1}">Next step</button>` : '<button class="go" data-part="sits">Try the situations</button>'}<a class="lk" href="#${l.b[1]}" data-to="${l.b[2] || ''}" data-pr="${l.b[3] || ''}">${l.b[0]}</a></div></div></div>`;
   } else if (!SITS[L.sit]) {
     $('lbody').innerHTML = `${n === SITS.length ? '<div class="say" style="margin-bottom:16px"><b>All situations done</b>Do them again any time. Next, practise on a cable you already know, with someone experienced.</div>' : '<p style="margin:0 0 14px">Pick one. Wrong answers are fine: each one tells you why.</p>'}<div class="sits">${SITS.map((x, i) => `<button data-sit="${i}">${lpic(x.p, 0)}<span>${x.t}</span><small>${TAG[x.c]}${L.done[i] ? ' · ✓ Done' : ''}</small></button>`).join('')}</div>`;
@@ -263,7 +263,7 @@ function drawLearn(focus) { const L = S.le, n = SITS.filter((_, i) => L.done[i])
     const nx = SITS.findIndex((_, i) => i !== L.sit && !L.done[i]);
     $('lbody').innerHTML = `<div class="les">${lpic(x.p, L.q > 0 && (x.p !== 's4' && x.p !== 's8' && x.p !== 's2' || ok))}<div><p class="pg">${TAG[x.c]} · Question ${L.q + 1} of ${x.q.length}</p><h3 tabindex="-1">${x.t}</h3>${L.q ? '' : `<p>${x.i}</p>`}<p><strong>${q}</strong></p>
       <div class="pick">${a.map((o, i) => { const t = L.tried.includes(i); return `<button data-a="${i}" class="${t ? o[1] ? 'y' : 'n' : ''}" ${t || ok ? 'aria-disabled="true"' : ''}>${t ? o[1] ? '✓ ' : '✗ ' : ''}${o[0]}</button>`; }).join('')}</div>
-      <div class="fb" aria-live="polite">${f ? `<div class="say"><b>${ok ? 'Correct' : 'Not this one'}</b>${f[2]}${ok ? '' : ' Try another answer.'}</div>` : ''}${ok && last ? `<p style="margin-top:12px"><strong>Remember:</strong> ${x.r}</p><p class="pg">${x.g}</p>` : ''}</div>
+      <div class="fb" aria-live="polite">${f ? `<div class="say"><b>${ok ? 'Correct' : 'Not this one'}</b>${f[2]}${ok ? '' : ' Try another answer.'}</div>` : ''}${ok && last ? `<p style="margin-top:12px"><strong>Remember:</strong> ${x.r}</p>` : ''}</div>
       <div class="row">${ok ? last ? nx >= 0 ? `<button class="go" data-sit="${nx}">Next situation</button>` : '' : '<button class="go" data-q="1">Next question</button>' : ''}<button data-sit="-1">All situations</button></div></div></div>`; }
   if (focus) { $('lbody').querySelector('h3')?.focus({ preventScroll: true }); $('lsw').scrollIntoView({ block: 'start' }); } }
 $('v-learn').onclick = e => { const b = e.target.closest('button,a.lk'), L = S.le; if (!b) return; const d = b.dataset;
@@ -328,7 +328,7 @@ $('n1').onclick = () => fresh(1); $('n2').onclick = () => fresh(2);
 const RULE = { live: 'Live: never use the direct connection lead. Use a clamp on insulated cable, Power mode or induction.', dead: 'Dead: use direct connection, only after the cable is proved dead under your safety rules.' };
 function setCable(c) { S.cable = c; $('v-videos').dataset.c = c; for (const b of $('sw2').children) press(b, b.dataset.c === c);
   $('rule').textContent = RULE[c]; $('rule').dataset.c = c;
-  $('fnote').textContent = c === 'live' ? 'A real sheath fault survey needs the cable dead: fault-find signals go on by direct connection only (p. 34). You can still practise here.' : ''; $('fnote').hidden = c !== 'live';
+  $('fnote').textContent = c === 'live' ? 'A real sheath fault survey needs the cable dead: fault-find signals go on by direct connection only. You can still practise here.' : ''; $('fnote').hidden = c !== 'live';
   $('plead').textContent = c === 'live' ? 'For a live power cable. Switch to Dead at the top for direct connection and sheath faults.' : 'For a dead power cable. Switch to Live at the top for clamp and Power mode.';
   planForm(); planOut(); drawFreq(); drawDC(); drawProc(); drawLocate(); }
 $('sw2').onclick = e => { if (e.target.dataset.c) { setCable(e.target.dataset.c); save(); } };
@@ -346,8 +346,8 @@ function planForm() { const live = S.cable === 'live';
 function planOut() { const o = plan(S.cable, { ...S.j, goal: goal() }), tx = TX[S.j.tx];
   $('pout').innerHTML = `<div class="ans"><dl><div><dt>Connection</dt><dd>${o.method}</dd></div><div><dt>Start at</dt><dd>${o.freq}</dd></div><div><dt>Antenna mode</dt><dd>${o.ant}</dd></div></dl><p>${o.why}</p></div>` + o.warn.map(w => `<p class="warn">${w}</p>`).join('')
     + `<div><h3>Set up</h3><ul style="margin-top:6px">${o.set.map(n => `<li>${n}</li>`).join('')}</ul></div>`
-    + (o.hz ? `<div><h3>Other frequencies this connection allows</h3><p style="margin-top:6px">${tx.f.filter(f => f.l.includes('82') && f.m.includes(o.code) && f.hz !== o.hz).map(f => f.n).join(', ')}.</p><p class="pg">${tx.n} with an RD8200, pp. ${tx.pg}</p></div>` : '')
-    + `<div class="row"><button class="go" id="gopr">Open the procedure</button><span class="pg">Manual pp. ${o.pg}</span></div>`;
+    + (o.hz ? `<div><h3>Other frequencies this connection allows</h3><p style="margin-top:6px">${tx.f.filter(f => f.l.includes('82') && f.m.includes(o.code) && f.hz !== o.hz).map(f => f.n).join(', ')}.</p><p class="pg">${tx.n} with an RD8200</p></div>` : '')
+    + `<div class="row"><button class="go" id="gopr">Open the procedure</button></div>`;
   $('gopr').onclick = () => { S.proc = o.proc; drawProc(); save(); location.hash = 'procedures'; }; }
 $('pform').onchange = e => { const k = e.target.id.slice(2); S.j[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; planOut(); drawFreq(); save(); };
 
@@ -358,7 +358,7 @@ const USE = hz => hz < 1500 ? 'Long routes and crowded ground' : hz < 10000 ? 'G
 function drawFreq() { const tx = TX[S.j.tx], M = COL[S.cable], live = S.cable === 'live';
   $('ffil').innerHTML = `<label for="f-tx">Transmitter</label><select id="f-tx">${opts(txo, S.j.tx)}</select>`;
   const rows = tx.f.filter(f => f.l.includes('82') && Object.keys(M).some(m => f.m.includes(m)));
-  $('fcount').textContent = `${rows.length} frequencies for a ${S.cable} cable with an RD8200, pp. ${tx.pg}. ${live ? 'Live lead means the live plug or live cable connector.' : 'All of them work by direct connection.'}`;
+  $('fcount').textContent = `${rows.length} frequencies for a ${S.cable} cable with an RD8200. ${live ? 'Live lead means the live plug or live cable connector.' : 'All of them work by direct connection.'}`;
   $('ft').tHead.innerHTML = '<tr><th>Frequency</th>' + (live ? Object.values(M).map(m => `<th class="c">${m}</th>`).join('') : '<th>Best for</th>') + '</tr>';
   $('ft').tBodies[0].innerHTML = rows.map(f => `<tr><td><b>${f.n}</b></td>${live ? Object.keys(M).map(m => `<td class="c">${f.m.includes(m) ? '<i class="on"></i><span style="position:absolute;clip-path:inset(50%)">yes</span>' : ''}</td>`).join('') : `<td>${USE(f.hz)}</td>`}</tr>`).join('');
   const p = tx.p.filter(q => q[1].split(' ').includes('82') && !(live && q[0].includes('fault'))).map(q => q[0]);
@@ -372,7 +372,7 @@ const CALC = [
  ['Lift check', '29', 'Read depth on the ground, lift the locator 50 mm, read again.', [['a', 'On the ground (m)', 1.02], ['b', 'Lifted 50 mm (m)', 1.07]], v => { const r = R((v.b - v.a) * 1000), ok = Math.abs(r - 50) <= 10; return [ok, `Rose ${r} mm for a 50 mm lift. ${ok ? 'A good sign the reading is right.' : 'The reading is suspect. Try another point on the cable.'}`, 'Allows ±10 mm, the last digit of a reading in cm. The manual sets no tolerance.']; }],
  ['Field accuracy check', '30', 'Transmitter on a non-metal stand at least 500 mm high, in induction. Point the locator at it from about 5 m, same frequency, sonde mode.', [['a', 'Locator depth (m)', 5.2], ['b', 'Tape measure (m)', 5]], v => { const e = (v.a / v.b - 1) * 100, ok = Math.abs(e) < 10; return [ok, `${Math.abs(e).toFixed(1)}% difference. ${ok ? 'Within the 10% limit.' : 'Outside the 10% limit. Repeat away from metal and buried lines, then have it serviced.'}`]; }],
  ['True position from peak and null', '26', 'Measure both marks from the same fixed point.', [['a', 'Peak mark (m)', 3.4], ['b', 'Null mark (m)', 3.2]], v => { const g = Math.abs(v.a - v.b); return g < .03 ? [true, 'Peak and null agree within 3 cm. The mark is good.'] : [false, `Cable is near ${(v.a - (v.b - v.a) / 2).toFixed(2)} m. The field is distorted, so do not trust depth here.`, 'Half the gap, on the other side of the peak from the null.']; }]];
-$('calcs').innerHTML = CALC.map((c, i) => `<div><h3>${c[0]}</h3><p style="margin:6px 0 10px">${c[2]} <span class="pg">p. ${c[1]}</span></p><div class="row">${c[3].map(f => `<label class="f" style="flex:1 1 130px">${f[1]}<input type="number" inputmode="decimal" step="0.01" min="0" id="k${KI[i]}${f[0]}"></label>`).join('')}</div><p class="res" id="kr${i}" aria-live="polite"></p><p class="pg" id="kn${i}"></p></div>`).join('');
+$('calcs').innerHTML = CALC.map((c, i) => `<div><h3>${c[0]}</h3><p style="margin:6px 0 10px">${c[2]}</p><div class="row">${c[3].map(f => `<label class="f" style="flex:1 1 130px">${f[1]}<input type="number" inputmode="decimal" step="0.01" min="0" id="k${KI[i]}${f[0]}"></label>`).join('')}</div><p class="res" id="kr${i}" aria-live="polite"></p><p class="pg" id="kn${i}"></p></div>`).join('');
 function calc() { CALC.forEach((c, i) => { const v = {}; let bad = false; for (const f of c[3]) { v[f[0]] = parseFloat($('k' + KI[i] + f[0]).value); if (!(v[f[0]] > 0)) bad = true; }
   const r = bad ? [false, 'Enter a value above 0 in each box.'] : c[4](v); $('kr' + i).textContent = r[1]; $('kr' + i).className = 'res ' + (r[0] ? 'ok' : 'bad'); $('kn' + i).textContent = r[2] || ''; }); }
 $('calcs').oninput = e => { S.calc[e.target.id] = e.target.value; calc(); save(); };
@@ -387,9 +387,9 @@ $('dchk').onchange = e => { S.dc[e.target.id.slice(2)] = e.target.checked; dres(
 // ---------- procedures
 function drawProc() { const list = PROCS.filter(q => q.m.includes(S.cable === 'live' ? 'L' : 'D')), p = list.find(q => q.id === S.proc) || list[0], t = S.ticks[p.id] || {}, n = p.s.filter((_, i) => t[i]).length;
   S.proc = p.id; $('plist').innerHTML = list.map(q => `<button data-p="${q.id}" aria-pressed="${q === p}">${q.t}</button>`).join('');
-  $('proc').innerHTML = `<h3 style="font-size:26px">${p.t}</h3><p class="pg" style="margin:4px 0 12px"><span id="pn">${n}</span> of ${p.s.length} done. Manual pp. ${p.p}</p>` + p.w.map(w => `<p class="warn" style="margin-bottom:8px">${w}</p>`).join('') + p.s.map((s, i) => `<label class="chk"><input type="checkbox" id="t${i}"${t[i] ? ' checked' : ''}><span>${i + 1}. ${s}</span></label>`).join('') + `<div class="row" style="margin-top:14px"><button id="clr">Clear ticks</button><button id="cpy">Copy steps</button><span id="cm" class="pg" aria-live="polite"></span></div>`;
+  $('proc').innerHTML = `<h3 style="font-size:26px">${p.t}</h3><p class="pg" style="margin:4px 0 12px"><span id="pn">${n}</span> of ${p.s.length} done.</p>` + p.w.map(w => `<p class="warn" style="margin-bottom:8px">${w}</p>`).join('') + p.s.map((s, i) => `<label class="chk"><input type="checkbox" id="t${i}"${t[i] ? ' checked' : ''}><span>${i + 1}. ${s}</span></label>`).join('') + `<div class="row" style="margin-top:14px"><button id="clr">Clear ticks</button><button id="cpy">Copy steps</button><span id="cm" class="pg" aria-live="polite"></span></div>`;
   $('clr').onclick = () => { delete S.ticks[p.id]; drawProc(); save(); };
-  $('cpy').onclick = async () => { try { await navigator.clipboard.writeText([p.t, ...p.w.map(w => 'WARNING: ' + w), ...p.s.map((s, i) => `${i + 1}. ${s}`), `(RD8200 manual pp. ${p.p})`].join('\n')); $('cm').textContent = 'Copied'; } catch { $('cm').textContent = 'Copy was blocked. Select the text instead.'; } }; }
+  $('cpy').onclick = async () => { try { await navigator.clipboard.writeText([p.t, ...p.w.map(w => 'WARNING: ' + w), ...p.s.map((s, i) => `${i + 1}. ${s}`)].join('\n')); $('cm').textContent = 'Copied'; } catch { $('cm').textContent = 'Copy was blocked. Select the text instead.'; } }; }
 $('plist').onclick = e => { if (e.target.dataset.p) { S.proc = e.target.dataset.p; drawProc(); save(); } };
 $('proc').onchange = e => { const t = S.ticks[S.proc] ||= {}; t[e.target.id.slice(1)] = e.target.checked; $('pn').textContent = Object.values(t).filter(Boolean).length; save(); };
 
@@ -399,9 +399,9 @@ $('cat').innerHTML = '<option value="">All types</option>' + [...new Set(ALL.map
 function drawRef() { const w = S.q.toLowerCase().split(/\s+/).filter(Boolean), r = ALL.filter(x => (!S.cat || x[0] === S.cat) && w.every(k => x.join(' ').toLowerCase().includes(k)));
   const cut = !w.length && !S.cat ? r.filter(x => x[0] === 'Error code' || x[0] === 'Symptom') : r;
   $('rcount').textContent = cut.length === r.length ? `${r.length} ${r.length === 1 ? 'entry' : 'entries'}` : `Showing ${cut.length} codes and symptoms. Search or pick a type to reach all ${r.length} entries.`;
-  $('reft').tBodies[0].innerHTML = cut.map(x => `<tr><td><b>${x[1]}</b></td><td>${x[2]}</td><td class="pg">${x[0]}</td><td class="pg">p. ${x[3]}</td></tr>`).join('') || '<tr><td colspan="4">Nothing matches. Try fewer words or all types.</td></tr>'; }
+  $('reft').tBodies[0].innerHTML = cut.map(x => `<tr><td><b>${x[1]}</b></td><td>${x[2]}</td><td class="pg">${x[0]}</td></tr>`).join('') || '<tr><td colspan="3">Nothing matches. Try fewer words or all types.</td></tr>'; }
 $('q').oninput = e => { S.q = e.target.value; drawRef(); save(); }; $('cat').onchange = e => { S.cat = e.target.value; drawRef(); save(); };
-$('err').innerHTML = ERRATA.map(e => `<tr><td><b>${e[0]}</b><br>${e[1]} <b class="ok">${e[2]}</b></td></tr>`).join('');
+if ($('err')) $('err').innerHTML = ERRATA.map(e => `<tr><td><b>${e[0]}</b><br>${e[1]} <b class="ok">${e[2]}</b></td></tr>`).join('');
 
 // ---------- start
 const mq = matchMedia('(max-width:860px)'), fit = () => document.body.style.setProperty('--pc', mq.matches ? 'minmax(0,1fr)' : '330px minmax(0,1fr)'); mq.onchange = fit;
