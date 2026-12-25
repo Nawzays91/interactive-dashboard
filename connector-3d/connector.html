@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Screened Plug-On Connector 11kV XLPE 150mm² – 3D model</title>
+<title>Screened Plug-On Connector 11kV XLPE – 3D model</title>
 <style>
   :root {
     --bg: #eef1f4; --panel: #ffffff; --ink: #1d2430; --muted: #5d6878; --line: #dde2e8;
@@ -153,8 +153,8 @@
     <option value="gis">Plug-In Termination 33kV 1C</option>
   </select>
   <div style="min-width:0" class="ttl">
-    <h1>Screened plug-on (separable) connector · 11 kV 3-core XLPE 150 mm²</h1>
-    <div class="sub">TenSeng TCJB12.630 (3 core) · interface type “C” · 12/24 kV · from the installation manual SSC x 3XLPE x 11 x T.S 150-00</div>
+    <h1>Screened plug-on (separable) connector · 11 kV 3-core XLPE</h1>
+    <div class="sub">Generic T-connector on a switchgear bushing · general installation sequence · always follow the kit manufacturer’s instructions</div>
   </div>
   <div class="grow"></div>
   <button class="btn" id="btnDetach" title="Take off the next part (press again to go further)">⇤<span class="bt"> Detach</span></button>
@@ -168,7 +168,7 @@
 <button class="edgetab" id="edgeR" title="Hide the info panel">›</button>
 <aside id="left">
   <div class="sec">
-    <h2>Installation steps (manual)</h2>
+    <h2>Installation steps</h2>
     <ul class="steps" id="steps"></ul>
   </div>
   <div class="sec">
@@ -178,7 +178,7 @@
       <button class="btn" id="tgSection" title="Cut each connector in half to see inside">✂ Cut-away</button>
       <button class="btn" id="tgXray" title="Make the rubber housings see-through">◌ X-ray</button>
       <button class="btn on" id="tgLabels">Labels</button>
-      <button class="btn on" id="tgDims">Dimensions</button>
+      <button class="btn" id="tgDims" hidden>Dimensions</button>
     </div>
     <div class="row">
       <button class="btn" id="tgSingle" title="Show only the middle phase">One phase</button>
@@ -219,22 +219,17 @@
 <aside id="right">
   <div class="sec info" id="info"></div>
   <div class="sec">
-    <h2>Key figures from the manual</h2>
-    <div class="kv">
-      <span>Bushing centre-line to core end mark</span><b>150 mm</b>
-      <span>PVC mark to core end</span><b>220 mm</b>
-      <span>Copper tape left beyond mark</span><b>15 mm</b>
-      <span>B – screen cut-back (150 mm²)</span><b>190 mm</b>
-      <span>Semicon tape (3 layers)</span><b>30 mm</b>
-      <span>D – tape to core end (150 mm²)</span><b>205 mm</b>
-      <span>Z – adapter top to lug top</span><b>120 mm</b>
-      <span>Threaded bolt into bushing</span><b>35 Nm</b>
-      <span>Nut (19 mm spanner)</span><b>30 Nm</b>
-      <span>Threaded bolt</span><b>M12 × 73</b>
-    </div>
+    <h2>Good practice</h2>
+    <ul class="note" style="margin:0;padding-left:18px">
+      <li>Check the kit suits the cable type, size and voltage before starting.</li>
+      <li>Take cut-back lengths and torques from the kit’s own instructions.</li>
+      <li>Keep the insulation clean, dry and free of scratches.</li>
+      <li>Make the screen cut square and smooth; never nick the insulation.</li>
+      <li>Use the correct tools; tighten to the specified torque.</li>
+    </ul>
   </div>
   <div class="sec note">
-    Shapes are drawn to the manual’s dimensions where it gives them (150, 220, 190, 15, 30, 205, Z = 120 mm, M12 × 73) and are approximate elsewhere. For learning only: always follow the printed manual and your safety rules when working on real equipment.
+    General learning model only: shapes and proportions are approximate, and kits differ. Cut-back lengths and tightening torques are not shown because they depend on the kit and cable size. Always follow the kit manufacturer’s instructions and your safety rules when working on real cables.
   </div>
 </aside>
 
@@ -264,136 +259,136 @@ const BAR_X = 34, BAR_Y = -1190;
 
 /* ---------------------------------------------------------------- parts */
 const PARTS = {
-  tbody: { name: 'Tee-body (T-connector)', bom: 1, code: 'TCJB12/20.630-150', qty: '3', group: 'kit', color: '#2b2e32',
+  tbody: { name: 'Tee-body (T-connector)', bom: 1, qty: '3', group: 'kit', color: '#2b2e32',
     mat: 'EPDM rubber, three layers: semiconductive outer screen, insulation, conductive inner insert',
-    desc: 'The housing that makes the connection touch-safe. Its black outer layer is semiconductive and earthed, so the electric field stays inside. The middle layer insulates. The conductive insert round the lug and bolt (a Faraday cage) stops discharges in the air gaps there. The left cone fits the type “C” bushing, the vertical leg takes the cable with its stress cone adapter, and the rear cone takes the insulating plug.',
-    tip: 'Clean, grease, then push it on until Z = 120 mm (adapter top to lug top). Then push it onto the bushing.', page: 'p.12–14' },
-  adapter: { name: 'Stress cone adapter', bom: 2, code: 'TCJB 12/20.630SC-150', qty: '3', group: 'kit', color: '#d8dcdf',
+    desc: 'The housing that makes the connection touch-safe. Its black outer layer is semiconductive and earthed, so the electric field stays inside. The middle layer insulates. The conductive insert round the lug and bolt (a Faraday cage) stops discharges in the air gaps there. The left cone fits the switchgear bushing, the vertical leg takes the cable with its stress cone adapter, and the rear cone takes the insulating plug.',
+    tip: 'Clean, grease, then push it onto the cable to the position given in the kit instructions. Then push it onto the bushing.' },
+  adapter: { name: 'Stress cone adapter', bom: 2, qty: '3', group: 'kit', color: '#d8dcdf',
     mat: 'Silicone rubber with a moulded semiconductive deflector',
     desc: 'Fits the cable insulation diameter to the T-body’s bore and controls the electric field where the cable’s insulation screen ends. Without it the field would concentrate at the screen edge and break down the insulation. The dark deflector carries on from the cable screen and opens out like a trumpet, so the field spreads gently. Use cut-away view to see it.',
-    tip: 'Push it on in one continuous movement until the inner collar stops on the 30 mm semiconductive tape.', page: 'p.10–11' },
-  lug: { name: 'Mechanical lug (shear-bolt)', bom: 3, code: '', qty: '3', group: 'kit', color: '#c5c9ce',
+    tip: 'Push it on in one continuous movement until the inner collar stops on the semiconductive tape.' },
+  lug: { name: 'Mechanical lug (shear-bolt)', bom: 3, qty: '3', group: 'kit', color: '#c5c9ce',
     mat: 'Tin-plated aluminium alloy, shear-head bolts',
-    desc: 'Joins the conductor to the bushing. The shear bolts clamp the strands and break off at the right torque, so no crimping tool is needed. The flat palm with its 13 mm hole sits on the bushing contact and the M12 bolt passes through it.',
-    tip: 'Line the palm up with the bushing before tightening. Follow the lug’s own instructions.', page: 'p.12' },
-  plug: { name: 'Insulating plug', bom: 4, code: '', qty: '3', group: 'kit', color: '#6b3a20',
+    desc: 'Joins the conductor to the bushing. The shear bolts clamp the strands and break off at the right torque, so no crimping tool is needed. The flat palm sits on the bushing contact and the threaded bolt passes through it.',
+    tip: 'Line the palm up with the bushing before tightening. Follow the lug’s own instructions.' },
+  plug: { name: 'Insulating plug', bom: 4, qty: '3', group: 'kit', color: '#6b3a20',
     mat: 'Epoxy resin with a threaded metal insert',
     desc: 'Closes the rear cone of the T-body. Its metal insert screws onto the end of the stud, so it also holds the connection together. Turn it with the hexagon socket tool. Other parts can go in this rear interface, such as a test plug or a surge arrester.',
-    tip: 'Clean, grease, push in (a cable tie helps) and tighten with the hex socket. Take the tie out when torque builds.', page: 'p.14' },
-  cap: { name: 'Covering cap', bom: 5, code: '', qty: '3', group: 'kit', color: '#2a2c2f',
+    tip: 'Clean, grease, push in (a cable tie helps) and tighten with the hex socket. Take the tie out when torque builds.' },
+  cap: { name: 'Covering cap', bom: 5, qty: '3', group: 'kit', color: '#2a2c2f',
     mat: 'Conductive rubber',
     desc: 'Covers the back of the insulating plug. It carries on the earthed screen over the rear interface and keeps dirt and moisture out.',
-    tip: 'Place it last, over the insulating plug.', page: 'p.15' },
-  bolt: { name: 'Threaded bolt M12 × 73 mm', bom: 6, code: 'M12 × 73', qty: '3', group: 'kit', color: '#a3a9b0',
+    tip: 'Place it last, over the insulating plug.' },
+  bolt: { name: 'Threaded bolt', bom: 6, qty: '3', group: 'kit', color: '#a3a9b0',
     mat: 'Steel stud',
     desc: 'Screws into the bushing contact. The lug palm sits on it, then the washer and nut hold the lug against the bushing. The insulating plug screws onto its free end.',
-    tip: 'Screw it into the bushing: 35 Nm.', page: 'p.13' },
-  washer: { name: 'Spring washer', bom: 7, code: '', qty: '3', group: 'kit', color: '#b9bec4', mat: 'Spring steel',
-    desc: 'Keeps the contact pressure on the lug palm as the joint heats and cools.', tip: 'Fit it before the nut.', page: 'p.14' },
-  nut: { name: 'Nut', bom: 8, code: 'M12, 19 mm A/F', qty: '3', group: 'kit', color: '#a3a9b0', mat: 'Steel',
-    desc: 'Clamps the lug palm onto the bushing contact through the spring washer.', tip: 'Tighten to 30 Nm with a 19 mm spanner.', page: 'p.14' },
-  semitape: { name: 'Semiconductive tape', bom: 11, code: 'KC92.19 × 200 mm', qty: '5 rolls', group: 'kit', color: '#161617', mat: 'Self-amalgamating semiconductive rubber tape',
-    desc: 'Three layers over 30 mm, from the copper tape screen onto the silicone tube. It joins the screen to the stress cone adapter and acts as the stop for the adapter.',
-    tip: 'Wrap 3 layers over 30 mm. D = 205 mm from the tape to the core end.', page: 'p.10–12' },
-  siltube: { name: 'Silicone protection tube', bom: 15, code: 'KC92.18-55-400', qty: '3', group: 'kit', color: '#8e9399', mat: 'Cold-shrink silicone rubber',
+    tip: 'Screw it into the bushing and tighten to the specified torque.' },
+  washer: { name: 'Spring washer', bom: 7, qty: '3', group: 'kit', color: '#b9bec4', mat: 'Spring steel',
+    desc: 'Keeps the contact pressure on the lug palm as the joint heats and cools.', tip: 'Fit it before the nut.' },
+  nut: { name: 'Nut', bom: 8, qty: '3', group: 'kit', color: '#a3a9b0', mat: 'Steel',
+    desc: 'Clamps the lug palm onto the bushing contact through the spring washer.', tip: 'Tighten to the specified torque with the correct spanner.' },
+  semitape: { name: 'Semiconductive tape', bom: 11, group: 'kit', color: '#161617', mat: 'Self-amalgamating semiconductive rubber tape',
+    desc: 'Wrapped from the copper tape screen onto the silicone tube. It joins the screen to the stress cone adapter and acts as the stop for the adapter.',
+    tip: 'Wrap the number of layers given in the kit instructions.' },
+  siltube: { name: 'Silicone protection tube', bom: 15, qty: '3', group: 'kit', color: '#8e9399', mat: 'Cold-shrink silicone rubber',
     desc: 'Cold-shrinks over each core from the breakout finger upwards. It protects the copper tape screen and keeps moisture out.',
-    tip: 'Push it on until it reaches the breakout. Pull the cord anticlockwise to shrink it.', page: 'p.8' },
-  breakout: { name: 'Cable breakout (3-finger)', bom: 16, code: 'CSB3-2*100/45*37/16', qty: '1', group: 'kit', color: '#26282b', mat: 'Cold-shrink rubber',
+    tip: 'Push it on until it reaches the breakout. Pull the cord anticlockwise to shrink it.' },
+  breakout: { name: 'Cable breakout (3-finger)', bom: 16, qty: '1', group: 'kit', color: '#26282b', mat: 'Cold-shrink rubber',
     desc: 'Seals the crotch where the three cores leave the outer sheath. The earthing braids pass out under it, over the mastic.',
-    tip: 'Slide it down to the crotch. Pull the top cords first (anticlockwise), then the bottom cord.', page: 'p.7' },
-  braid: { name: 'Earthing braid', bom: 17, code: 'EB25 × 1 m', qty: '3', group: 'kit', color: '#bfc4c9', mat: 'Tinned copper braid, 25 mm²',
+    tip: 'Slide it down to the crotch. Pull the top cords first (anticlockwise), then the bottom cord.' },
+  braid: { name: 'Earthing braid', bom: 17, qty: '3', group: 'kit', color: '#bfc4c9', mat: 'Tinned copper braid',
     desc: 'Connects each core’s copper tape screen to the earth bar. Fault and charging currents in the screen flow to earth through it.',
-    tip: 'Place it on the copper tape about 100 mm from the sheath end. Fix it with the constant force spring.', page: 'p.5–6' },
-  cfspring: { name: 'Constant force spring', bom: 18, code: 'CFS ID 20', qty: '3', group: 'kit', color: '#d4d8dc', mat: 'Stainless spring steel',
+    tip: 'Place it on the copper tape screen near the sheath end. Fix it with the constant force spring.' },
+  cfspring: { name: 'Constant force spring', bom: 18, qty: '3', group: 'kit', color: '#d4d8dc', mat: 'Stainless spring steel',
     desc: 'Clamps the earthing braid onto the copper tape screen and keeps the pressure on as the cable heats and cools.',
-    tip: 'Wrap twice over the braid, fold the braid back, wrap the rest and tighten with a twist.', page: 'p.5–6' },
-  mastic: { name: 'Filler mastic', bom: 19, code: 'KC78.25 × 350', qty: '5', group: 'kit', color: '#5d4a3c', mat: 'Water-tight sealing mastic',
+    tip: 'Wrap twice over the braid, fold the braid back, wrap the rest and tighten with a twist.' },
+  mastic: { name: 'Filler mastic', bom: 19, group: 'kit', color: '#5d4a3c', mat: 'Water-tight sealing mastic',
     desc: 'Seals the sheath end and the braid exit under the breakout so water cannot run along the cable.',
-    tip: '1 layer over 30 mm first, then 4 layers after the braids are fitted.', page: 'p.5, 7' },
-  pvctape: { name: 'White PVC tape', bom: 20, code: '', qty: '2 rolls', group: 'kit', color: '#f4f4f2', mat: 'PVC tape',
+    tip: 'A first layer on the sheath, then more layers after the braids are fitted.' },
+  pvctape: { name: 'White PVC tape', bom: 20, group: 'kit', color: '#f4f4f2', mat: 'PVC tape',
     desc: 'Covers the mastic, marks the cut position on each core and protects the conductor end while the adapter is pushed on.',
-    tip: 'Mark 220 mm from the core end. 2 layers on the conductor end; remove them after the adapter is on.', page: 'p.7, 9–11' },
-  conductor: { name: 'Conductor 150 mm²', group: 'cable', color: '#c8773a', mat: 'Stranded copper or aluminium',
-    desc: 'Carries the load current. The insulation is stripped back far enough for the lug barrel (dimension C).', page: 'p.10' },
+    tip: 'Mark the cut position on each core. Tape the conductor end; remove it after the adapter is on.' },
+  conductor: { name: 'Conductor', group: 'cable', color: '#c8773a', mat: 'Stranded copper or aluminium',
+    desc: 'Carries the load current. The insulation is stripped back far enough for the lug barrel.' },
   insulation: { name: 'XLPE insulation', group: 'cable', color: '#f0ede2', mat: 'Cross-linked polyethylene',
-    desc: 'The main insulation of each core. Keep it clean and free of scratches; grease it before the adapter goes on.', page: 'p.10–11' },
+    desc: 'The main insulation of each core. Keep it clean and free of scratches; grease it before the adapter goes on.' },
   insscreen: { name: 'Insulation screen (semicon)', group: 'cable', color: '#1b1b1c', mat: 'Semiconductive polymer layer',
-    desc: 'A thin conductive layer over the insulation. It is cut back by B = 190 mm. The field would concentrate at its edge, which is why the stress cone adapter is needed.', page: 'p.9' },
+    desc: 'A thin conductive layer over the insulation. It is cut back to expose the insulation. The field would concentrate at its edge, which is why the stress cone adapter is needed.' },
   coppertape: { name: 'Copper tape screen', group: 'cable', color: '#d48a50', mat: 'Helically lapped copper tape',
-    desc: 'The earthed metallic screen of each core. 15 mm is left beyond the PVC mark. It is earthed through the braid.', page: 'p.6, 9' },
+    desc: 'The earthed metallic screen of each core. A short length is left beyond the PVC mark. It is earthed through the braid.' },
   sheath: { name: 'Outer sheath & fillers', group: 'cable', color: '#1d1e20', mat: 'PVC/PE sheath with fillers',
-    desc: 'Protects the three cores. It is removed to the length set by the final position of the bushings (X or A).', page: 'p.4–5' },
-  bushing: { name: 'Bushing, interface type “C”', group: 'site', color: '#6b3a20', mat: 'Epoxy with a threaded copper contact insert',
-    desc: 'Part of the switchgear, not the kit. Its cone matches the T-body. The stud screws into its contact insert.', page: 'p.4, 13' },
-  panel: { name: 'Switchgear cable compartment', group: 'site', color: '#c3c8cd', mat: 'Steel', desc: 'The panel that carries the three bushings. Bushings can be in line or staggered (p.4).', page: 'p.4' },
-  earthbar: { name: 'Earth bar', group: 'site', color: '#c77a43', mat: 'Copper bar', desc: 'The main earthing connection. The earthing braids and the T-body earth leads end here.', page: 'p.15' },
+    desc: 'Protects the three cores. It is removed to the length set by the final position of the bushings.' },
+  bushing: { name: 'Switchgear bushing', group: 'site', color: '#6b3a20', mat: 'Epoxy with a threaded copper contact insert',
+    desc: 'Part of the switchgear, not the kit. Its cone matches the T-body. The stud screws into its contact insert.' },
+  panel: { name: 'Switchgear cable compartment', group: 'site', color: '#c3c8cd', mat: 'Steel', desc: 'The panel that carries the three bushings. Bushings can be in line or staggered.' },
+  earthbar: { name: 'Earth bar', group: 'site', color: '#c77a43', mat: 'Copper bar', desc: 'The main earthing connection. The earthing braids and the T-body earth leads end here.' },
   earthlead: { name: 'T-body earth lead', group: 'kit', color: '#33373b', mat: 'Earth wire with ring lug (part of the T-body)',
-    desc: 'Connects the T-body’s semiconductive outer screen to earth, so the outside of the connector stays at earth potential.', tip: 'Connect it to the main earthing connection last.', page: 'p.15' },
+    desc: 'Connects the T-body’s semiconductive outer screen to earth, so the outside of the connector stays at earth potential.', tip: 'Connect it to the main earthing connection last.' },
   offcut: { name: 'Removed during preparation', group: 'off', color: '#e0a070', mat: '—',
-    desc: 'Cable that is cut off or stripped away: the extra core length, then the copper tape and insulation screen (B = 190 mm), then the insulation over the lug barrel (C).', page: 'p.9–10' },
+    desc: 'Cable that is cut off or stripped away: the extra core length, then the copper tape and insulation screen, then the insulation over the lug barrel.' },
 };
 const CONSUMABLES = [
-  { bom: 9, name: 'Cleaning tissue (CT149)', qty: '5', use: 'Steps 8, 12, 14' },
-  { bom: 10, name: 'Silicone grease', qty: '5', use: 'Steps 8, 11–14' },
-  { bom: 12, name: 'Plastic gloves (PA 21)', qty: '4', use: 'Throughout' },
+  { bom: 9, name: 'Cleaning tissue', qty: '', use: 'Steps 8, 12, 14' },
+  { bom: 10, name: 'Silicone grease', qty: '', use: 'Steps 8, 11–14' },
+  { bom: 12, name: 'Plastic gloves', qty: '', use: 'Throughout' },
   { bom: 13, name: 'Hexagon socket tool', qty: '1', use: 'Step 14' },
-  { bom: 14, name: 'Grinding paper (GR.T 240 × 50 × 500)', qty: '1', use: 'Step 7' },
+  { bom: 14, name: 'Abrasive paper', qty: '1', use: 'Step 7' },
   { bom: 21, name: 'Cable tie', qty: '1', use: 'Step 14' },
-  { bom: 22, name: 'Installation manual', qty: '1', use: '—' },
+  { bom: 22, name: 'Installation instructions', qty: '1', use: '—' },
 ];
 
 /* ---------------------------------------------------------------- steps */
 const STEPS = [
-  { t: 'Finished termination', pg: 'p.1, 15', cam: 'overview', text: [
-    'Three screened separable T-connectors (interface type “C”) on a 12/24 kV 3-core XLPE 150 mm² cable.',
-    'Press Next to build it as the manual does, or use Detach / Attach to see how it plugs on and off the bushing.',
+  { t: 'Finished termination', cam: 'overview', text: [
+    'Three screened separable T-connectors on an 11 kV 3-core XLPE cable.',
+    'Press Next to build it step by step, or use Detach / Attach to see how it plugs on and off the bushing.',
     'Turn on Cut-away to see inside, or drag Explode to pull the parts apart.'] },
-  { t: 'Prepare the cable', pg: 'p.4–5', cam: 'overview', text: [
+  { t: 'Prepare the cable', cam: 'overview', text: [
     'Set out the cable under the bushings. Bushings may be in line or staggered.',
-    'Remove the outer sheath. The length of each core (X or A) follows from its final position at the bushing.'] },
-  { t: 'Mastic, earthing braid & spring', pg: 'p.5–6', cam: 'breakout', text: [
-    'Wrap 1 layer of filler mastic, 30 mm wide, on the outer sheath.',
-    'Lay an earthing braid on each copper tape screen about 100 mm from the sheath end. Wrap the constant force spring twice over it, fold the braid back, wrap the rest and tighten with a twist.'] },
-  { t: 'Mastic, PVC tape & cable breakout', pg: 'p.7', cam: 'breakout', text: [
-    'Wrap 4 layers of filler mastic, then 1 roll of white PVC tape over it.',
+    'Remove the outer sheath. The length of each core follows from its final position at the bushing.'] },
+  { t: 'Mastic, earthing braid & spring', cam: 'breakout', text: [
+    'Wrap a layer of filler mastic on the outer sheath.',
+    'Lay an earthing braid on each copper tape screen near the sheath end. Wrap the constant force spring twice over it, fold the braid back, wrap the rest and tighten with a twist.'] },
+  { t: 'Mastic, PVC tape & cable breakout', cam: 'breakout', text: [
+    'Wrap more filler mastic, then white PVC tape over it.',
     'Slide the cable breakout over the three cores down to the crotch.',
     'Pull the cords at the top first (anticlockwise), then the cord at the bottom, to shrink it.'] },
-  { t: 'Silicone protection tubes', pg: 'p.8', cam: 'overview', text: [
+  { t: 'Silicone protection tubes', cam: 'overview', text: [
     'Slide a silicone protection tube over each core until it reaches the breakout finger.',
     'Check that the spiral core is straight inside the tube, then pull the cord anticlockwise to shrink it.'] },
-  { t: 'Mark and cut the core to length', pg: 'p.9', cam: 'core', dims: ['d220'], text: [
-    'Mark each core with white PVC tape 220 mm from the core end.',
-    'Cut off the extra length (150 mm past the bushing centre-line).'] },
-  { t: 'Remove copper tape and insulation screen', pg: 'p.9', cam: 'core', dims: ['dB', 'd15'], text: [
-    'Leave 15 mm of copper tape beyond the mark.',
-    'Strip the insulation screen so that B = 190 mm of insulation shows (150 mm²). Use the proper tools.'] },
-  { t: 'Remove insulation for the lug', pg: 'p.10', cam: 'core', dims: ['dC'], text: [
-    'Strip the insulation to the depth of the lug barrel (C, from the lug’s instructions).',
-    'For cables of 240 mm² or more, chamfer the insulation edge 45° × 5 mm (grinding paper).'] },
-  { t: 'Semicon tape, clean, protect, grease', pg: 'p.10–11', cam: 'core', dims: ['d30', 'dD'], text: [
-    'Wrap 3 layers of semiconductive tape over 30 mm, starting on the copper tape screen and ending on the silicone tube.',
+  { t: 'Mark and cut the core to length', cam: 'core', text: [
+    'Mark each core with white PVC tape at the cut position given in the kit instructions.',
+    'Cut off the extra length.'] },
+  { t: 'Remove copper tape and insulation screen', cam: 'core', text: [
+    'Leave a short length of copper tape beyond the mark.',
+    'Strip the insulation screen back to the length given in the kit instructions. Use the proper tools and do not score the insulation.'] },
+  { t: 'Remove insulation for the lug', cam: 'core', text: [
+    'Strip the insulation to the depth of the lug barrel (from the lug’s instructions).',
+    'On larger cables, chamfer the insulation edge with abrasive paper if the instructions ask for it.'] },
+  { t: 'Semicon tape, clean, protect, grease', cam: 'core', text: [
+    'Wrap semiconductive tape, starting on the copper tape screen and ending on the silicone tube.',
     'Clean the insulation and the screen with cleaning tissue. Wrap 2 layers of white PVC tape on the conductor end.',
     'Apply silicone grease evenly.'] },
-  { t: 'Push on the stress cone adapter', pg: 'p.11', cam: 'core', text: [
-    'Push the adapter on in one continuous movement until its inner collar stops at the 30 mm mark on the semiconductive tape.',
+  { t: 'Push on the stress cone adapter', cam: 'core', text: [
+    'Push the adapter on in one continuous movement until its inner collar stops at the semiconductive tape.',
     'Then take the white PVC tape off the conductor.'] },
-  { t: 'Fit the mechanical lug', pg: 'p.12', cam: 'core', text: [
+  { t: 'Fit the mechanical lug', cam: 'core', text: [
     'Line the lug up with the bushing, then fit it on the conductor.',
     'Tighten the shear bolts as the lug’s instructions say, until the heads break off.'] },
-  { t: 'Push on the T-body', pg: 'p.12–13', cam: 'head', text: [
+  { t: 'Push on the T-body', cam: 'head', text: [
     'Use semiconductive tape as a stop for the stress cone and apply silicone grease evenly.',
-    'Push the T-body onto the cable to the position shown. Check Z = 120 mm.'] },
-  { t: 'Threaded bolt into the bushing', pg: 'p.13', cam: 'head', text: [
-    'Screw the M12 × 73 mm threaded bolt into the bushing: 35 Nm.',
+    'Push the T-body onto the cable to the position shown and check it against the kit instructions.'] },
+  { t: 'Threaded bolt into the bushing', cam: 'head', text: [
+    'Screw the threaded bolt into the bushing and tighten to the specified torque.',
     'Clean the bushing and the inside of the T-body, then apply assembly grease to both.'] },
-  { t: 'Connect to the bushing, washer & nut', pg: 'p.14', cam: 'head', text: [
+  { t: 'Connect to the bushing, washer & nut', cam: 'head', text: [
     'Push the T-body onto the bushing.',
-    'Fit the spring washer and nut and tighten to 30 Nm (19 mm spanner).'] },
-  { t: 'Insulating plug', pg: 'p.14', cam: 'head', text: [
+    'Fit the spring washer and nut and tighten to the specified torque.'] },
+  { t: 'Insulating plug', cam: 'head', text: [
     'Clean the insulating plug and the inside of the T-body, then apply assembly grease.',
     'Push the plug in (a clean cable tie helps) and screw it onto the stud with the hexagon socket tool.',
     'Take the cable tie out once the torque starts to build.'] },
-  { t: 'Covering cap & earth connection', pg: 'p.15', cam: 'overview', text: [
+  { t: 'Covering cap & earth connection', cam: 'overview', text: [
     'Place the covering cap on the insulating plug.',
     'Connect the T-body earth lead to the main earthing connection. The termination is finished.'] },
 ];
@@ -733,12 +728,12 @@ PHASES.forEach((ph, i) => {
 
 /* ---------------------------------------------------------------- dimensions (middle phase) */
 const DIMS = {
-  d220: { a: -260, b: -40, x: XC + 42, txt: '220 mm' },
-  dB: { a: -230, b: -40, x: XC + 34, txt: 'B = 190 mm' },
-  d15: { a: -260, b: -245, x: XC - 34, txt: '15 mm' },
-  dC: { a: -98, b: -40, x: XC - 30, txt: 'C (lug barrel)' },
-  d30: { a: -275, b: -245, x: XC - 36, txt: '30 mm' },
-  dD: { a: -245, b: -40, x: XC + 36, txt: 'D = 205 mm' },
+  d220: { a: -260, b: -40, x: XC + 42, txt: '' },
+  dB: { a: -230, b: -40, x: XC + 34, txt: '' },
+  d15: { a: -260, b: -245, x: XC - 34, txt: '' },
+  dC: { a: -98, b: -40, x: XC - 30, txt: '' },
+  d30: { a: -275, b: -245, x: XC - 36, txt: '' },
+  dD: { a: -245, b: -40, x: XC + 36, txt: '' },
 };
 const dimMat = new THREE.LineBasicMaterial({ color: 0xd97706, depthTest: false, transparent: true });
 const labelsEl = document.getElementById('labels');
@@ -753,7 +748,7 @@ Object.entries(DIMS).forEach(([k, d]) => {
 });
 
 /* ---------------------------------------------------------------- state & animation */
-const ui = { step: 0, dstage: 0, section: false, xray: false, labels: true, dims: true, single: false, panel: true, autoCam: true,
+const ui = { step: 0, dstage: 0, section: false, xray: false, labels: true, dims: false, single: false, panel: true, autoCam: true,
   hidden: new Set(), isolate: null, selected: null, hl: null };
 const stepOf = s => (s === 0 ? LAST : s);
 const installed = (pc, s) => { const k = stepOf(s); return pc.inAt <= k && k < pc.outAt; };
@@ -777,14 +772,14 @@ function runTweens() {
 const DUR = 1.1;
 // disassembly stages, in order (Detach goes one stage further, Attach one stage back)
 const DSTAGES = [
-  { t: 'Attached to the bushing', pg: 'p.13–15', text: ['Everything fitted. Press Detach to take the connector apart one part at a time.'] },
-  { t: 'Covering cap off', pg: 'reverse of p.15', text: ['Pull the covering cap off the back of the T-body.'] },
-  { t: 'Insulating plug off', pg: 'reverse of p.14', text: ['Unscrew the insulating plug from the stud with the hexagon socket tool and pull it out.'] },
-  { t: 'Nut and spring washer off', pg: 'reverse of p.14', text: ['Undo the nut (19 mm) and take off the spring washer. The lug palm is now free on the stud.'] },
-  { t: 'T-body off the bushing', pg: 'reverse of p.13–14', text: ['Pull the T-body, with the cable, adapter and lug inside, straight off the bushing.', 'The threaded bolt stays in the bushing.'] },
-  { t: 'T-body off the cable', pg: 'reverse of p.13', text: ['Slide the T-body up off the stress cone adapter. Now the lug and adapter can be seen.', 'In practice the earth lead is disconnected first.'] },
-  { t: 'Mechanical lug off', pg: 'reverse of p.12', text: ['Undo the lug from the conductor. Shear-bolt lugs are normally cut off and replaced, not reused.'] },
-  { t: 'Stress cone adapter off', pg: 'reverse of p.11', text: ['Slide the adapter off the insulation. Underneath: the semiconductive tape, the screen cut-back and the bare XLPE insulation.', 'To fit them again, follow the steps from 9.'] },
+  { t: 'Attached to the bushing', text: ['Everything fitted. Press Detach to take the connector apart one part at a time.'] },
+  { t: 'Covering cap off', text: ['Pull the covering cap off the back of the T-body.'] },
+  { t: 'Insulating plug off', text: ['Unscrew the insulating plug from the stud with the hexagon socket tool and pull it out.'] },
+  { t: 'Nut and spring washer off', text: ['Undo the nut and take off the spring washer. The lug palm is now free on the stud.'] },
+  { t: 'T-body off the bushing', text: ['Pull the T-body, with the cable, adapter and lug inside, straight off the bushing.', 'The threaded bolt stays in the bushing.'] },
+  { t: 'T-body off the cable', text: ['Slide the T-body up off the stress cone adapter. Now the lug and adapter can be seen.', 'In practice the earth lead is disconnected first.'] },
+  { t: 'Mechanical lug off', text: ['Undo the lug from the conductor. Shear-bolt lugs are normally cut off and replaced, not reused.'] },
+  { t: 'Stress cone adapter off', text: ['Slide the adapter off the insulation. Underneath: the semiconductive tape, the screen cut-back and the bare XLPE insulation.', 'To fit them again, follow the steps from 9.'] },
 ];
 const DMAX = DSTAGES.length - 1;
 const STAGE_OF = { cap: 1, plug: 2, nut: 3, washer: 3, tbody: 5, lug: 6, adapter: 7 };
@@ -953,7 +948,7 @@ function setStep(i, animate = true) {
   ui.dstage = 0;
   [...stepsEl.children].forEach((li, k) => { li.classList.toggle('cur', k === ui.step); li.classList.toggle('done', ui.step > 0 && k > 0 && k < ui.step); });
   const s = STEPS[ui.step];
-  $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}<span class="pg">manual ${s.pg}</span>`;
+  $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}`;
   $('scText').innerHTML = s.text.map(t => `<li>${t}</li>`).join('');
   $('prev').disabled = ui.step === 0; $('next').textContent = ui.step === LAST ? 'Finish ✓' : ui.step === 0 ? 'Start ›' : 'Next ›';
   applyState(animate);
@@ -994,7 +989,7 @@ function setStage(n) {
   applyState(true); updateDetachButtons();
   if (ui.autoCam) goCam('head');
   const d = DSTAGES[ui.dstage];
-  $('scTitle').innerHTML = `${d.t}<span class="dstage">disassembly ${ui.dstage}/${DMAX}</span><span class="pg">${d.pg}</span>`;
+  $('scTitle').innerHTML = `${d.t}<span class="dstage">disassembly ${ui.dstage}/${DMAX}</span>`;
   $('scText').innerHTML = [...d.text, ui.dstage ? (ui.dstage < DMAX ? 'Press <b>Detach</b> again for the next part, or <b>Attach</b> to put the last one back.' : 'Fully taken apart. Press <b>Attach</b> to put the parts back one at a time.') : '',
     ui.dstage ? '<b>Only on equipment that is switched off, proved dead and earthed.</b>' : ''].filter(Boolean).map(t => `<li>${t}</li>`).join('');
   if (ui.selected) renderInfo();
@@ -1097,8 +1092,8 @@ function renderInfo() {
   el.innerHTML = `<h3>${p.name}</h3>
     <div class="meta">${p.qty ? `<span class="tag">Qty ${p.qty}</span>` : ''}<span class="tag">${GROUPS[p.group]}</span></div>
     <p>${p.desc}</p>
-    <dl>${p.code ? `<dt>Code</dt><dd>${p.code}</dd>` : ''}<dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
-    ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}<dt>Manual</dt><dd>${p.page}</dd></dl>
+    <dl><dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
+    ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}</dl>
     <div class="row"><button class="btn" id="iFocus">Zoom to</button><button class="btn ${ui.isolate === k ? 'on' : ''}" id="iIso">Show only this</button><button class="btn" id="iHide">${ui.hidden.has(k) ? 'Show' : 'Hide'}</button><button class="btn" id="iClose" title="Clear selection">✕</button></div>
     ${STAGE_OF[k] ? `<div class="row" style="margin-top:6px"><button class="btn primary" id="iTake">${stepOf(ui.step) === LAST && ui.dstage >= STAGE_OF[k] ? '↺ Put it back' : '⇤ Take this part off'}</button></div>
       <p class="note">Parts come off in order: cap, plug, nut & washer, T-body off the bushing, T-body off the cable, lug, adapter.</p>` : ''}`;
@@ -1113,7 +1108,7 @@ function showPathInfo() {
   if (!ui.hl) { renderInfo(); return; }
   select(null, false);
   $('info').innerHTML = ui.hl === 'current'
-    ? `<h3>⚡ Current path</h3><p>Load current flows: <b>conductor</b> → <b>mechanical lug</b> (shear bolts clamp the strands) → lug palm pressed onto the <b>bushing contact</b> by the <b>nut</b> and <b>spring washer</b> on the <b>M12 threaded bolt</b>.</p><p>This is why the torques (35 Nm for the bolt, 30 Nm for the nut) matter: a loose joint heats up.</p>`
+    ? `<h3>⚡ Current path</h3><p>Load current flows: <b>conductor</b> → <b>mechanical lug</b> (shear bolts clamp the strands) → lug palm pressed onto the <b>bushing contact</b> by the <b>nut</b> and <b>spring washer</b> on the <b>threaded bolt</b>.</p><p>This is why the specified torques for the bolt and nut matter: a loose joint heats up.</p>`
     : `<h3>⏚ Earth & screen path</h3><p>Each core’s <b>copper tape screen</b> is earthed by an <b>earthing braid</b>, clamped by a <b>constant force spring</b> and taken out under the breakout to the <b>earth bar</b>.</p><p>The <b>semiconductive tape</b> and the cable’s <b>insulation screen</b> join the screen to the stress cone. The <b>T-body</b>’s black outer layer is semiconductive and is earthed by its <b>earth lead</b>, so the outside of the connector is at earth potential.</p>`;
 }
 function select(k, rerender = true) {
@@ -1155,7 +1150,7 @@ function pick(ev) {
 }
 /* ---------------------------------------------------------------- cross section: a cut straight across the cable, moved with a slider */
 const SLICE = { n: V3(0, 1, 0), range: () => [40, -1250], t0: 0.8, size: 640, center: v => V3(110, v, 0),
-  fmt: v => `${Math.round(-v)} mm below the bushing centre line`,
+  fmt: v => 'below the bushing centre line',
   cam: v => (v > -930 ? { p: V3(820, v + 460, 80), t: V3(150, v, 0) } : { p: V3(430, v + 330, 120), t: V3(0, v - 110, 0) }) };
 const sliceN = SLICE.n;
 const sliceBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SLICE.size, SLICE.size)), new THREE.LineBasicMaterial({ color: 0x1f6feb, transparent: true, opacity: 0.6, depthTest: false }));

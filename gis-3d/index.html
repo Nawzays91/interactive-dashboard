@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>33 kV GIS plug-in termination (inner cone, size 3) – 3D model</title>
+<title>33 kV GIS plug-in termination (inner cone) – 3D model</title>
 <style>
   :root { --bg: #eef1f4; --ink: #1d2430; --muted: #5d6878; --line: #dde2e8; --accent: #1f6feb; --accent-soft: #e5efff; }
   * { box-sizing: border-box; }
@@ -143,8 +143,8 @@
     <option value="gis" selected>Plug-In Termination 33kV 1C</option>
   </select>
   <div style="min-width:0" class="ttl">
-    <h1>GIS plug-in termination · 19/33 (36) kV 1-core XLPE 630 mm² · copper wire screen</h1>
-    <div class="sub">JUYI JY3#NZ35.630.36.CWS · inner-cone plug, size #3 · screen plug-in connector · from the installation instruction</div>
+    <h1>GIS plug-in termination · 33 kV 1-core XLPE · copper wire screen</h1>
+    <div class="sub">Generic inner-cone plug-in termination · general installation sequence · always follow the kit manufacturer’s instructions</div>
   </div>
   <div class="grow"></div>
   <button class="btn" id="btnDetach" title="Unplug and take off the next part (press again to go further)">⇤ Take apart</button>
@@ -159,10 +159,10 @@
 <aside id="left">
   <div class="sec">
     <h2>Cable</h2>
-    <p class="note" style="margin:0">1 core · 630 mm² copper · XLPE · copper wire screen (CWS) · U<sub>o</sub>/U (U<sub>m</sub>) = 19/33 (36) kV · into a size-3 inner-cone GIS bushing</p>
+    <p class="note" style="margin:0">1 core · copper conductor · XLPE · copper wire screen · 33 kV · into an inner-cone GIS bushing</p>
   </div>
   <div class="sec">
-    <h2>Installation steps (manual)</h2>
+    <h2>Installation steps</h2>
     <ul class="steps" id="steps"></ul>
   </div>
   <div class="sec">
@@ -172,7 +172,7 @@
       <button class="btn" id="tgSection" title="Cut the termination in half to see inside">✂ Cut-away</button>
       <button class="btn" id="tgXray" title="Make the outer layers see-through">◌ X-ray</button>
       <button class="btn on" id="tgLabels">Labels</button>
-      <button class="btn on" id="tgDims">Dimensions</button>
+      <button class="btn" id="tgDims" hidden>Dimensions</button>
       <button class="btn on" id="tgAutoCam" title="Move the camera to suit each step">Auto camera</button>
     </div>
     <div class="row">
@@ -209,11 +209,17 @@
 <aside id="right">
   <div class="sec info" id="info"></div>
   <div class="sec">
-    <h2>Key figures from the manual</h2>
-    <div class="kv" id="figs"></div>
+    <h2>Good practice</h2>
+    <ul class="note" style="margin:0;padding-left:18px">
+      <li>Check the kit suits the cable type, size and voltage before starting.</li>
+      <li>Take cut-back lengths and torques from the kit’s own instructions.</li>
+      <li>Keep the insulation clean, dry and free of scratches.</li>
+      <li>Make the screen cut square and smooth; never nick the insulation.</li>
+      <li>Use the correct tools; tighten to the specified torque.</li>
+    </ul>
   </div>
   <div class="sec note">
-    Cut-back lengths (85, 115, 200, 500, B = 260, 40, 50, 5 mm) and torques follow the manual. Cable layer thicknesses and the shapes of the bushing, housing and adapter are approximate. For learning only: always follow the printed instructions and your safety rules when working on real cables.
+    General learning model only: shapes and proportions are approximate, and kits differ. Cut-back lengths and tightening torques are not shown because they depend on the kit and cable size. Always follow the kit manufacturer’s instructions and your safety rules when working on real cables.
   </div>
 </aside>
 
@@ -238,130 +244,130 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const $ = id => document.getElementById(id);
 
-/* ---------------------------------------------------------------- parts (manual JY3#NZ35.630.36.CWS) */
+/* ---------------------------------------------------------------- parts */
 const PARTS = {
   contactring: { name: 'Contact ring', group: 'kit', color: '#c9cdd2', mat: 'Tinned copper alloy with spring contact bands',
     desc: 'Clamped onto the conductor end by two Allen-key screws. Its spring contact bands slide into the bushing contact and carry the full load current into the switchgear.',
-    tip: 'Fit with the 2 Allen-key screws facing up. Tighten starting from the top screw, 20 Nm. Do not use an impact driver.', page: 'p.5 (7.0–7.1)' },
+    tip: 'Fit with the Allen-key screws facing up. Tighten starting from the top screw, to the specified torque. Do not use an impact driver.' },
   supportring: { name: 'Support ring', group: 'kit', color: '#aeb5bd', mat: 'Metal ring',
     desc: 'Sits on the end of the insulation under the contact ring. It centres the contact ring on the cable and backs up the top of the stress adapter.',
-    tip: 'Rounded edge facing the bottom. Check its bore suits the conductor diameter before starting.', page: 'p.5 (7.0)' },
+    tip: 'Rounded edge facing the bottom. Check its bore suits the conductor diameter before starting.' },
   adapter: { name: 'Stress adapter', group: 'kit', color: '#c4c9ce', mat: 'Pre-moulded silicone rubber with a black semi-conductive deflector',
     desc: 'The part that does the electrical work. Its outer cone matches the inner cone of the GIS bushing, so with grease the two make a void-free insulating interface. The black deflector moulded into its base controls the electric field where the cable’s semi-conductive screen ends (use Cut-away to see it).',
-    tip: 'Clean the insulation, grease the insulation and the bore of the adapter, then push it on until its top is 5 mm below the end of the insulation.', page: 'p.5 (6.0–6.2)' },
+    tip: 'Clean the insulation, grease the insulation and the bore of the adapter, then push it on to the position given in the kit instructions.' },
   housing: { name: 'Bell housing', group: 'kit', color: '#b9c0c8', mat: 'Aluminium casting',
     desc: 'Holds the stress adapter pressed into the bushing cone and bolts to the bushing flange. Being metal and bolted to the earthed switchgear, it keeps the outside of the termination at earth potential.',
-    tip: 'Slide it onto the cable to its lowest position before the stress adapter goes on (5.4). Bolt it to the bushing at 15 Nm: too much torque can damage the bushing.', page: 'p.4–6 (5.4, 8.2)' },
+    tip: 'Slide it onto the cable to its lowest position before the stress adapter goes on. Bolt it to the bushing at the specified torque: too much torque can damage the bushing.' },
   cover: { name: 'Silicone bell end cover', group: 'kit', color: '#e07a1c', mat: 'Silicone rubber',
     desc: 'Seals the gap between the silicone tubing and the bottom of the bell housing, so water cannot get into the termination.',
-    tip: 'Fit on the top of the tubing with a little grease (a temporary layer of PVC tape helps it slide on). After bolting, pull it up over the aluminium bell housing (8.3).', page: 'p.4, 6 (5.1–5.3, 8.3)' },
+    tip: 'Fit on the top of the tubing with a little grease (a temporary layer of PVC tape helps it slide on). After bolting, pull it up over the aluminium bell housing.' },
   tubing: { name: 'Silicone tubing', group: 'kit', color: '#9aa1a8', mat: 'Silicone rubber tube',
     desc: 'Covers and seals the screen area: the copper mesh, the tapes, the spring and the folded-back copper wires, keeping moisture away from the screen connection.',
-    tip: 'Install to the dimensions on the sheet (230 mm and 80 mm).', page: 'p.4 (5.0)' },
+    tip: 'Install it to the position given in the kit instructions.' },
   semitape: { name: 'Semi-conductive tape', group: 'kit', color: '#232325', mat: 'Semi-conductive tape',
-    desc: 'Two half-lapped layers over the top edge of the copper mesh, 50 mm long. They build up the insulation screen and give the mesh edge a smooth, screened finish below the stress adapter.',
-    tip: '2 layers, 50 % overlap, 50 mm from the edge of the copper mesh.', page: 'p.4 (4.0)' },
+    desc: 'Two half-lapped layers over the top edge of the copper mesh. They build up the insulation screen and give the mesh edge a smooth, screened finish below the stress adapter.',
+    tip: '2 layers, 50 % overlap, over the edge of the copper mesh.' },
   blackpvc: { name: 'Black PVC tape', group: 'kit', color: '#1b1b1c', mat: 'PVC tape',
     desc: 'Three layers over the copper mesh, the mastic band and the spring. They hold everything down and give a smooth surface for the silicone tubing.',
-    tip: '3 layers, starting 40 mm from the top edge of the copper mesh.', page: 'p.3 (3.0)' },
+    tip: '3 layers, starting a short way below the top edge of the copper mesh.' },
   mesh: { name: 'Copper mesh', group: 'kit', color: '#c98a4a', mat: 'Tinned copper mesh tape',
     desc: 'Connects the cable’s semi-conductive screen to the folded-back copper wire screen, so the screen is earthed right up to the stress adapter.',
-    tip: 'Start at B = 260 mm from the cable end and wrap 1 layer, 50 % overlap, down towards the outer sheath.', page: 'p.3 (2.0)' },
+    tip: 'Start at the position given in the kit instructions and wrap 1 layer, 50 % overlap, down towards the outer sheath.' },
   cfspring: { name: 'Constant force spring', group: 'kit', color: '#d4d8dc', mat: 'Stainless spring steel',
     desc: 'Clamps the copper mesh onto the folded-back copper wires and keeps the pressure on as the cable heats and cools.',
-    tip: 'Over the mesh, on the folded wires, near the bottom of the mesh.', page: 'p.3 (2.0)' },
+    tip: 'Over the mesh, on the folded wires, near the bottom of the mesh.' },
   wmastic: { name: 'Water-tightness mastic', group: 'kit', color: '#2d2d2f', mat: 'Sealing mastic',
-    desc: 'One layer on the outer sheath under the folded-back wires, and a 50 mm band over the mesh above the spring. It stops water from travelling along the screen wires into the termination.',
-    tip: '1 layer on the sheath before folding the wires (1.3), and 1 layer, 50 mm, over the mesh (2.0).', page: 'p.2–3 (1.3, 2.0)' },
+    desc: 'One layer on the outer sheath under the folded-back wires, and a band over the mesh above the spring. It stops water from travelling along the screen wires into the termination.',
+    tip: '1 layer on the sheath before folding the wires, and a band over the mesh.' },
   ptape: { name: 'PVC tape (temporary)', group: 'kit', color: '#3b6fd1', mat: 'PVC tape',
-    desc: 'Two layers round the end of the conductor so the strands do not spread while the other parts are fitted.', tip: 'Remove it before fitting the contact ring (7.0).', page: 'p.2, 5 (1.5, 7.0)' },
-  lug: { name: 'Earth lug 300 mm²', group: 'kit', color: '#d08a52', mat: 'Copper compression lug',
-    desc: 'Compressed onto the gathered copper wires (the earth lead) and bolted to the switchgear earth bar.', tip: 'Arrange and compress the grounding wires, then fit a 300 mm² copper lug or link.', page: 'p.6 (9.0)' },
+    desc: 'Two layers round the end of the conductor so the strands do not spread while the other parts are fitted.', tip: 'Remove it before fitting the contact ring.' },
+  lug: { name: 'Earth lug', group: 'kit', color: '#d08a52', mat: 'Copper compression lug',
+    desc: 'Compressed onto the gathered copper wires (the earth lead) and bolted to the switchgear earth bar.', tip: 'Arrange and compress the grounding wires, then fit a copper lug or link of the right size.' },
   eprtape: { name: 'EPR tape', group: 'kit', color: '#7a3a2a', mat: 'EPR insulating tape',
-    desc: 'Insulates the exposed copper earth lead.', tip: '2 layers, 50 % overlap.', page: 'p.6 (9.1)' },
+    desc: 'Insulates the exposed copper earth lead.', tip: '2 layers, 50 % overlap.' },
   pvcearth: { name: 'Black PVC tape (earth lead)', group: 'kit', color: '#1b1b1c', mat: 'PVC tape',
-    desc: 'Protects the EPR tape on the earth lead.', tip: '2 layers, 50 % overlap, over the EPR tape.', page: 'p.6 (9.1)' },
-  conductor: { name: 'Conductor 630 mm²', group: 'cable', color: '#c8773a', mat: 'Stranded copper',
-    desc: 'Carries the load current. 85 mm is left bare at the top for the contact ring.', page: 'p.2' },
+    desc: 'Protects the EPR tape on the earth lead.', tip: '2 layers, 50 % overlap, over the EPR tape.' },
+  conductor: { name: 'Conductor', group: 'cable', color: '#c8773a', mat: 'Stranded copper',
+    desc: 'Carries the load current. A length is left bare at the top for the contact ring.' },
   insulation: { name: 'XLPE insulation', group: 'cable', color: '#f0ede2', mat: 'Cross-linked polyethylene',
-    desc: '115 mm of bare insulation between the conductor and the semi-conductive screen, chamfered 4 × 45° at the top. The stress adapter grips it, so it must be clean, smooth and the right diameter for the adapter.', page: 'p.2 (1.1, 6.0)' },
+    desc: 'Bare insulation between the conductor and the semi-conductive screen, chamfered at the top. The stress adapter grips it, so it must be clean, smooth and the right diameter for the adapter.' },
   semicon: { name: 'Semi-conductive screen', group: 'cable', color: '#1b1b1c', mat: 'Semi-conductive polymer layer',
-    desc: 'Removed down to 200 mm from the cable end. Its edge must be straight and smooth, chamfered into the insulation, because the stress adapter’s deflector sits over it.', page: 'p.2 (1.4)' },
+    desc: 'Removed back to the position in the kit instructions. Its edge must be straight and smooth, chamfered into the insulation, because the stress adapter’s deflector sits over it.' },
   wires: { name: 'Copper wire screen / earth lead', group: 'cable', color: '#d48a50', mat: 'Copper wires',
-    desc: 'The cable’s metallic screen. After the sheath is cut back, the wires are bent back one by one over the sheath, laid neatly side by side, then gathered into the earth lead.', page: 'p.2, 6 (1.3, 9.0)' },
+    desc: 'The cable’s metallic screen. After the sheath is cut back, the wires are bent back one by one over the sheath, laid neatly side by side, then gathered into the earth lead.' },
   sheath: { name: 'Outer sheath', group: 'cable', color: '#1d1e20', mat: 'PVC/PE jacket',
-    desc: 'Cut back to 500 mm from the cable end and chamfered 4 × 45°. If its outer coating is conductive, sand it off for 300 mm with #80 grit paper (9.2).', page: 'p.2, 6 (1.2, 9.2)' },
-  bushing: { name: 'GIS inner-cone bushing (size 3)', group: 'equip', color: '#b69a6a', mat: 'Cast epoxy resin',
-    desc: 'Part of the switchgear. Its inside is a cone (an “inner cone”) that the stress adapter plugs into. The cable plugs in from below, so no live parts are exposed.', tip: 'Clean the cone and grease it before plugging in (8.0).', page: 'p.1, 6 (8.0–8.2)' },
+    desc: 'Cut back and chamfered. If its outer coating is conductive, sand it off near the end.' },
+  bushing: { name: 'GIS inner-cone bushing', group: 'equip', color: '#b69a6a', mat: 'Cast epoxy resin',
+    desc: 'Part of the switchgear. Its inside is a cone (an “inner cone”) that the stress adapter plugs into. The cable plugs in from below, so no live parts are exposed.', tip: 'Clean the cone and grease it before plugging in.' },
   bcontact: { name: 'Bushing contact', group: 'equip', color: '#c38b55', mat: 'Copper',
-    desc: 'The socket at the top of the cone that the contact ring slides into. It connects the cable conductor to the switchgear busbar.', page: 'p.1, 6' },
+    desc: 'The socket at the top of the cone that the contact ring slides into. It connects the cable conductor to the switchgear busbar.' },
   gis: { name: 'GIS enclosure', group: 'equip', color: '#9aa3ad', mat: 'Metal enclosure (earthed)',
-    desc: 'The earthed metal wall of the gas-insulated switchgear that holds the bushing.', page: 'p.6' },
-  offcut: { name: 'Removed during preparation', group: 'off', color: '#e0a070', mat: '—', desc: 'Cable layers cut away to 85 / 200 / 500 mm.', page: 'p.2 (1.1)' },
+    desc: 'The earthed metal wall of the gas-insulated switchgear that holds the bushing.' },
+  offcut: { name: 'Removed during preparation', group: 'off', color: '#e0a070', mat: '—', desc: 'Cable layers cut away during preparation.' },
 };
 const GROUPS = { kit: 'Kit parts', cable: 'Cable', equip: 'Switchgear (GIS)', off: 'Removed in preparation' };
 
 /* ---------------------------------------------------------------- steps */
 const STEPS = [
-  { t: 'Finished termination', pg: 'p.1, 6', cam: 'overview', text: [
-    'A plug-in termination for 19/33 kV 1-core 630 mm² XLPE cable with a copper wire screen, plugged into a size-3 inner-cone GIS bushing.',
+  { t: 'Finished termination', cam: 'overview', text: [
+    'A plug-in termination for 33 kV 1-core XLPE cable with a copper wire screen, plugged into an inner-cone GIS bushing.',
     'Press Next to build it step by step, or Take apart to unplug it and take it apart one part at a time.',
     'Turn on Cut-away to see inside, or drag Explode to lay the parts out along the cable.'] },
-  { t: 'Straighten and cut the cable', pg: 'p.2 (1.1)', cam: 'cable', text: [
+  { t: 'Straighten and cut the cable', cam: 'cable', text: [
     'Before starting, check the conductor diameter suits the support ring and the insulation diameter suits the stress adapter.',
     'Straighten the cable and saw it square.'] },
-  { t: 'Strip the cable', pg: 'p.2 (1.1, 1.2, 1.4)', cam: 'cable', dims: ['d85', 'd115', 'd200', 'd500'], text: [
-    'Cut the outer sheath at 500 mm from the end and chamfer it 4 × 45°.',
-    'Remove the semi-conductive screen down to 200 mm; keep the edge straight and smooth and chamfer it into the insulation without scratching it.',
-    'Remove the insulation for 85 mm and chamfer its end 4 × 45°.'] },
-  { t: 'Mastic and fold back the copper wires', pg: 'p.2 (1.3)', cam: 'mid', text: [
+  { t: 'Strip the cable', cam: 'cable', text: [
+    'Cut back the outer sheath to the length in the kit instructions and chamfer it.',
+    'Remove the semi-conductive screen back to the marked position; keep the edge straight and smooth and chamfer it into the insulation without scratching it.',
+    'Remove the insulation for the length of the contact ring and chamfer its end.'] },
+  { t: 'Mastic and fold back the copper wires', cam: 'mid', text: [
     'Wrap 1 layer of water-tightness mastic on the outer sheath.',
     'Bend the copper screen wires back one by one over the sheath and lay them neatly side by side. Gather them below into the earth lead.'] },
-  { t: 'PVC tape on the conductor end', pg: 'p.2 (1.5)', cam: 'top', text: [
+  { t: 'PVC tape on the conductor end', cam: 'top', text: [
     'Wrap 2 layers of PVC tape round the end of the conductor so the strands do not spread.'] },
-  { t: 'Copper mesh and constant force spring', pg: 'p.3 (2.0)', cam: 'cable', dims: ['dB'], text: [
-    'Starting at B = 260 mm from the cable end, wrap 1 layer of copper mesh, 50 % overlap, down towards the outer sheath.',
+  { t: 'Copper mesh and constant force spring', cam: 'cable', text: [
+    'Starting at the position given in the kit instructions, wrap 1 layer of copper mesh, 50 % overlap, down towards the outer sheath.',
     'Secure it on the folded-back wires with the constant force spring.'] },
-  { t: 'Water-tightness mastic band', pg: 'p.3 (2.0)', cam: 'mid', dims: ['d50m'], text: [
-    'Wrap 1 layer of water-tightness mastic, 50 mm wide, over the mesh above the spring.'] },
-  { t: 'Black PVC tape', pg: 'p.3 (3.0)', cam: 'cable', dims: ['d40'], text: [
-    'Starting 40 mm from the top edge of the copper mesh, wrap 3 layers of black PVC tape over the mesh, the mastic and the spring.'] },
-  { t: 'Semi-conductive tape', pg: 'p.4 (4.0)', cam: 'cable', dims: ['d50t'], text: [
-    'Wrap 2 layers of semi-conductive tape, 50 % overlap, over the edge of the copper mesh for 50 mm, to build up the insulation screen.'] },
-  { t: 'Silicone tubing', pg: 'p.4 (5.0)', cam: 'cable', text: [
-    'Slide the silicone tubing over the cable and install it to the dimensions on the sheet.'] },
-  { t: 'Bell end cover', pg: 'p.4 (5.1–5.3)', cam: 'mid', text: [
+  { t: 'Water-tightness mastic band', cam: 'mid', text: [
+    'Wrap a band of water-tightness mastic over the mesh above the spring.'] },
+  { t: 'Black PVC tape', cam: 'cable', text: [
+    'Starting a short way below the top edge of the copper mesh, wrap 3 layers of black PVC tape over the mesh, the mastic and the spring.'] },
+  { t: 'Semi-conductive tape', cam: 'cable', text: [
+    'Wrap 2 layers of semi-conductive tape, 50 % overlap, over the edge of the copper mesh, to build up the insulation screen.'] },
+  { t: 'Silicone tubing', cam: 'cable', text: [
+    'Slide the silicone tubing over the cable and install it to the position given in the kit instructions.'] },
+  { t: 'Bell end cover', cam: 'mid', text: [
     'Wrap 1 temporary layer of PVC tape on the top of the tubing so the cover slides on easily.',
     'Smear a little grease on the end of the bell end cover and fit it onto the tubing. Then remove the temporary PVC tape.'] },
-  { t: 'Bell housing to its lowest position', pg: 'p.4 (5.4)', cam: 'cable', text: [
+  { t: 'Bell housing to its lowest position', cam: 'cable', text: [
     'Slide the aluminium bell housing down over the cable to its lowest position, out of the way of the stress adapter.'] },
-  { t: 'Stress adapter', pg: 'p.5 (6.0–6.2)', cam: 'top', dims: ['d5'], text: [
+  { t: 'Stress adapter', cam: 'top', text: [
     'Clean the XLPE insulation with a cleaning tissue.',
     'Grease the insulation and the inside of the stress adapter.',
-    'Push the adapter on until its top is 5 mm below the end of the insulation.'] },
-  { t: 'Support ring and contact ring', pg: 'p.5 (7.0–7.1)', cam: 'top', text: [
+    'Push the adapter on to the position given in the kit instructions.'] },
+  { t: 'Support ring and contact ring', cam: 'top', text: [
     'Remove the PVC tape from the conductor end.',
-    'Fit the support ring (rounded edge down), then the contact ring with its 2 Allen-key screws facing up.',
-    'Tighten the screws starting from the top, 20 Nm. No impact driver.'] },
-  { t: 'Plug into the bushing', pg: 'p.6 (8.0–8.2)', cam: 'overview', text: [
+    'Fit the support ring (rounded edge down), then the contact ring with its Allen-key screws facing up.',
+    'Tighten the screws starting from the top, to the specified torque. No impact driver.'] },
+  { t: 'Plug into the bushing', cam: 'overview', text: [
     'Clean the bushing cone and the stress adapter and grease both.',
     'Line up and push the assembly into the switchgear bushing.',
-    'Bolt the bell housing to the bushing at 15 Nm. Too much torque can damage the bushing.'] },
-  { t: 'Pull up the bell end cover', pg: 'p.6 (8.3)', cam: 'mid', text: [
+    'Bolt the bell housing to the bushing at the specified torque. Too much torque can damage the bushing.'] },
+  { t: 'Pull up the bell end cover', cam: 'mid', text: [
     'Pull the bell end cover up and over the bottom of the aluminium bell housing.'] },
-  { t: 'Earth lead', pg: 'p.6 (9.0–9.2)', cam: 'earth', text: [
-    'Arrange and compress the grounding wires and fit a 300 mm² copper lug or link.',
+  { t: 'Earth lead', cam: 'earth', text: [
+    'Arrange and compress the grounding wires and fit a copper lug or link.',
     'Wrap 2 layers of EPR tape (50 % overlap) over the exposed copper earth lead, then 2 layers of black PVC tape over the EPR.',
-    'If the cable’s outer coating is conductive, remove it for 300 mm with #80 grit sandpaper. Termination complete.'] },
+    'If the cable’s outer coating is conductive, sand it off near the end. Termination complete.'] },
 ];
 const LAST = STEPS.length - 1;
 
 // take-apart stages (from the switchgear side inwards)
 const DSTAGES = [
   { t: 'Termination complete', text: ['Press Take apart to unplug the termination and take it apart one part at a time.'] },
-  { t: 'Earth lead tapes and lug off', text: ['The EPR and black PVC tapes and the 300 mm² lug come off the earth lead.'] },
+  { t: 'Earth lead tapes and lug off', text: ['The EPR and black PVC tapes and the lug come off the earth lead.'] },
   { t: 'Bell end cover off', text: ['The silicone cover is rolled off the bell housing and tubing.'] },
-  { t: 'Unplugged from the bushing', text: ['The 15 Nm bolts are undone and the termination is pulled out of the GIS bushing.'] },
+  { t: 'Unplugged from the bushing', text: ['The bell housing bolts are undone and the termination is pulled out of the GIS bushing.'] },
   { t: 'Contact ring off', text: ['The two Allen-key screws are loosened and the contact ring comes off the conductor.'] },
   { t: 'Support ring off', text: ['The ring that centred the contact ring and backed up the adapter.'] },
   { t: 'Stress adapter off', text: ['The silicone cone and its deflector. The cable insulation and screen end can now be seen.'] },
@@ -650,12 +656,12 @@ function build() {
     const el = document.createElement('div'); el.className = 'dim'; el.textContent = txt; el.style.display = 'none'; labelsEl.appendChild(el);
     DIMS[k] = { line, el, mid: V3(x, -(d0 + d1) / 2, 0) };
   };
-  dim('d85', 0, 85, 0, '85'); dim('d115', 85, 200, 0, '115'); dim('d200', 0, 200, 1, '200'); dim('d500', 0, 500, 2, '500');
-  dim('dB', 0, 260, 0, 'B = 260'); dim('d50m', 525, 575, 0, '50'); dim('d40', 260, 300, 0, '40'); dim('d50t', 255, 305, 0, '50'); dim('d5', 85, 90, 0, '5');
+  dim('d85', 0, 85, 0, ''); dim('d115', 85, 200, 0, ''); dim('d200', 0, 200, 1, ''); dim('d500', 0, 500, 2, '');
+  dim('dB', 0, 260, 0, ''); dim('d50m', 525, 575, 0, ''); dim('d40', 260, 300, 0, ''); dim('d50t', 255, 305, 0, ''); dim('d5', 85, 90, 0, '');
 }
 
 /* ---------------------------------------------------------------- state & animation */
-const ui = { step: 0, dstage: 0, section: false, xray: false, labels: true, dims: true, autoCam: true, hidden: new Set(), isolate: null, selected: null, hl: null };
+const ui = { step: 0, dstage: 0, section: false, xray: false, labels: true, dims: false, autoCam: true, hidden: new Set(), isolate: null, selected: null, hl: null };
 
 const stepOf = s => (s === 0 ? LAST : s);
 const installed = (pc, s) => pc.onlyAt ? s === pc.onlyAt : (pc.inAt <= stepOf(s) && stepOf(s) < pc.outAt);
@@ -794,7 +800,7 @@ function setStep(i, animate = true) {
   ui.step = Math.max(0, Math.min(LAST, i)); ui.dstage = 0;
   [...stepsEl.children].forEach((li, k) => { li.classList.toggle('cur', k === ui.step); li.classList.toggle('done', ui.step > 0 && k > 0 && k < ui.step); });
   const s = STEPS[ui.step];
-  $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}<span class="pg">${s.pg}</span>`;
+  $('scTitle').innerHTML = `${ui.step === 0 ? '' : 'Step ' + ui.step + ' of ' + LAST + ' · '}${s.t}`;
   $('scText').innerHTML = s.text.map(t => `<li>${t}</li>`).join('');
   $('prev').disabled = ui.step === 0; $('next').textContent = ui.step === LAST ? 'Finish ✓' : ui.step === 0 ? 'Start ›' : 'Next ›';
   applyState(animate);
@@ -896,7 +902,7 @@ addEventListener('resize', syncEdges); syncEdges();
 
 /* ---------------------------------------------------------------- cross section: a cut straight across the cable, moved with a slider */
 const SLICE = { n: V3(0, 1, 0), range: () => [60, -1000], t0: 0.29, size: 300, center: v => V3(0, v, 0),
-  fmt: v => v >= 0 ? `${Math.round(v)} mm above the cable end` : `${Math.round(-v)} mm below the cable end`,
+  fmt: v => v >= 0 ? 'above the cable end' : 'below the cable end',
   cam: v => ({ p: V3(200, v + 330, 260), t: V3(0, v, 0) }) };
 const sliceN = SLICE.n;
 const sliceBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SLICE.size, SLICE.size)), new THREE.LineBasicMaterial({ color: 0x1f6feb, transparent: true, opacity: 0.6, depthTest: false }));
@@ -947,9 +953,9 @@ function renderInfo() {
   if (!k) {
     el.innerHTML = `<h3>How this termination works</h3>
       <p>A <b>GIS plug-in termination</b> plugs the cable straight into the gas-insulated switchgear from below. The bushing is an <b>inner cone</b>: a hollow epoxy cone that the cable end goes into, so nothing live is exposed.</p>
-      <p><b>Current path:</b> conductor → contact ring (clamped on with 2 screws, 20 Nm) → bushing contact → switchgear busbar.</p>
+      <p><b>Current path:</b> conductor → contact ring (clamped on with Allen-key screws) → bushing contact → switchgear busbar.</p>
       <p><b>Insulation & field control:</b> the silicone <b>stress adapter</b> fills the bushing cone; grease removes air gaps. Its black deflector controls the field where the cable’s screen ends.</p>
-      <p><b>Screen & earth:</b> copper mesh joins the semi-conductive screen to the folded-back copper wires, which form the earth lead. The aluminium bell housing, bolted to the earthed bushing flange (15 Nm), holds the adapter in place.</p>
+      <p><b>Screen & earth:</b> copper mesh joins the semi-conductive screen to the folded-back copper wires, which form the earth lead. The aluminium bell housing, bolted to the earthed bushing flange, holds the adapter in place.</p>
       <p><b>Sealing:</b> mastic, tapes, silicone tubing and the bell end cover keep water out.</p>
       <p class="note">Click any part in 3D, or in the parts list, for details.</p>`;
     return;
@@ -962,7 +968,7 @@ function renderInfo() {
     <div class="meta"><span class="tag">${GROUPS[p.group]}</span></div>
     <p>${p.desc}</p>
     <dl><dt>Material</dt><dd>${p.mat}</dd>${p.tip ? `<dt>Install</dt><dd>${p.tip}</dd>` : ''}
-    ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}<dt>Sheet</dt><dd>${p.page}</dd></dl>
+    ${steps.length ? `<dt>Fitted at</dt><dd>${steps.map(s => `<a href="#" data-step="${s}">step ${s}</a>`).join(', ')}</dd>` : ''}</dl>
     <div class="row"><button class="btn" id="iFocus">Zoom to</button><button class="btn ${ui.isolate === k ? 'on' : ''}" id="iIso">Show only this</button><button class="btn" id="iHide">${ui.hidden.has(k) ? 'Show' : 'Hide'}</button><button class="btn" id="iClose" title="Clear selection">✕</button></div>
     ${st ? `<div class="row" style="margin-top:6px"><button class="btn primary" id="iTake">${off ? '↺ Put it back' : '⇤ Take this part off'}</button></div>
       <p class="note">Parts come off in order, so any parts fitted after this one come off first.</p>` : ''}`;
@@ -977,8 +983,8 @@ function showPathInfo() {
   if (!ui.hl) { renderInfo(); return; }
   select(null, false);
   $('info').innerHTML = ui.hl === 'current'
-    ? `<h3>⚡ Current path</h3><p>Load current flows from the <b>conductor</b> into the <b>contact ring</b>, whose spring contact bands carry it into the <b>bushing contact</b> and on to the switchgear busbar.</p><p>The contact ring screws must be tightened to 20 Nm, starting from the top one, or the contact can overheat.</p>`
-    : `<h3>⏚ Screen / earth path</h3><p>The cable’s <b>semi-conductive screen</b> (built up with <b>semi-conductive tape</b>) is joined by the <b>copper mesh</b>, clamped by the <b>constant force spring</b>, to the <b>copper wires</b>. These are folded back and gathered into the earth lead, which ends in the <b>300 mm² lug</b> on the earth bar.</p><p>The <b>bell housing</b> is bolted to the earthed <b>GIS enclosure</b>, so the outside of the termination is at earth potential too.</p>`;
+    ? `<h3>⚡ Current path</h3><p>Load current flows from the <b>conductor</b> into the <b>contact ring</b>, whose spring contact bands carry it into the <b>bushing contact</b> and on to the switchgear busbar.</p><p>The contact ring screws must be tightened to the specified torque, starting from the top one, or the contact can overheat.</p>`
+    : `<h3>⏚ Screen / earth path</h3><p>The cable’s <b>semi-conductive screen</b> (built up with <b>semi-conductive tape</b>) is joined by the <b>copper mesh</b>, clamped by the <b>constant force spring</b>, to the <b>copper wires</b>. These are folded back and gathered into the earth lead, which ends in the <b>earth lug</b> on the earth bar.</p><p>The <b>bell housing</b> is bolted to the earthed <b>GIS enclosure</b>, so the outside of the termination is at earth potential too.</p>`;
 }
 function select(k, rerender = true) {
   ui.selected = k;
@@ -1021,11 +1027,6 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 
 /* ---------------------------------------------------------------- go */
 build();
-$('figs').innerHTML = [['Model', 'JY3#NZ35.630.36.CWS'], ['Voltage U<sub>o</sub>/U (U<sub>m</sub>)', '19/33 (36) kV'], ['Cable', '1C 630 mm² XLPE CWS'], ['Bushing', 'Inner cone, size #3'],
-  ['Bare conductor', '85 mm'], ['XLPE left bare', '115 mm'], ['Semicon screen ends', '200 mm'], ['Outer sheath cut', '500 mm'], ['Chamfers', '4 × 45°'],
-  ['Copper mesh from (B)', '260 mm'], ['Black PVC tape', '3 layers'], ['Semi-con tape', '2 × 50 mm'], ['Adapter top below insulation', '5 mm'],
-  ['Contact ring screws', '20 Nm'], ['Bell housing bolts', '15 Nm'], ['Earth lug', '300 mm² Cu'], ['Sand conductive coat', '300 mm #80'], ['Kit storage', '20 – 40 °C']]
-  .map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
 setStep(0, false);
 setSlice(+$('slicePos').value, false);
 goCam('overview', true);
