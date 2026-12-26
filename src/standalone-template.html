@@ -447,6 +447,23 @@ footer{border-top:0}
 .top.scrolled .tab{min-height:42px}
 @media (max-width:600px){.top.scrolled .brand,.top.scrolled .tr{display:none}.top.scrolled .tabs{border-top:0}.top.scrolled .tab{min-height:56px;padding-block:6px}}
 @media print{.top{position:static}}
+/* auto-hide nav: once scrolled, the header and filter bar slide away; the Menu tab brings them back */
+.top,.fbar{transition:transform .28s ease,box-shadow .2s}
+body.nav-auto:not(.nav-open) .top{transform:translateY(-100%);box-shadow:none}
+body.nav-auto:not(.nav-open) .fbar{transform:translateY(calc(-100% - var(--top-h,0px) - 8px))}
+@media (max-width:600px){body.nav-auto:not(.nav-open) .fbar{transform:translateY(calc(-100% - var(--top-h,0px) - var(--hide,0px) - 8px))}}
+body.nav-auto:not(.nav-open) main .in>.grp{top:20px}
+html:has(body.nav-auto:not(.nav-open)){scroll-padding-top:20px}
+.navtog{position:fixed;left:50%;top:0;z-index:46;transform:translate(-50%,-110%);display:inline-flex;align-items:center;gap:8px;
+  font:600 13px/1 Manrope,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0c0d0f;background:var(--amber,#d98e2b);
+  border:0;border-radius:0 0 4px 4px;padding:9px 18px 10px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .28s ease,top .28s ease}
+.navtog svg{width:14px;height:14px;transition:transform .28s ease}
+body.nav-auto .navtog{transform:translate(-50%,0)}
+body.nav-open .navtog{top:var(--stack-h,0px)}
+body.nav-open .navtog svg{transform:rotate(180deg)}
+.navtog:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){.top,.fbar,.navtog,.navtog svg{transition:none}}
+@media print{.navtog{display:none}}
 /* source switch inside the Breakdown Data tab */
 .subtabs{background:var(--top);border-bottom:1px solid var(--top-line)}
 .subtabs[hidden]{display:none}
@@ -481,6 +498,7 @@ footer .in{padding-block:34px 90px}
     </div>
   </div>
 </header>
+<button type="button" class="navtog" id="navtog" aria-expanded="false" aria-controls="tabbtn-data" title="Show or hide the menu and filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Menu</span></button>
 <nav class="subtabs" id="subtabs" aria-label="Breakdown data source">
   <div class="in">
     <span class="sub-l">Source</span>
@@ -1046,7 +1064,20 @@ document.querySelectorAll('.more-btn').forEach((b) => b.addEventListener('click'
   const top = document.querySelector('.top');
   const setH = () => document.documentElement.style.setProperty('--top-h', `${top.offsetHeight}px`);
   setH(); if ('ResizeObserver' in window) new ResizeObserver(setH).observe(top);
-  const onScroll = () => { const y = scrollY; if (y > 90) top.classList.add('scrolled'); else if (y < 20) top.classList.remove('scrolled'); };
+  const B = document.body, tog = document.getElementById('navtog'), lab = tog.querySelector('span');
+  // height of what the Menu tab hangs under: the header plus the filter bar of the tab on show
+  const stack = () => { const f = [...document.querySelectorAll('.fbar')].find((b) => b.offsetParent); return f ? (parseFloat(getComputedStyle(f).top) || 0) + f.offsetHeight : top.offsetHeight; };
+  const setOpen = (o) => { B.classList.toggle('nav-open', o); tog.setAttribute('aria-expanded', String(o)); lab.textContent = o ? 'Hide' : 'Menu';
+    if (o) document.documentElement.style.setProperty('--stack-h', `${stack()}px`); };
+  window.navHide = () => setOpen(false);
+  tog.addEventListener('click', () => setOpen(!B.classList.contains('nav-open')));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && B.classList.contains('nav-open') && B.classList.contains('nav-auto')) setOpen(false); });
+  top.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => setOpen(false)));
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (B.classList.contains('nav-open')) document.documentElement.style.setProperty('--stack-h', `${stack()}px`); }).observe(document.body);
+  const onScroll = () => { const y = scrollY;
+    if (y > 90) top.classList.add('scrolled'); else if (y < 20) top.classList.remove('scrolled');
+    if (y > 160 && !B.classList.contains('nav-auto')) B.classList.add('nav-auto');
+    else if (y < 40 && B.classList.contains('nav-auto')) { B.classList.remove('nav-auto'); setOpen(false); } };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 }
 // Phones: the filter bar scrolls away but its section menu stays pinned at the top.
@@ -1063,8 +1094,8 @@ if ('ResizeObserver' in window) { const ro = new ResizeObserver(pinJump); docume
 document.querySelectorAll('.jump a').forEach((a) => a.addEventListener('click', (e) => {
   const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
   e.preventDefault();
-  const bar = a.closest('.fbar');
-  const pinned = getComputedStyle(bar).position === 'sticky' ? (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight : 0;
+  if (window.navHide) window.navHide();
+  const pinned = 0; // the header and filter bar hide once the page scrolls down
   window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - pinned - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }));
 // Mark the section in view in the jump menu.
